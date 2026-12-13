@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./plants/plants.css";
 
 :root {
   --ink: #2f2a27;
@@ -31,11 +32,13 @@ body.font-unified-sans {
   --font-serif: var(--font-sans);
 }
 
-button, input { font: inherit; }
-button { color: inherit; }
-button:focus-visible, input:focus-visible, canvas:focus-visible {
-  outline: 2px solid #8b6fc4;
-  outline-offset: 3px;
+@layer base {
+  button, input { font: inherit; }
+  button { color: inherit; }
+  button:focus-visible, input:focus-visible, canvas:focus-visible {
+    outline: 2px solid #8b6fc4;
+    outline-offset: 3px;
+  }
 }
 
 .app-shell {
@@ -47,28 +50,66 @@ button:focus-visible, input:focus-visible, canvas:focus-visible {
 .topbar {
   height: 68px;
   display: grid;
-  grid-template-columns: minmax(260px, 1fr) auto minmax(200px, 1fr) auto auto;
+  grid-template-columns: auto 1fr minmax(140px, 240px) auto auto;
   align-items: center;
-  gap: 18px;
+  gap: 14px;
   max-width: 1720px;
   margin: 0 auto;
+}
+
+.topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: none;
 }
 
 .brand {
   display: flex;
   align-items: baseline;
-  gap: 14px;
+  gap: 12px;
   border: 0;
   padding: 0;
   background: transparent;
   cursor: pointer;
   text-align: start;
+  flex: none;
 }
 
 .brand strong {
-  font: 500 clamp(28px, 2.2vw, 42px)/1 var(--font-serif), serif;
+  font: 500 clamp(21px, 1.65vw, 30px)/1 var(--font-serif), serif;
   letter-spacing: -0.04em;
   white-space: nowrap;
+}
+
+.subject-switcher {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.55);
+  flex: none;
+}
+
+.subject-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color .16s ease, color .16s ease;
+}
+.subject-pill:hover { color: var(--ink); background: rgba(255,255,255,.7); }
+.subject-pill.active {
+  background: var(--coral);
+  color: #fff;
 }
 
 .brand sup { color: var(--coral); font: 400 14px var(--font-sans), sans-serif; padding-inline-start: 3px; }
@@ -604,7 +645,57 @@ button.organ-card-image:focus-visible { outline: 2px solid #8b6fc4; outline-offs
   justify-content: space-between;
   cursor: pointer;
 }
+
+.lesson-track-switch {
+  margin-top: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  text-align: start;
+}
+.lesson-track-current {
+  padding: 8px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: rgba(255,255,255,.55);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+}
+.lesson-track-current span { color: var(--muted); }
+.lesson-track-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid rgba(31, 91, 52, 0.25);
+  border-radius: 14px;
+  background: #eef3e9;
+  color: #1f5b34;
+  text-decoration: none;
+  transition: border-color .16s ease, background-color .16s ease;
+}
+.lesson-track-link:hover { border-color: rgba(31, 91, 52, 0.5); background: #e2ecdc; }
+.lesson-track-link > span:nth-child(2) { flex: 1; min-width: 0; }
+.lesson-track-link strong { display: block; font-size: 13px; font-weight: 600; }
+.lesson-track-link small { display: block; font-size: 11px; color: #476852; }
+.lesson-track-badge {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: #1f5b34;
+  color: #f6f2e8;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+
 .drawer-backdrop { display: none; }
+
+@media (max-width: 1520px) {
+  .brand em { display: none; }
+}
 
 @media (max-width: 1350px) {
   .app-shell { padding: 16px; }
@@ -630,7 +721,7 @@ button.organ-card-image:focus-visible { outline: 2px solid #8b6fc4; outline-offs
 @media (max-width: 760px) {
   .app-shell { padding: 10px; overflow: hidden; }
   .topbar { height: 58px; grid-template-columns: 1fr auto auto auto; }
-  .brand strong { font-size: 29px; }
+  .brand strong { font-size: 20px; }
   .main-nav { display: none; }
   .profile span { width: 34px; height: 34px; }
   .mobile-library-trigger { display: flex; }

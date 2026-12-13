@@ -1,0 +1,267 @@
+/*
+ * Plant & Seed Science — scoped design tokens & layer rules.
+ * Scoped onto `.plant-atlas-root` so `:root` variables in Human Anatomy
+ * (`--paper`, `--ink`, `--muted`) never collide.
+ */
+
+@theme inline {
+  --color-seed-green: var(--seed-green);
+  --color-seed-green-dark: var(--seed-green-dark);
+  --color-seed-green-mid: var(--seed-green-mid);
+  --color-seed-green-light: var(--seed-green-light);
+  --color-seed-green-wash: var(--seed-green-wash);
+  --color-seed-green-wash-strong: var(--seed-green-wash-strong);
+  --color-seed-olive: var(--seed-olive);
+  --color-paper: var(--seed-paper);
+  --color-paper-soft: var(--paper-soft);
+  --color-paper-raised: var(--paper-raised);
+  --color-paper-viewer: var(--paper-viewer);
+  --color-paper-sunk: var(--paper-sunk);
+  --color-paper-note: var(--paper-note);
+  --color-ink: var(--seed-ink);
+  --color-ink-strong: var(--ink-strong);
+  --color-muted: var(--seed-muted);
+  --color-muted-soft: var(--muted-soft);
+  --color-line: var(--border);
+  --color-line-strong: var(--border-strong);
+  --color-line-hair: var(--border-hair);
+
+  --radius-xs: var(--r-xs);
+  --radius-sm: var(--r-sm);
+  --radius-md: var(--r-md);
+  --radius-lg: var(--r-lg);
+  --radius-xl: var(--r-xl);
+
+  --shadow-sm: var(--shadow-sm);
+  --shadow-card: var(--shadow-card);
+  --shadow-raised: var(--shadow-raised);
+  --shadow-float: var(--shadow-float);
+}
+
+.plant-atlas-root {
+  /* ---- Botanical greens -------------------------------------------------- */
+  --seed-green: #1f5b34;
+  --seed-green-dark: #164026;
+  --seed-green-mid: #2f7a49;
+  --seed-green-light: #6ba97c;
+  --seed-green-wash: #eef3e9;
+  --seed-green-wash-strong: #e2ecdc;
+  --seed-olive: #7d8b5a;
+
+  /* ---- Paper ------------------------------------------------------------- */
+  --seed-paper: #f6f2e8;
+  --paper: #f6f2e8;
+  --paper-soft: #fdfbf5;
+  --paper-raised: #ffffff;
+  --paper-viewer: #f9f5eb;
+  --paper-sunk: #f1ece0;
+  --paper-note: #fbf3d8;
+
+  /* ---- Ink --------------------------------------------------------------- */
+  --seed-ink: #2a2823;
+  --ink: #2a2823;
+  --ink-strong: #16150f;
+  --seed-muted: #7c7768;
+  --muted: #7c7768;
+  --muted-soft: #a09a89;
+
+  /* ---- Lines & shadow ---------------------------------------------------- */
+  --border: #e6dfcd;
+  --border-strong: #d7cfb8;
+  --border-hair: #efe9da;
+  --shadow-sm: 0 1px 2px rgba(60, 52, 30, 0.05);
+  --shadow-card: 0 1px 3px rgba(60, 52, 30, 0.05), 0 8px 20px -12px rgba(60, 52, 30, 0.14);
+  --shadow-raised: 0 2px 6px rgba(60, 52, 30, 0.07), 0 14px 34px -16px rgba(60, 52, 30, 0.2);
+  --shadow-float: 0 8px 24px -6px rgba(40, 34, 18, 0.18), 0 2px 6px rgba(40, 34, 18, 0.08);
+
+  /* ---- Radii ------------------------------------------------------------- */
+  --r-xs: 6px;
+  --r-sm: 8px;
+  --r-md: 10px;
+  --r-lg: 14px;
+  --r-xl: 18px;
+  --r-pill: 999px;
+
+  /* ---- Type (keep Inter via --font-sans) --------------------------------- */
+  --font-serif: var(--font-sans);
+
+  /* ---- Layout ------------------------------------------------------------ */
+  --header-h: 88px;
+  --sidebar-w: 232px;
+  --panel-w: 300px;
+  --gutter: 18px;
+
+  /* ---- Motion ------------------------------------------------------------ */
+  --dur-fast: 0.18s;
+  --dur-base: 0.32s;
+  --dur-slow: 0.6s;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.62, 0.02, 0.28, 1);
+}
+
+@media (min-width: 1440px) {
+  .plant-atlas-root {
+    --sidebar-w: 262px;
+    --panel-w: 332px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .plant-atlas-root {
+    --dur-fast: 0.01s;
+    --dur-base: 0.01s;
+    --dur-slow: 0.01s;
+  }
+}
+
+@layer base {
+  .plant-atlas-root {
+    background: var(--seed-paper);
+    color: var(--seed-ink);
+    font-family: var(--font-sans), sans-serif;
+    font-size: 14px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  .plant-atlas-root h1,
+  .plant-atlas-root h2,
+  .plant-atlas-root h3,
+  .plant-atlas-root h4 {
+    margin: 0;
+    font-weight: 500;
+  }
+
+  .plant-atlas-root button {
+    font: inherit;
+    color: inherit;
+    background: none;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+  }
+
+  .plant-atlas-root input {
+    font: inherit;
+    color: inherit;
+  }
+
+  .plant-atlas-root img {
+    max-width: 100%;
+    display: block;
+  }
+
+  .plant-atlas-root :focus-visible {
+    outline: 2px solid var(--seed-green-mid);
+    outline-offset: 2px;
+    border-radius: var(--r-xs);
+  }
+
+  .plant-atlas-root ::selection {
+    background: var(--seed-green-wash-strong);
+    color: var(--seed-green-dark);
+  }
+}
+
+@layer components {
+  .plant-atlas-root .eyebrow {
+    font-family: var(--font-serif), sans-serif;
+    font-style: italic;
+    font-size: 11.5px;
+    font-weight: 500;
+    letter-spacing: 0.11em;
+    text-transform: uppercase;
+    color: var(--seed-muted);
+  }
+
+  .plant-atlas-root .eyebrow-green {
+    color: var(--seed-green);
+  }
+
+  .plant-atlas-root .binomial {
+    font-family: var(--font-serif), sans-serif;
+    font-style: italic;
+    color: var(--seed-muted);
+  }
+
+  .plant-atlas-root .display {
+    font-family: var(--font-serif), sans-serif;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--ink-strong);
+    line-height: 1.05;
+  }
+
+  .plant-atlas-root .panel {
+    background: var(--paper-soft);
+    border: 1px solid var(--border);
+    border-radius: var(--r-xl);
+    box-shadow: var(--shadow-card);
+  }
+
+  .plant-atlas-root .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 9px;
+    border: 1px solid var(--border);
+    border-radius: var(--r-pill);
+    background: var(--paper-raised);
+    font-size: 11px;
+    color: var(--seed-muted);
+    white-space: nowrap;
+  }
+
+  .plant-atlas-root .scroll-thin {
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-strong) transparent;
+  }
+
+  .plant-atlas-root .scroll-thin::-webkit-scrollbar {
+    width: 7px;
+    height: 7px;
+  }
+
+  .plant-atlas-root .scroll-thin::-webkit-scrollbar-thumb {
+    background: var(--border-strong);
+    border-radius: var(--r-pill);
+  }
+
+  .plant-atlas-root .scroll-thin::-webkit-scrollbar-track {
+    background: transparent;
+  }
+}
+
+@layer utilities {
+  .plant-atlas-root .paper-grain::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.5;
+    background-image:
+      radial-gradient(circle at 20% 30%, rgba(140, 120, 70, 0.035) 0 1px, transparent 1px),
+      radial-gradient(circle at 70% 65%, rgba(140, 120, 70, 0.03) 0 1px, transparent 1px);
+    background-size: 13px 13px, 19px 19px;
+  }
+}
+
+@keyframes seed-ping {
+  0% { transform: scale(0.62); opacity: 0.55; }
+  70% { transform: scale(1.5); opacity: 0; }
+  100% { transform: scale(1.5); opacity: 0; }
+}
+
+@keyframes seed-draw {
+  0% { stroke-dashoffset: 16; }
+  45% { stroke-dashoffset: 0; }
+  85% { stroke-dashoffset: 0; }
+  100% { stroke-dashoffset: 16; }
+}
+
+@keyframes seed-leaf {
+  0%, 20% { transform: scale(0); opacity: 0; }
+  55%, 82% { transform: scale(1); opacity: 1; }
+  100% { transform: scale(0); opacity: 0; }
+}

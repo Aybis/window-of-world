@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
 import gsap from "gsap";
 import {
   Activity,
@@ -25,6 +26,7 @@ import {
   Search,
   Share2,
   Sparkles,
+  Sprout,
   Stethoscope,
   X,
   Zap,
@@ -232,10 +234,20 @@ export function AnatomyApp({ locale, dictionary }: { locale: LocaleConfig; dicti
   return (
     <main className="app-shell">
       <header className="topbar">
-        <button className="brand" type="button" onClick={() => selectOrgan("heart")} aria-label={t.brand.home}>
-          <strong>Window of the World<sup>✦</sup></strong>
-          <em>{t.brand.tagline}</em>
-        </button>
+        <div className="topbar-left">
+          <button className="brand" type="button" onClick={() => selectOrgan("heart")} aria-label={t.brand.home}>
+            <strong>Window of the World<sup>✦</sup></strong>
+            <em>{t.brand.tagline}</em>
+          </button>
+          <div className="subject-switcher" role="group" aria-label="Lesson subject">
+            <span className="subject-pill active" aria-current="page">
+              <Heart size={13} fill="currentColor" aria-hidden /> Human
+            </span>
+            <Link href={`/${locale.code}/plants`} className="subject-pill">
+              <Sprout size={14} aria-hidden /> Plants
+            </Link>
+          </div>
+        </div>
         <nav className="main-nav" aria-label="Primary navigation">
           <button
             type="button"
@@ -448,6 +460,7 @@ export function AnatomyApp({ locale, dictionary }: { locale: LocaleConfig; dicti
       {modal && (
         <LearningModal
           type={modal}
+          localeCode={locale.code}
           organ={organ}
           organs={organs}
           savedIds={savedIds}
@@ -484,6 +497,7 @@ const MODAL_ICON: Record<Exclude<Modal, null>, string> = {
 
 function LearningModal({
   type,
+  localeCode,
   organ,
   organs,
   savedIds,
@@ -499,6 +513,7 @@ function LearningModal({
   onClose,
 }: {
   type: Exclude<Modal, null>;
+  localeCode: string;
   organ: Organ;
   organs: Organ[];
   savedIds: OrganId[];
@@ -695,6 +710,22 @@ function LearningModal({
           <>
             <p>{t.modal.lessonBody}</p>
             <div className={`modal-demo ${type === "animation" ? "moving" : ""}`}><OrganArt organ={organ} asset="organ" alt="" /></div>
+            {type === "lesson" && (
+              <div className="lesson-track-switch">
+                <div className="lesson-track-current">
+                  <span>Human Anatomy</span>
+                  <strong>{organ.name} ({organ.scientificName})</strong>
+                </div>
+                <Link href={`/${localeCode}/plants`} className="lesson-track-link" onClick={onClose}>
+                  <span className="lesson-track-badge"><Sprout size={16} aria-hidden /></span>
+                  <span>
+                    <strong>Plant &amp; Seed Science</strong>
+                    <small>8 staple crops &amp; germination in 3D</small>
+                  </span>
+                  <ArrowRight size={15} aria-hidden />
+                </Link>
+              </div>
+            )}
             <button className="lesson-button" onClick={onClose}>{t.modal.continueExploring} <ArrowRight size={16} /></button>
           </>
         )}

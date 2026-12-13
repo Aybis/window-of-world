@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { WorldRealmExplorer } from "../../../components/WorldRealmExplorer";
 import { getLocale, isLocale } from "../../../i18n/config";
+import { getWorldUi, localizeRealm } from "../../../i18n/worlds";
 import { getRealmsOverview, getRealmWithSpecimens } from "@/db/queries";
 
 export const dynamic = "force-dynamic";
@@ -11,12 +12,13 @@ export async function generateMetadata({
 }: {
   params: Promise<{ locale: string; slug: string }>;
 }): Promise<Metadata> {
-  const { slug } = await params;
+  const { locale, slug } = await params;
   const data = await getRealmWithSpecimens(slug);
   if (!data) return {};
+  const loc = localizeRealm(data.realm, locale);
   return {
-    title: `${data.realm.title} · Window of the World`,
-    description: data.realm.description,
+    title: `${loc.title} · Window of the World`,
+    description: loc.description,
   };
 }
 
@@ -54,7 +56,7 @@ export default async function WorldRealmPage({
       }))}
       initialSpecimenSlug={specimen}
       extraLink={
-        slug === "plants" ? { href: `/${locale}/seeds`, label: "Seeds & Crops" } : undefined
+        slug === "plants" ? { href: `/${locale}/seeds`, label: getWorldUi(locale).seedsAndCrops } : undefined
       }
     />
   );

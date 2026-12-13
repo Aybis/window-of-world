@@ -1,16 +1,15 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
-  ChevronDown,
   Compass,
   Database,
   Feather,
   Fish,
-  Globe,
   Heart,
+  List,
   Moon,
   Orbit,
   PawPrint,
@@ -20,9 +19,20 @@ import {
   Stars,
   Waves,
   Wheat,
+  X,
 } from "lucide-react";
 import type { RealmOverview } from "@/db/queries";
-import { locales, type LocaleConfig } from "../i18n/config";
+import { type LocaleConfig } from "../i18n/config";
+import {
+  getWorldUi,
+  localizeGroup,
+  localizeRealm,
+  localizeSpecimenName,
+  localizeSubGroup,
+  resolveWorldLang,
+  SPECIMEN_ID,
+  SUBGROUP_ID,
+} from "../i18n/worlds";
 
 const REALM_ICONS: Record<string, typeof Heart> = {
   Heart,
@@ -40,6 +50,18 @@ const REALM_ICONS: Record<string, typeof Heart> = {
 
 const GROUPS = ["All Worlds", "Human & Botany", "Cosmos", "Land & Wildlife", "Ocean", "Nocturnal"] as const;
 
+function specimenHref(realm: RealmOverview, localeCode: string, specSlug: string): string {
+  if (realm.slug === "anatomy") return `/${localeCode}/anatomy?organ=${specSlug}`;
+  if (realm.slug === "seeds") return `/${localeCode}/seeds?seed=${specSlug}`;
+  return `/${localeCode}${realm.routePath}?specimen=${specSlug}`;
+}
+
+function specimenSearchText(spec: RealmOverview["specimenPreviews"][number]): string {
+  const idName = SPECIMEN_ID[spec.slug]?.name ?? "";
+  const idSub = SUBGROUP_ID[spec.subGroup] ?? "";
+  return `${spec.name} ${idName} ${spec.scientificName} ${spec.systemCategory} ${spec.subGroup} ${idSub}`.toLowerCase();
+}
+
 export function WorldHub({
   locale,
   realms,
@@ -49,8 +71,27 @@ export function WorldHub({
   realms: RealmOverview[];
   dbSource: "postgres" | "fallback";
 }) {
+  const lang = resolveWorldLang(locale.code);
+  const ui = getWorldUi(lang);
+
   const [group, setGroup] = useState<string>("All Worlds");
   const [query, setQuery] = useState("");
+  const [directoryRealmSlug, setDirectoryRealmSlug] = useState<string | null>(null);
+  const [directoryQuery, setDirectoryQuery] = useState("");
+  const [directorySubGroup, setDirectorySubGroup] = useState<string>("ALL");
+
+  useEffect(() => {
+    document.title = ui.metaTitle;
+  }, [ui.metaTitle]);
+
+  useEffect(() => {
+    if (!directoryRealmSlug) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setDirectoryRealmSlug(null);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [directoryRealmSlug]);
 
   const totalSpecimens = useMemo(
     () => realms.reduce((sum, realm) => sum + realm.specimenCount, 0),
@@ -62,18 +103,56 @@ export function WorldHub({
     return realms.filter((realm) => {
       if (group !== "All Worlds" && realm.groupName !== group) return false;
       if (!q) return true;
+      const loc = localizeRealm(realm, lang);
       const hay = [
         realm.title,
         realm.subtitle,
         realm.description,
         realm.groupName,
-        ...realm.specimenPreviews.map((s) => `${s.name} ${s.scientificName}`),
+        loc.title,
+        loc.subtitle,
+        loc.description,
+        loc.groupName,
+        ...realm.specimenPreviews.map(specimenSearchText),
       ]
         .join(" ")
         .toLowerCase();
       return hay.includes(q);
     });
-  }, [realms, group, query]);
+  }, [realms, group, query, lang]);
+
+  const directoryRealm = useMemo(
+    () => realms.find((r) => r.slug === directoryRealmSlug) ?? null,
+    [realms, directoryRealmSlug],
+  );
+
+  const directorySubGroups = useMemo(() => {
+    if (!directoryRealm) return [];
+    const counts = new Map<string, number>();
+    for (const spec of directoryRealm.specimenPreviews) {
+      const key = spec.subGroup || "Featured";
+      counts.set(key, (counts.get(key) ?? 0) + 1);
+    }
+    return Array.from(counts.entries());
+  }, [directoryRealm]);
+
+  const directoryItems = useMemo(() => {
+    if (!directoryRealm) return [];
+    const q = directoryQuery.trim().toLowerCase();
+    return directoryRealm.specimenPreviews.filter((spec) => {
+      if (directorySubGroup !== "ALL" && (spec.subGroup || "Featured") !== directorySubGroup) {
+        return false;
+      }
+      if (!q) return true;
+      return specimenSearchText(spec).includes(q);
+    });
+  }, [directoryRealm, directoryQuery, directorySubGroup]);
+
+  const openDirectory = (realmSlug: string) => {
+    setDirectoryRealmSlug(realmSlug);
+    setDirectoryQuery("");
+    setDirectorySubGroup("ALL");
+  };
 
   return (
     <main className="hub-shell">
@@ -82,7 +161,7 @@ export function WorldHub({
           <strong>
             Window of the World<sup>✦</sup>
           </strong>
-          <em>Interactive 3D Natural Science &amp; Cosmos Atlas</em>
+          <em>{ui.tagline}</em>
         </div>
 
         <label className="hub-search">
@@ -90,33 +169,26 @@ export function WorldHub({
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search worlds or specimens (Heart, Cotton, Saturn, Whale, Owl…)"
+            placeholder={ui.searchPlaceholder}
           />
         </label>
 
         <div className="hub-header-right">
-          <span className="hub-db-badge" title={dbSource === "postgres" ? "Connected to local PostgreSQL (Supabase-ready)" : "Using local fallback catalog"}>
+          <span
+            className="hub-db-badge"
+            title={dbSource === "postgres" ? ui.dbConnected : ui.dbFallback}
+          >
             <Database size={13} aria-hidden />
-            <span>{dbSource === "postgres" ? "PostgreSQL Connected" : "Local Catalog"}</span>
+            <span>{dbSource === "postgres" ? ui.dbConnected : ui.dbFallback}</span>
           </span>
 
-          <div className="language-switcher" title="Language">
-            <Globe size={16} aria-hidden />
-            <span className="language-current">{locale.nativeName}</span>
-            <ChevronDown size={14} aria-hidden />
-            <select
-              aria-label="Choose language"
-              value={locale.code}
-              onChange={(e) => {
-                window.location.pathname = `/${e.target.value}`;
-              }}
-            >
-              {locales.map((entry) => (
-                <option key={entry.code} value={entry.code} lang={entry.code}>
-                  {entry.nativeName}
-                </option>
-              ))}
-            </select>
+          <div className="lang-toggle" role="group" aria-label="Language">
+            <Link href="/en" className={lang === "en" ? "active" : ""}>
+              EN
+            </Link>
+            <Link href="/id" className={lang === "id" ? "active" : ""}>
+              ID
+            </Link>
           </div>
         </div>
       </header>
@@ -124,27 +196,24 @@ export function WorldHub({
       <section className="hub-hero">
         <div className="hub-hero-copy">
           <span className="hub-eyebrow">
-            <Compass size={13} aria-hidden /> Choose a World to Explore in 3D
+            <Compass size={13} aria-hidden /> {ui.eyebrow}
           </span>
-          <h1>Every living system, seed, star, and creature — open to inspect.</h1>
-          <p>
-            Start from human organs and staple crop seeds, or step into botany, planets, zodiac constellations,
-            land wildlife, ocean ecosystems, and nocturnal life.
-          </p>
+          <h1>{ui.heroTitle}</h1>
+          <p>{ui.heroDesc}</p>
         </div>
 
         <div className="hub-stats">
           <div>
             <strong>{realms.length}</strong>
-            <span>3D Worlds</span>
+            <span>{ui.statWorlds}</span>
           </div>
           <div>
             <strong>{totalSpecimens}</strong>
-            <span>Specimens</span>
+            <span>{ui.statSpecimens}</span>
           </div>
           <div>
-            <strong>12</strong>
-            <span>Languages</span>
+            <strong>EN · ID</strong>
+            <span>{ui.statLanguages}</span>
           </div>
         </div>
       </section>
@@ -157,7 +226,7 @@ export function WorldHub({
             className={`hub-filter-pill ${group === item ? "active" : ""}`}
             onClick={() => setGroup(item)}
           >
-            {item}
+            {localizeGroup(item, lang)}
           </button>
         ))}
       </nav>
@@ -165,12 +234,14 @@ export function WorldHub({
       <section className="hub-grid" aria-label="Worlds catalog">
         {filteredRealms.map((realm) => {
           const Icon = REALM_ICONS[realm.iconName] ?? Sparkles;
+          const loc = localizeRealm(realm, lang);
           const q = query.trim().toLowerCase();
-          const matchingSpecs = q
-            ? realm.specimenPreviews.filter((s) =>
-                `${s.name} ${s.scientificName}`.toLowerCase().includes(q),
-              )
-            : realm.specimenPreviews.slice(0, 4);
+          const matchedSpecs = q
+            ? realm.specimenPreviews.filter((s) => specimenSearchText(s).includes(q))
+            : realm.specimenPreviews;
+          const visibleSpecs = matchedSpecs.length > 0 ? matchedSpecs : realm.specimenPreviews;
+          const previewSpecs = visibleSpecs.slice(0, 4);
+          const extraCount = Math.max(0, visibleSpecs.length - previewSpecs.length);
 
           return (
             <article
@@ -180,43 +251,177 @@ export function WorldHub({
             >
               <div className="hub-card-top">
                 <span className="hub-card-icon">
-                  <Icon size={22} aria-hidden />
+                  <Icon size={20} aria-hidden />
                 </span>
                 <div className="hub-card-meta">
-                  <span className="hub-card-group">{realm.groupName}</span>
-                  <span className="hub-card-count">{realm.specimenCount} specimens</span>
+                  <span className="hub-card-group">{loc.groupName}</span>
+                  <span className="hub-card-count">
+                    {realm.specimenCount} {ui.specimensUnit}
+                  </span>
                 </div>
               </div>
 
-              <h2>{realm.title}</h2>
-              <em className="hub-card-sub">{realm.subtitle}</em>
-              <p>{realm.description}</p>
+              <h2>{loc.title}</h2>
+              <em className="hub-card-sub">{loc.subtitle}</em>
+              <p className="hub-card-desc">{loc.description}</p>
 
               <div className="hub-specimen-chips">
-                {matchingSpecs.slice(0, 4).map((spec) => {
-                  const href =
-                    realm.renderMode === "procedural"
-                      ? `/${locale.code}${realm.routePath}?specimen=${spec.slug}`
-                      : `/${locale.code}${realm.routePath}`;
-                  return (
-                    <Link key={spec.slug} href={href} className="hub-chip">
-                      {spec.name}
-                    </Link>
-                  );
-                })}
-                {realm.specimenCount > 4 && !q && (
-                  <span className="hub-chip muted">+{realm.specimenCount - 4} more</span>
+                {previewSpecs.map((spec) => (
+                  <Link
+                    key={spec.slug}
+                    href={specimenHref(realm, locale.code, spec.slug)}
+                    className="hub-chip"
+                  >
+                    {localizeSpecimenName(spec.slug, spec.name, lang)}
+                  </Link>
+                ))}
+                {extraCount > 0 && (
+                  <button
+                    type="button"
+                    className="hub-chip hub-chip-more"
+                    onClick={() => openDirectory(realm.slug)}
+                  >
+                    +{extraCount}
+                  </button>
                 )}
               </div>
 
-              <Link href={`/${locale.code}${realm.routePath}`} className="hub-card-cta">
-                <span>Enter 3D Atlas</span>
-                <ArrowRight size={15} aria-hidden />
-              </Link>
+              <div className="hub-card-actions">
+                <Link href={`/${locale.code}${realm.routePath}`} className="hub-card-cta">
+                  <span>{ui.enterAtlas}</span>
+                  <ArrowRight size={15} aria-hidden />
+                </Link>
+                <button
+                  type="button"
+                  className="hub-card-list-btn"
+                  onClick={() => openDirectory(realm.slug)}
+                  title={`${ui.browseList} (${realm.specimenCount})`}
+                >
+                  <List size={14} aria-hidden />
+                  <span>
+                    {ui.browseList} ({realm.specimenCount})
+                  </span>
+                </button>
+              </div>
             </article>
           );
         })}
       </section>
+
+      {directoryRealm && (
+        <div
+          className="modal-backdrop"
+          role="presentation"
+          onMouseDown={() => setDirectoryRealmSlug(null)}
+        >
+          <section
+            className="learning-modal directory-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-label={localizeRealm(directoryRealm, lang).title}
+            style={{ "--realm-accent": directoryRealm.accentColor } as React.CSSProperties}
+            onMouseDown={(e) => e.stopPropagation()}
+          >
+            {(() => {
+              const DirIcon = REALM_ICONS[directoryRealm.iconName] ?? Sparkles;
+              const loc = localizeRealm(directoryRealm, lang);
+              return (
+                <>
+                  <header className="directory-header">
+                    <div className="directory-title-group">
+                      <span className="directory-icon" style={{ background: directoryRealm.accentColor }}>
+                        <DirIcon size={20} aria-hidden />
+                      </span>
+                      <div>
+                        <span className="directory-kicker">
+                          {loc.groupName} · {directoryRealm.specimenCount} {ui.specimensUnit}
+                        </span>
+                        <h2>{loc.title}</h2>
+                      </div>
+                    </div>
+
+                    <div className="directory-header-actions">
+                      <Link
+                        href={`/${locale.code}${directoryRealm.routePath}`}
+                        className="directory-enter-link"
+                        style={{ background: directoryRealm.accentColor }}
+                      >
+                        <span>{ui.enterAtlas}</span>
+                        <ArrowRight size={14} aria-hidden />
+                      </Link>
+                      <button
+                        type="button"
+                        className="directory-close-btn"
+                        onClick={() => setDirectoryRealmSlug(null)}
+                        aria-label={ui.close}
+                      >
+                        <X size={17} />
+                      </button>
+                    </div>
+                  </header>
+
+                  <div className="directory-controls">
+                    <label className="directory-search">
+                      <Search size={15} aria-hidden />
+                      <input
+                        value={directoryQuery}
+                        onChange={(e) => setDirectoryQuery(e.target.value)}
+                        placeholder={ui.directorySearchPlaceholder}
+                        autoFocus
+                      />
+                    </label>
+
+                    {directorySubGroups.length > 1 && (
+                      <div className="directory-pills" role="tablist" aria-label="Subcategories">
+                        <button
+                          type="button"
+                          className={`directory-pill ${directorySubGroup === "ALL" ? "active" : ""}`}
+                          onClick={() => setDirectorySubGroup("ALL")}
+                        >
+                          {ui.allGroups} ({directoryRealm.specimenCount})
+                        </button>
+                        {directorySubGroups.map(([sg, count]) => (
+                          <button
+                            key={sg}
+                            type="button"
+                            className={`directory-pill ${directorySubGroup === sg ? "active" : ""}`}
+                            onClick={() => setDirectorySubGroup(sg)}
+                          >
+                            {localizeSubGroup(sg, lang)} ({count})
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+
+                  {directoryItems.length === 0 ? (
+                    <p className="directory-empty">{ui.noResults}</p>
+                  ) : (
+                    <div className="directory-grid">
+                      {directoryItems.map((spec) => (
+                        <Link
+                          key={spec.slug}
+                          href={specimenHref(directoryRealm, locale.code, spec.slug)}
+                          className="directory-item"
+                          onClick={() => setDirectoryRealmSlug(null)}
+                        >
+                          <strong>{localizeSpecimenName(spec.slug, spec.name, lang)}</strong>
+                          <small>{spec.scientificName}</small>
+                          {directorySubGroups.length > 1 && (
+                            <span className="directory-item-tag">
+                              {localizeSubGroup(spec.subGroup || "Featured", lang)}
+                            </span>
+                          )}
+                        </Link>
+                      ))}
+                    </div>
+                  )}
+                </>
+              );
+            })()}
+          </section>
+        </div>
+      )}
     </main>
   );
 }

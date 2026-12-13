@@ -2,6 +2,8 @@
 
 import { useEffect } from 'react';
 import type { LocaleConfig } from '@/app/i18n/config';
+import { SEED_BY_ID } from '@/app/plants/data';
+import type { SeedId } from '@/app/plants/data/types';
 import { useAtlas, useSeed } from '@/app/plants/state/useAtlas';
 import { Header } from '@/app/plants/components/Header';
 import { SeedLibrary } from '@/app/plants/components/SeedLibrary';
@@ -23,9 +25,21 @@ import { CardDetail } from '@/app/plants/components/CardDetail';
  * cards. Nothing is ever laid out wider than its container, so horizontal scroll
  * is structurally impossible rather than clipped away.
  */
-export default function PlantApp({ locale }: { locale: LocaleConfig }) {
+export default function PlantApp({
+  locale,
+  initialSeedId,
+}: {
+  locale: LocaleConfig;
+  initialSeedId?: string;
+}) {
   const seed = useSeed();
   const setSearchOpen = useAtlas((s) => s.setSearchOpen);
+
+  useEffect(() => {
+    if (initialSeedId && initialSeedId in SEED_BY_ID) {
+      useAtlas.getState().selectSeed(initialSeedId as SeedId);
+    }
+  }, [initialSeedId]);
 
   // ⌘K / Ctrl-K opens search; / does too, unless the user is already typing.
   useEffect(() => {

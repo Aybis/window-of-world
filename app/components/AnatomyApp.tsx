@@ -129,12 +129,22 @@ function LanguageSwitcher({ locale, t }: { locale: LocaleConfig; t: UiDictionary
   );
 }
 
-export function AnatomyApp({ locale, dictionary }: { locale: LocaleConfig; dictionary: Dictionary }) {
+export function AnatomyApp({
+  locale,
+  dictionary,
+  initialOrganId,
+}: {
+  locale: LocaleConfig;
+  dictionary: Dictionary;
+  initialOrganId?: string;
+}) {
   const t = dictionary.ui;
   const organs = useMemo(() => buildOrgans(dictionary.organs), [dictionary.organs]);
   const organById = useMemo(() => indexOrgans(organs), [organs]);
 
-  const [organId, setOrganId] = useState<OrganId>("heart");
+  const [organId, setOrganId] = useState<OrganId>(
+    initialOrganId && initialOrganId in organById ? (initialOrganId as OrganId) : "heart",
+  );
   const [autoRotate, setAutoRotate] = useState(true);
   const [compare, setCompare] = useState(false);
   const [modal, setModal] = useState<Modal>(null);

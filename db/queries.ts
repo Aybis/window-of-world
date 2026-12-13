@@ -5,7 +5,13 @@ import { SEED_REALMS, SEED_SPECIMENS } from "./seed-data";
 
 export type RealmOverview = RealmRow & {
   specimenCount: number;
-  specimenPreviews: Array<{ slug: string; name: string; scientificName: string; systemCategory: string }>;
+  specimenPreviews: Array<{
+    slug: string;
+    name: string;
+    scientificName: string;
+    systemCategory: string;
+    subGroup: string;
+  }>;
 };
 
 export type RealmWithSpecimens = {
@@ -16,7 +22,9 @@ export type RealmWithSpecimens = {
 
 function fallbackOverview(): RealmOverview[] {
   return SEED_REALMS.map((r, index) => {
-    const items = SEED_SPECIMENS.filter((s) => s.realmSlug === r.slug);
+    const items = SEED_SPECIMENS.filter((s) => s.realmSlug === r.slug).sort(
+      (a, b) => a.sortOrder - b.sortOrder,
+    );
     return {
       id: index + 1,
       ...r,
@@ -27,6 +35,7 @@ function fallbackOverview(): RealmOverview[] {
         name: s.name,
         scientificName: s.scientificName,
         systemCategory: s.systemCategory,
+        subGroup: s.subGroup,
       })),
     };
   });
@@ -36,7 +45,9 @@ function fallbackRealm(slug: string): RealmWithSpecimens | null {
   const idx = SEED_REALMS.findIndex((r) => r.slug === slug);
   if (idx === -1) return null;
   const r = SEED_REALMS[idx];
-  const items = SEED_SPECIMENS.filter((s) => s.realmSlug === slug);
+  const items = SEED_SPECIMENS.filter((s) => s.realmSlug === slug).sort(
+    (a, b) => a.sortOrder - b.sortOrder,
+  );
   return {
     realm: { id: idx + 1, ...r, createdAt: new Date() },
     specimens: items.map((s, i) => ({ id: i + 1, ...s })),
@@ -58,6 +69,7 @@ export async function getRealmsOverview(): Promise<{ realms: RealmOverview[]; so
           name: specimens.name,
           scientificName: specimens.scientificName,
           systemCategory: specimens.systemCategory,
+          subGroup: specimens.subGroup,
           sortOrder: specimens.sortOrder,
         })
         .from(specimens)
@@ -74,6 +86,7 @@ export async function getRealmsOverview(): Promise<{ realms: RealmOverview[]; so
         name: s.name,
         scientificName: s.scientificName,
         systemCategory: s.systemCategory,
+        subGroup: s.subGroup,
       });
       byRealm.set(s.realmSlug, list);
     }

@@ -53,6 +53,7 @@ async function main() {
           scientificName: sql`excluded.scientific_name`,
           subtitle: sql`excluded.subtitle`,
           systemCategory: sql`excluded.system_category`,
+          subGroup: sql`excluded.sub_group`,
           description: sql`excluded.description`,
           accentColor: sql`excluded.accent_color`,
           archetype: sql`excluded.archetype`,

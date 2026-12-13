@@ -5,6 +5,7 @@ import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { Check, Layers3, RotateCcw, Search, Sparkles, X } from "lucide-react";
 import type { ModelConfig, SpecimenHotspot, SpecimenRow } from "@/db/schema";
+import { getWorldUi } from "../i18n/worlds";
 
 type Props = {
   specimen: SpecimenRow;
@@ -12,6 +13,7 @@ type Props = {
   onAutoRotate: (enabled: boolean) => void;
   quizActive: boolean;
   onQuizExit: () => void;
+  localeCode?: string;
 };
 
 const TAU = Math.PI * 2;
@@ -86,20 +88,51 @@ function planetTexture(config: ModelConfig): THREE.CanvasTexture {
     ctx.fillStyle = "#f4f7fb";
     ctx.fillRect(0, 0, 512, 16);
     ctx.fillRect(0, 240, 512, 16);
-  } else if (config.pattern === "mars") {
+  } else if (config.pattern === "mars" || config.pattern === "mercury" || config.pattern === "pluto") {
     ctx.fillStyle = secondary;
-    for (let i = 0; i < 24; i += 1) {
+    for (let i = 0; i < 28; i += 1) {
       ctx.globalAlpha = 0.28;
       ctx.beginPath();
-      ctx.arc((i * 89) % 512, 36 + ((i * 53) % 184), 12 + (i % 5) * 7, 0, TAU);
+      ctx.arc((i * 89) % 512, 36 + ((i * 53) % 184), 10 + (i % 5) * 7, 0, TAU);
       ctx.fill();
     }
     ctx.globalAlpha = 1;
-    ctx.fillStyle = "#f4f1ea";
-    ctx.fillRect(0, 0, 512, 14);
-    ctx.fillRect(0, 242, 512, 14);
+    if (config.pattern === "mars") {
+      ctx.fillStyle = "#f4f1ea";
+      ctx.fillRect(0, 0, 512, 14);
+      ctx.fillRect(0, 242, 512, 14);
+    } else if (config.pattern === "pluto") {
+      ctx.fillStyle = "#f2eadc";
+      ctx.beginPath();
+      ctx.ellipse(275, 134, 52, 42, 0.2, 0, TAU);
+      ctx.fill();
+    }
+  } else if (config.pattern === "sun") {
+    const grad = ctx.createLinearGradient(0, 0, 0, 256);
+    grad.addColorStop(0, "#ffcf4d");
+    grad.addColorStop(0.5, primary);
+    grad.addColorStop(1, "#ffcf4d");
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, 512, 256);
+    ctx.fillStyle = secondary;
+    for (let i = 0; i < 40; i += 1) {
+      ctx.globalAlpha = 0.35;
+      ctx.beginPath();
+      ctx.arc((i * 67) % 512, (i * 43) % 256, 8 + (i % 4) * 5, 0, TAU);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  } else if (config.pattern === "venus") {
+    for (let i = 0; i < 16; i += 1) {
+      ctx.fillStyle = i % 2 === 0 ? primary : secondary;
+      ctx.globalAlpha = 0.65;
+      ctx.beginPath();
+      ctx.ellipse(256, i * 16 + 8, 280, 14, (i % 3 - 1) * 0.05, 0, TAU);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
   } else {
-    // Banded gas/ice giant (Jupiter, Saturn, Neptune)
+    // Banded gas/ice giant (Jupiter, Saturn, Uranus, Neptune)
     const bands = 14;
     for (let i = 0; i < bands; i += 1) {
       const y = (i / bands) * 256;
@@ -141,12 +174,29 @@ function buildProceduralSpecimen(specimen: SpecimenRow): THREE.Group {
 
   if (specimen.archetype === "planet") {
     const tex = planetTexture(cfg);
+    const isSun = cfg.pattern === "sun";
     const globe = new THREE.Mesh(
       new THREE.SphereGeometry(1.24, 48, 36),
-      new THREE.MeshStandardMaterial({ map: tex, roughness: 0.65, metalness: 0.04 }),
+      isSun
+        ? new THREE.MeshBasicMaterial({ map: tex })
+        : new THREE.MeshStandardMaterial({ map: tex, roughness: 0.65, metalness: 0.04 }),
     );
-    globe.rotation.z = 0.22;
+    globe.rotation.z = cfg.pattern === "uranus" ? 1.55 : 0.22;
     root.add(globe);
+
+    if (isSun) {
+      const flare1 = new THREE.Mesh(
+        new THREE.TorusGeometry(1.42, 0.03, 12, 48),
+        new THREE.MeshBasicMaterial({ color: "#ff9933", transparent: true, opacity: 0.55 }),
+      );
+      flare1.rotation.set(0.6, 0.4, 0.2);
+      const flare2 = new THREE.Mesh(
+        new THREE.TorusGeometry(1.52, 0.025, 12, 48),
+        new THREE.MeshBasicMaterial({ color: "#ffdd66", transparent: true, opacity: 0.42 }),
+      );
+      flare2.rotation.set(-0.7, 0.8, -0.3);
+      root.add(flare1, flare2);
+    }
 
     if (cfg.atmosphereColor) {
       const atmo = new THREE.Mesh(
@@ -417,6 +467,134 @@ function buildProceduralSpecimen(specimen: SpecimenRow): THREE.Group {
     return root;
   }
 
+  if (cfg.pattern === "cell") {
+    const wall = new THREE.Mesh(
+      new THREE.BoxGeometry(2.15, 1.45, 1.45),
+      new THREE.MeshStandardMaterial({ color: primary, transparent: true, opacity: 0.32, roughness: 0.35 }),
+    );
+    const vacuole = new THREE.Mesh(
+      new THREE.SphereGeometry(0.56, 24, 20),
+      new THREE.MeshStandardMaterial({ color: secondary, transparent: true, opacity: 0.72, roughness: 0.2 }),
+    );
+    vacuole.scale.set(1.3, 0.85, 0.9);
+    vacuole.position.set(-0.22, 0.0, 0.05);
+    const nucleus = new THREE.Mesh(new THREE.SphereGeometry(0.28, 22, 18), stdMat(accent, 0.45));
+    nucleus.position.set(0.62, 0.25, 0.12);
+    root.add(wall, vacuole, nucleus);
+    for (const [cx, cy, cz] of [[0.45, -0.38, 0.35], [-0.58, 0.44, -0.25], [0.1, 0.48, -0.35], [-0.65, -0.36, 0.28]]) {
+      const chloroplast = new THREE.Mesh(new THREE.SphereGeometry(0.16, 16, 12), stdMat("#2b7a3d", 0.4));
+      chloroplast.scale.set(1.4, 0.7, 0.9);
+      chloroplast.position.set(cx, cy, cz);
+      root.add(chloroplast);
+    }
+    return root;
+  }
+
+  if (cfg.pattern === "fern" || cfg.pattern === "pinecone" || cfg.pattern === "moss" || cfg.pattern === "flytrap" || cfg.pattern === "anemone") {
+    const base = new THREE.Mesh(new THREE.SphereGeometry(0.42, 20, 16), stdMat(accent, 0.65));
+    base.position.y = -0.52;
+    root.add(base);
+    const count = cfg.pattern === "pinecone" ? 16 : 12;
+    for (let i = 0; i < count; i += 1) {
+      const a = (i / count) * TAU;
+      const frond = new THREE.Mesh(new THREE.ConeGeometry(0.18, 1.05, 12), stdMat(i % 2 === 0 ? primary : secondary, 0.48));
+      const y = cfg.pattern === "pinecone" ? -0.35 + (i / count) * 1.15 : 0.1;
+      const r = cfg.pattern === "pinecone" ? 0.34 : 0.56;
+      frond.position.set(Math.cos(a) * r, y, Math.sin(a) * r);
+      frond.rotation.z = -Math.cos(a) * 0.65;
+      frond.rotation.x = Math.sin(a) * 0.65;
+      root.add(frond);
+    }
+    return root;
+  }
+
+  if (cfg.pattern === "aurora") {
+    const globe = new THREE.Mesh(new THREE.SphereGeometry(0.96, 36, 28), stdMat(primary, 0.6));
+    globe.position.y = -0.38;
+    root.add(globe);
+    const curtain1 = new THREE.Mesh(
+      new THREE.TorusGeometry(0.82, 0.14, 16, 48),
+      new THREE.MeshBasicMaterial({ color: secondary, transparent: true, opacity: 0.75 }),
+    );
+    curtain1.rotation.x = Math.PI / 2 - 0.18;
+    curtain1.position.y = 0.62;
+    const curtain2 = new THREE.Mesh(
+      new THREE.TorusGeometry(0.65, 0.1, 16, 48),
+      new THREE.MeshBasicMaterial({ color: accent, transparent: true, opacity: 0.65 }),
+    );
+    curtain2.rotation.x = Math.PI / 2 + 0.14;
+    curtain2.position.y = 0.78;
+    root.add(curtain1, curtain2);
+    return root;
+  }
+
+  if (cfg.pattern === "jellyfish") {
+    const bell = new THREE.Mesh(
+      new THREE.SphereGeometry(0.86, 32, 20, 0, TAU, 0, Math.PI * 0.52),
+      new THREE.MeshStandardMaterial({ color: primary, transparent: true, opacity: 0.72, roughness: 0.25 }),
+    );
+    bell.position.y = 0.25;
+    root.add(bell);
+    for (let i = 0; i < 4; i += 1) {
+      const a = (i / 4) * TAU;
+      const gonad = new THREE.Mesh(new THREE.TorusGeometry(0.13, 0.035, 10, 20), stdMat(secondary, 0.4));
+      gonad.rotation.x = Math.PI / 2;
+      gonad.position.set(Math.cos(a) * 0.28, 0.56, Math.sin(a) * 0.28);
+      root.add(gonad);
+    }
+    for (let i = 0; i < 8; i += 1) {
+      const a = (i / 8) * TAU;
+      const tentacle = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.01, 1.3, 10), stdMat(accent, 0.45));
+      tentacle.position.set(Math.cos(a) * 0.52, -0.35, Math.sin(a) * 0.52);
+      root.add(tentacle);
+    }
+    return root;
+  }
+
+  if (cfg.pattern === "turtle") {
+    const shell = new THREE.Mesh(new THREE.SphereGeometry(0.84, 28, 20, 0, TAU, 0, Math.PI * 0.55), stdMat(primary, 0.48));
+    shell.scale.set(1.22, 0.75, 0.96);
+    root.add(shell);
+    const plastron = new THREE.Mesh(new THREE.CylinderGeometry(0.76, 0.72, 0.14, 24), stdMat(secondary, 0.6));
+    plastron.scale.set(1.2, 1, 0.92);
+    plastron.position.y = -0.04;
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.24, 18, 16), stdMat(accent, 0.5));
+    head.position.set(1.08, 0.1, 0);
+    root.add(plastron, head);
+    for (const [fx, fz, ry] of [[0.45, 0.92, -0.45], [0.45, -0.92, 0.45], [-0.72, 0.62, -0.6], [-0.72, -0.62, 0.6]]) {
+      const flipper = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.07, 0.26), stdMat(accent, 0.5));
+      flipper.position.set(fx, -0.05, fz);
+      flipper.rotation.y = ry;
+      root.add(flipper);
+    }
+    return root;
+  }
+
+  if (cfg.pattern === "butterfly") {
+    const body = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.06, 1.1, 14), stdMat(accent, 0.55));
+    body.rotation.z = Math.PI / 2;
+    root.add(body);
+    for (const side of [1, -1]) {
+      const forewing = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.04, 0.92), stdMat(primary, 0.42));
+      forewing.position.set(0.18, 0.16, side * 0.62);
+      forewing.rotation.x = side * 0.25;
+      const hindwing = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.04, 0.68), stdMat(secondary, 0.42));
+      hindwing.position.set(-0.34, 0.1, side * 0.48);
+      hindwing.rotation.x = side * 0.2;
+      root.add(forewing, hindwing);
+    }
+    return root;
+  }
+
+  if (cfg.pattern === "snake") {
+    const coil = new THREE.Mesh(new THREE.TorusKnotGeometry(0.62, 0.14, 96, 16, 2, 3), stdMat(primary, 0.35));
+    const head = new THREE.Mesh(new THREE.ConeGeometry(0.2, 0.42, 14), stdMat(secondary, 0.35));
+    head.position.set(0.68, 0.48, 0.25);
+    head.rotation.z = -1.2;
+    root.add(coil, head);
+    return root;
+  }
+
   // Default sculpted wildlife / nocturnal creature silhouette (torso, head, ears/wings/limbs/tail)
   const torso = new THREE.Mesh(new THREE.SphereGeometry(0.68, 28, 22), stdMat(primary, 0.55));
   torso.scale.set(1.42, 0.82, 0.78);
@@ -469,6 +647,17 @@ function buildProceduralSpecimen(specimen: SpecimenRow): THREE.Group {
     trunk.rotation.z = -0.38;
     root.add(trunk);
   }
+  if (cfg.pattern === "giraffe") {
+    head.position.set(0.72, 1.38, 0);
+    earL.position.set(0.68, 1.68, 0.22);
+    earR.position.set(0.68, 1.68, -0.22);
+    eyeL.position.set(0.92, 1.44, 0.2);
+    eyeR.position.set(0.92, 1.44, -0.2);
+    const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.24, 1.35, 16), stdMat(primary, 0.55));
+    neck.position.set(0.55, 0.72, 0);
+    neck.rotation.z = -0.18;
+    root.add(neck);
+  }
 
   return root;
 }
@@ -498,7 +687,8 @@ function shuffle<T>(items: T[]): T[] {
   return out;
 }
 
-export function RealmThreeViewer({ specimen, autoRotate, onAutoRotate, quizActive, onQuizExit }: Props) {
+export function RealmThreeViewer({ specimen, autoRotate, onAutoRotate, quizActive, onQuizExit, localeCode = "en" }: Props) {
+  const ui = getWorldUi(localeCode);
   const mountRef = useRef<HTMLDivElement>(null);
   const calloutRef = useRef<HTMLDivElement>(null);
   const sceneRef = useRef<THREE.Scene | null>(null);
@@ -902,7 +1092,7 @@ export function RealmThreeViewer({ specimen, autoRotate, onAutoRotate, quizActiv
                 className="callout-close"
                 type="button"
                 onClick={() => setSelected(null)}
-                aria-label="Close callout"
+                aria-label={ui.closeCallout}
               >
                 <X size={13} />
               </button>
@@ -918,26 +1108,26 @@ export function RealmThreeViewer({ specimen, autoRotate, onAutoRotate, quizActiv
       <div className="viewer-tools" aria-label="3D viewer tools">
         <button type="button" className={`tool-button ${autoRotate ? "active" : ""}`} onClick={() => onAutoRotate(!autoRotate)}>
           <RotateCcw size={18} strokeWidth={1.7} />
-          <span>Rotate</span>
+          <span>{ui.rotate}</span>
         </button>
         <button type="button" className="tool-button" onClick={() => zoom(-0.9)}>
           <Search size={18} strokeWidth={1.7} />
-          <span>Zoom</span>
+          <span>{ui.zoom}</span>
         </button>
         <button type="button" className={`tool-button ${wireframe ? "active" : ""}`} onClick={() => setWireframe((v) => !v)}>
           <Layers3 size={18} strokeWidth={1.7} />
-          <span>Mesh</span>
+          <span>{ui.mesh}</span>
         </button>
         <button type="button" className="tool-button" onClick={resetView}>
           <RotateCcw size={18} strokeWidth={1.7} />
-          <span>Reset</span>
+          <span>{ui.reset}</span>
         </button>
       </div>
 
       {!quizActive && (
         <aside className="tip-note">
-          <span><Sparkles size={15} /> Tip</span>
-          <p>Drag to rotate<br />Scroll to zoom<br />Click a dot to inspect</p>
+          <span><Sparkles size={15} /> {ui.tip}</span>
+          <p>{ui.tipDrag}<br />{ui.tipScroll}<br />{ui.tipClick}</p>
         </aside>
       )}
 
@@ -951,7 +1141,7 @@ export function RealmThreeViewer({ specimen, autoRotate, onAutoRotate, quizActiv
                 selectedRef.current = null;
                 setSelected(null);
               }}
-              aria-label="Close callout"
+              aria-label={ui.closeCallout}
             >
               <X size={13} />
             </button>
@@ -964,14 +1154,14 @@ export function RealmThreeViewer({ specimen, autoRotate, onAutoRotate, quizActiv
       {quizActive && !quizDone && quizTarget && (
         <div className="quiz-bar" role="status" aria-live="polite">
           <div className="quiz-prompt">
-            <em>Find structure</em>
+            <em>{ui.findStructure}</em>
             <strong>{quizTarget.label}</strong>
           </div>
           <div className="quiz-meta">
             <span className="quiz-progress">{quizStep + 1} / {quizOrder.length}</span>
-            <small>Click the matching dot on the 3D specimen</small>
+            <small>{ui.quizHint}</small>
           </div>
-          <button type="button" onClick={onQuizExit} aria-label="Exit quiz"><X size={16} /></button>
+          <button type="button" onClick={onQuizExit} aria-label={ui.exitQuiz}><X size={16} /></button>
         </div>
       )}
 
@@ -979,8 +1169,8 @@ export function RealmThreeViewer({ specimen, autoRotate, onAutoRotate, quizActiv
         <div className={`quiz-answer ${quizAnswer.correct ? "ok" : "no"}`} role="status" aria-live="assertive">
           <span className="quiz-answer-icon">{quizAnswer.correct ? <Check size={20} /> : <X size={20} />}</span>
           <div>
-            <strong>{quizAnswer.correct ? "Correct!" : "Not quite"}</strong>
-            <span>{quizAnswer.correct ? quizAnswer.target : `You picked ${quizAnswer.picked} — target: ${quizAnswer.target}`}</span>
+            <strong>{quizAnswer.correct ? ui.correct : ui.notQuite}</strong>
+            <span>{quizAnswer.correct ? quizAnswer.target : `${ui.pickedPrefix} ${quizAnswer.picked} — ${ui.targetPrefix}: ${quizAnswer.target}`}</span>
           </div>
         </div>
       )}
@@ -988,8 +1178,8 @@ export function RealmThreeViewer({ specimen, autoRotate, onAutoRotate, quizActiv
       {quizDone && (
         <div className="quiz-summary" role="dialog" aria-modal="true">
           <span className="modal-icon">{quizScore === quizOrder.length ? "★" : "✓"}</span>
-          <h2>Quiz Complete</h2>
-          <p>You scored {quizScore} out of {quizOrder.length}</p>
+          <h2>{ui.quizComplete}</h2>
+          <p>{ui.quizScorePrefix} {quizScore} {ui.quizScoreOf} {quizOrder.length}</p>
           <div className="quiz-summary-actions">
             <button
               type="button"
@@ -1001,22 +1191,22 @@ export function RealmThreeViewer({ specimen, autoRotate, onAutoRotate, quizActiv
                 setQuizSeed((v) => v + 1);
               }}
             >
-              Try again
+              {ui.tryAgain}
             </button>
-            <button type="button" onClick={onQuizExit}>Exit quiz</button>
+            <button type="button" onClick={onQuizExit}>{ui.exitQuiz}</button>
           </div>
         </div>
       )}
 
       {!quizActive && (
         <button className="auto-rotate" type="button" onClick={() => onAutoRotate(!autoRotate)} aria-pressed={autoRotate}>
-          <RotateCcw size={14} /> Auto rotate
+          <RotateCcw size={14} /> {ui.autoRotate}
           <span className={`switch ${autoRotate ? "on" : ""}`}><i /></span>
         </button>
       )}
 
       <div className="view-caption">
-        <span>3D Interactive Specimen · Click a dot to explore</span>
+        <span>{ui.caption}</span>
         <strong>{specimen.scientificName}</strong>
       </div>
     </section>

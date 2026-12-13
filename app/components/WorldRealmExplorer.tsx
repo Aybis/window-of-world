@@ -28,7 +28,18 @@ import {
   X,
 } from "lucide-react";
 import type { RealmRow, SpecimenRow } from "@/db/schema";
-import { locales, type LocaleConfig } from "../i18n/config";
+import { type LocaleConfig } from "../i18n/config";
+import {
+  getWorldUi,
+  localizeRealm,
+  localizeSpecimenName,
+  localizeSpecimenSubtitle,
+  localizeSubGroup,
+  REALM_ID,
+  resolveWorldLang,
+  SPECIMEN_ID,
+  SUBGROUP_ID,
+} from "../i18n/worlds";
 import { RealmThreeViewer } from "./RealmThreeViewer";
 
 const REALM_ICONS: Record<string, typeof Heart> = {
@@ -64,11 +75,16 @@ export function WorldRealmExplorer({
   initialSpecimenSlug,
   extraLink,
 }: Props) {
+  const lang = resolveWorldLang(locale.code);
+  const ui = getWorldUi(lang);
+  const locRealm = localizeRealm(realm, lang);
+
   const initial =
     specimens.find((item) => item.slug === initialSpecimenSlug) ?? specimens[0];
 
   const [activeSlug, setActiveSlug] = useState(initial?.slug ?? "");
   const [query, setQuery] = useState("");
+  const [subGroupFilter, setSubGroupFilter] = useState<string>("ALL");
   const [autoRotate, setAutoRotate] = useState(true);
   const [quizActive, setQuizActive] = useState(false);
   const [savedOnly, setSavedOnly] = useState(false);
@@ -80,6 +96,13 @@ export function WorldRealmExplorer({
 
   const specimen = specimens.find((item) => item.slug === activeSlug) ?? specimens[0];
   const RealmIcon = REALM_ICONS[realm.iconName] ?? Sparkles;
+
+  const specimenDisplayName = specimen
+    ? localizeSpecimenName(specimen.slug, specimen.name, lang)
+    : "";
+  const specimenDisplaySubtitle = specimen
+    ? localizeSpecimenSubtitle(specimen.slug, specimen.subtitle, lang)
+    : "";
 
   // Hydrate bookmarks & notes from PostgreSQL (with localStorage fallback)
   useEffect(() => {
@@ -116,8 +139,8 @@ export function WorldRealmExplorer({
   }, [realm.slug]);
 
   useEffect(() => {
-    document.title = `${specimen?.name ?? realm.title} · Window of the World`;
-  }, [specimen?.name, realm.title]);
+    document.title = `${specimenDisplayName || locRealm.title} · Window of the World`;
+  }, [specimenDisplayName, locRealm.title]);
 
   useEffect(() => {
     if (!modal) return;
@@ -128,14 +151,28 @@ export function WorldRealmExplorer({
     return () => window.removeEventListener("keydown", onKey);
   }, [modal]);
 
+  const allSubGroups = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const item of specimens) {
+      const key = item.subGroup || "Featured";
+      counts.set(key, (counts.get(key) ?? 0) + 1);
+    }
+    return Array.from(counts.entries());
+  }, [specimens]);
+
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     return specimens.filter((item) => {
       if (savedOnly && !savedSlugs.includes(item.slug)) return false;
+      if (subGroupFilter !== "ALL" && (item.subGroup || "Featured") !== subGroupFilter) return false;
       if (!q) return true;
-      return `${item.name} ${item.scientificName} ${item.systemCategory}`.toLowerCase().includes(q);
+      const idName = SPECIMEN_ID[item.slug]?.name ?? "";
+      const idSub = SUBGROUP_ID[item.subGroup] ?? "";
+      return `${item.name} ${idName} ${item.scientificName} ${item.systemCategory} ${item.subGroup} ${idSub}`
+        .toLowerCase()
+        .includes(q);
     });
-  }, [specimens, query, savedOnly, savedSlugs]);
+  }, [specimens, query, savedOnly, savedSlugs, subGroupFilter]);
 
   const toggleSaved = async (slug: string) => {
     const currentlySaved = savedSlugs.includes(slug);
@@ -153,18 +190,29 @@ export function WorldRealmExplorer({
 
   const saveNote = async (slug: string, content: string) => {
     setNotesBySlug((prev) => ({ ...prev, [slug]: content }));
-    setNoteStatus("Saving...");
+    setNoteStatus(ui.saving);
     try {
       const res = await fetch("/api/notes", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ clientId: CLIENT_ID, realmSlug: realm.slug, specimenSlug: slug, content }),
       });
-      setNoteStatus(res.ok ? "Saved to PostgreSQL" : "Saved locally");
+      setNoteStatus(res.ok ? ui.savedToDb : ui.savedLocally);
     } catch {
-      setNoteStatus("Saved locally");
+      setNoteStatus(ui.savedLocally);
     }
   };
+
+  const groupedFiltered = useMemo(() => {
+    const groups = new Map<string, SpecimenRow[]>();
+    for (const item of filtered) {
+      const key = item.subGroup || "Featured";
+      const list = groups.get(key) ?? [];
+      list.push(item);
+      groups.set(key, list);
+    }
+    return Array.from(groups.entries());
+  }, [filtered]);
 
   if (!specimen) return null;
 
@@ -172,14 +220,14 @@ export function WorldRealmExplorer({
     <main className="app-shell">
       <header className="topbar">
         <div className="topbar-left">
-          <Link href={`/${locale.code}`} className="hub-back-pill" title="All Worlds">
+          <Link href={`/${locale.code}`} className="hub-back-pill" title={ui.allWorlds}>
             <ArrowLeft size={14} aria-hidden />
-            <span>All Worlds</span>
+            <span>{ui.allWorlds}</span>
           </Link>
           <span className="brand" style={{ cursor: "default" }}>
             <strong style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
               <RealmIcon size={20} style={{ color: realm.accentColor }} aria-hidden />
-              {realm.title}
+              {locRealm.title}
             </strong>
           </span>
         </div>
@@ -193,28 +241,28 @@ export function WorldRealmExplorer({
               setQuizActive(false);
             }}
           >
-            <Compass size={17} /> <span>Explore</span>
+            <Compass size={17} /> <span>{ui.explore}</span>
           </button>
           <button
             type="button"
             className={modal === "lesson" ? "active" : ""}
             onClick={() => setModal("lesson")}
           >
-            <Sparkles size={17} /> <span>Lesson</span>
+            <Sparkles size={17} /> <span>{ui.lesson}</span>
           </button>
           <button
             type="button"
             className={modal === "library" ? "active" : ""}
             onClick={() => setModal("library")}
           >
-            <LibraryBig size={17} /> <span>Library</span>
+            <LibraryBig size={17} /> <span>{ui.library}</span>
           </button>
           <button
             type="button"
             className={modal === "notes" ? "active" : ""}
             onClick={() => setModal("notes")}
           >
-            <NotebookPen size={17} /> <span>Notes</span>
+            <NotebookPen size={17} /> <span>{ui.notes}</span>
           </button>
           {extraLink && (
             <Link href={extraLink.href} className="subject-pill" style={{ border: "1px solid var(--line)", background: "rgba(255,255,255,0.65)" }}>
@@ -228,13 +276,13 @@ export function WorldRealmExplorer({
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder={`Search ${realm.title.toLowerCase()}…`}
+            placeholder={`${ui.realmSearchPlaceholder} ${locRealm.title.toLowerCase()}…`}
           />
         </label>
 
-        <div className="language-switcher" title="Switch World">
+        <div className="language-switcher" title={locRealm.title}>
           <Globe size={16} aria-hidden />
-          <span className="language-current">{realm.title}</span>
+          <span className="language-current">{locRealm.title}</span>
           <ChevronDown size={14} aria-hidden />
           <select
             aria-label="Switch world"
@@ -246,31 +294,22 @@ export function WorldRealmExplorer({
           >
             {allRealms.map((r) => (
               <option key={r.slug} value={r.slug}>
-                {r.title}
+                {lang === "id" ? (REALM_ID[r.slug]?.title ?? r.title) : r.title}
               </option>
             ))}
           </select>
         </div>
 
-        <div className="language-switcher" title="Language">
-          <span className="language-current">{locale.code.toUpperCase()}</span>
-          <ChevronDown size={14} aria-hidden />
-          <select
-            aria-label="Choose language"
-            value={locale.code}
-            onChange={(e) => {
-              window.location.pathname = `/${e.target.value}/world/${realm.slug}`;
-            }}
-          >
-            {locales.map((entry) => (
-              <option key={entry.code} value={entry.code}>
-                {entry.nativeName}
-              </option>
-            ))}
-          </select>
+        <div className="lang-toggle" role="group" aria-label="Language">
+          <Link href={`/en/world/${realm.slug}`} className={lang === "en" ? "active" : ""}>
+            EN
+          </Link>
+          <Link href={`/id/world/${realm.slug}`} className={lang === "id" ? "active" : ""}>
+            ID
+          </Link>
         </div>
 
-        <button className="mobile-library-trigger" onClick={() => setMobileLibrary(true)} aria-label="Open library">
+        <button className="mobile-library-trigger" onClick={() => setMobileLibrary(true)} aria-label={ui.library}>
           <LibraryBig size={20} />
         </button>
       </header>
@@ -278,8 +317,8 @@ export function WorldRealmExplorer({
       <div className="workspace">
         <aside className={`organ-library ${mobileLibrary ? "open" : ""}`}>
           <div className="panel-heading">
-            <span>{realm.title} Library</span>
-            <button aria-label="Close" className="mobile-close" onClick={() => setMobileLibrary(false)}>
+            <span>{locRealm.title} ({filtered.length})</span>
+            <button aria-label={ui.close} className="mobile-close" onClick={() => setMobileLibrary(false)}>
               <X size={17} />
             </button>
             <button
@@ -287,50 +326,80 @@ export function WorldRealmExplorer({
               className={`saved-toggle ${savedOnly ? "active" : ""}`}
               onClick={() => setSavedOnly((v) => !v)}
               aria-pressed={savedOnly}
-              title="Filter bookmarked specimens"
+              title="Bookmark"
             >
               <Bookmark size={17} fill={savedOnly ? "currentColor" : "none"} />
             </button>
           </div>
-          <div className="organ-list">
-            {filtered.map((item) => (
-              <button
-                type="button"
-                key={item.slug}
-                className={`organ-item ${item.slug === specimen.slug ? "active" : ""}`}
-                onClick={() => {
-                  setActiveSlug(item.slug);
-                  setMobileLibrary(false);
-                  setQuizActive(false);
-                }}
-                style={{ "--item-accent": item.accentColor } as React.CSSProperties}
+
+          {allSubGroups.length > 1 && (
+            <div className="library-subgroup-filter">
+              <select
+                aria-label={ui.allSubGroups}
+                value={subGroupFilter}
+                onChange={(e) => setSubGroupFilter(e.target.value)}
               >
-                <span className="organ-glyph">
-                  {item.modelConfig.imageUrl ? (
-                    <img
-                      src={item.modelConfig.imageUrl}
-                      alt=""
-                      width={47}
-                      height={47}
-                      style={{ width: "100%", height: "100%", objectFit: "contain", mixBlendMode: "multiply" }}
-                    />
-                  ) : (
-                    <span
-                      className="art-fallback"
-                      style={{ "--art-accent": item.accentColor } as React.CSSProperties}
-                    >
-                      <RealmIcon size={20} />
-                    </span>
-                  )}
-                </span>
-                <span>
-                  <b>{item.name}</b>
-                  <small>{item.scientificName}</small>
-                </span>
-                {savedSlugs.includes(item.slug) && (
-                  <Heart className="favorite" size={14} fill="currentColor" />
+                <option value="ALL">
+                  {ui.allSubGroups} ({specimens.length})
+                </option>
+                {allSubGroups.map(([sg, count]) => (
+                  <option key={sg} value={sg}>
+                    {localizeSubGroup(sg, lang)} ({count})
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
+
+          <div className="organ-list">
+            {groupedFiltered.map(([groupTitle, items]) => (
+              <div key={groupTitle} className="library-group">
+                {groupedFiltered.length > 1 && (
+                  <div className="library-group-heading">
+                    <span>{localizeSubGroup(groupTitle, lang)}</span>
+                    <span>{items.length}</span>
+                  </div>
                 )}
-              </button>
+                {items.map((item) => (
+                  <button
+                    type="button"
+                    key={item.slug}
+                    className={`organ-item ${item.slug === specimen.slug ? "active" : ""}`}
+                    onClick={() => {
+                      setActiveSlug(item.slug);
+                      setMobileLibrary(false);
+                      setQuizActive(false);
+                    }}
+                    style={{ "--item-accent": item.accentColor } as React.CSSProperties}
+                  >
+                    <span className="organ-glyph">
+                      {item.modelConfig.imageUrl ? (
+                        <img
+                          src={item.modelConfig.imageUrl}
+                          alt=""
+                          width={47}
+                          height={47}
+                          style={{ width: "100%", height: "100%", objectFit: "contain", mixBlendMode: "multiply" }}
+                        />
+                      ) : (
+                        <span
+                          className="art-fallback"
+                          style={{ "--art-accent": item.accentColor } as React.CSSProperties}
+                        >
+                          <RealmIcon size={20} />
+                        </span>
+                      )}
+                    </span>
+                    <span>
+                      <b>{localizeSpecimenName(item.slug, item.name, lang)}</b>
+                      <small>{item.scientificName}</small>
+                    </span>
+                    {savedSlugs.includes(item.slug) && (
+                      <Heart className="favorite" size={14} fill="currentColor" />
+                    )}
+                  </button>
+                ))}
+              </div>
             ))}
           </div>
           <button
@@ -338,14 +407,15 @@ export function WorldRealmExplorer({
             onClick={() => {
               setQuery("");
               setSavedOnly(false);
+              setSubGroupFilter("ALL");
             }}
           >
-            View all ({specimens.length}) <ArrowRight size={14} />
+            {ui.viewAll} ({specimens.length}) <ArrowRight size={14} />
           </button>
           <blockquote>
             <Database size={16} />
-            <p>{realm.subtitle}</p>
-            <em>Stored in PostgreSQL</em>
+            <p>{locRealm.subtitle}</p>
+            <em>{ui.storedInDb}</em>
           </blockquote>
         </aside>
 
@@ -355,6 +425,7 @@ export function WorldRealmExplorer({
           onAutoRotate={setAutoRotate}
           quizActive={quizActive}
           onQuizExit={() => setQuizActive(false)}
+          localeCode={locale.code}
         />
 
         <aside className="info-panel">
@@ -374,7 +445,7 @@ export function WorldRealmExplorer({
           </div>
           <div className="info-title-row">
             <div>
-              <h1>{specimen.name}</h1>
+              <h1>{specimenDisplayName}</h1>
               <em>{specimen.scientificName}</em>
             </div>
             {specimen.modelConfig.imageUrl && (
@@ -385,7 +456,7 @@ export function WorldRealmExplorer({
           </div>
           <p className="description">{specimen.description}</p>
           <div className="rule" />
-          <h2>Key Facts</h2>
+          <h2>{ui.keyFacts}</h2>
           <dl className="key-facts">
             {specimen.facts.map((fact) => (
               <div key={fact.label}>
@@ -399,45 +470,45 @@ export function WorldRealmExplorer({
           <div className="medical-note">
             <Sparkles size={16} />
             <p>
-              <b>Science Insight</b>
+              <b>{ui.scienceInsight}</b>
               {specimen.deepNote}
             </p>
           </div>
           <div className="fun-note">
             <Sparkles size={15} />
             <p>
-              <b>Did you know?</b>
+              <b>{ui.didYouKnow}</b>
               {specimen.funFact}
             </p>
           </div>
           <button className="lesson-button" onClick={() => setModal("lesson")}>
-            View Lesson <ArrowRight size={16} />
+            {ui.viewLesson} <ArrowRight size={16} />
           </button>
           <div className="action-grid">
             <button onClick={() => setQuizActive(true)}>
-              <CircleHelp size={15} /> Structure Quiz
+              <CircleHelp size={15} /> {ui.structureQuiz}
             </button>
             <button onClick={() => setModal("notes")}>
-              <NotebookPen size={15} /> Study Notes
+              <NotebookPen size={15} /> {ui.studyNotes}
             </button>
             <button onClick={() => setModal("library")}>
-              <LibraryBig size={15} /> All in {realm.title}
+              <LibraryBig size={15} /> {ui.allInRealm} {locRealm.title}
             </button>
           </div>
         </aside>
       </div>
 
-      <section className="learning-cards" aria-label={`${specimen.name} highlights`}>
+      <section className="learning-cards" aria-label={`${specimenDisplayName} highlights`}>
         <article className="curiosity-card">
           <span>✦</span>
-          <p>{specimen.subtitle}</p>
+          <p>{specimenDisplaySubtitle}</p>
           <em>{specimen.scientificName}</em>
         </article>
         {specimen.traits.slice(0, 4).map((trait, index) => (
           <article key={trait}>
             <header>
               <div>
-                <em>Trait 0{index + 1}</em>
+                <em>{ui.traitPrefix} 0{index + 1}</em>
                 <h3>{trait}</h3>
               </div>
               <RealmIcon size={17} />
@@ -446,23 +517,23 @@ export function WorldRealmExplorer({
               {specimen.hotspots[index]?.detail ?? specimen.deepNote}
             </p>
             <button onClick={() => setModal("lesson")}>
-              Inspect in Lesson <ArrowRight size={14} />
+              {ui.inspectInLesson} <ArrowRight size={14} />
             </button>
           </article>
         ))}
         <article className="system-card">
           <header>
             <div>
-              <em>Continue Exploring</em>
-              <h3>All 11 Worlds</h3>
+              <em>{ui.continueExploring}</em>
+              <h3>{ui.all11Worlds}</h3>
             </div>
             <Globe size={17} />
           </header>
           <p style={{ fontSize: 12.5, color: "var(--muted)", lineHeight: 1.5, marginTop: 12 }}>
-            Jump back to the Window of the World hub to switch between Anatomy, Seeds, Plants, Planets, Ocean, and Night Life.
+            {ui.all11WorldsDesc}
           </p>
           <Link href={`/${locale.code}`} className="lesson-button" style={{ marginTop: "auto" }}>
-            Open World Hub <ArrowRight size={14} />
+            {ui.openWorldHub} <ArrowRight size={14} />
           </Link>
         </article>
       </section>
@@ -475,24 +546,24 @@ export function WorldRealmExplorer({
             aria-modal="true"
             onMouseDown={(e) => e.stopPropagation()}
           >
-            <button className="modal-close" onClick={() => setModal(null)} aria-label="Close">
+            <button className="modal-close" onClick={() => setModal(null)} aria-label={ui.close}>
               <X size={18} />
             </button>
             <span className="modal-icon">✦</span>
-            <em>{realm.title}</em>
+            <em>{locRealm.title}</em>
             <h2>
               {modal === "notes"
-                ? `${specimen.name} · Notes`
+                ? `${specimenDisplayName} · ${ui.notesSuffix}`
                 : modal === "library"
-                  ? `${realm.title} Gallery`
-                  : `${specimen.name} · Lesson`}
+                  ? `${locRealm.title} · ${ui.gallerySuffix}`
+                  : `${specimenDisplayName} · ${ui.lessonSuffix}`}
             </h2>
 
             {modal === "lesson" && (
               <div style={{ textAlign: "start", display: "grid", gap: 12, marginTop: 12 }}>
                 <p style={{ margin: 0, color: "#5b524c", lineHeight: 1.55 }}>{specimen.description}</p>
                 <div className="notes-clinical">
-                  <span>Interactive 3D Structures</span>
+                  <span>{ui.interactiveStructures}</span>
                   <ul>
                     {specimen.hotspots.map((h) => (
                       <li key={h.id}>
@@ -504,40 +575,52 @@ export function WorldRealmExplorer({
                 </div>
                 <div className="medical-note" style={{ marginTop: 0 }}>
                   <Sparkles size={16} />
-                  <p><b>Deep Dive</b>{specimen.deepNote}</p>
+                  <p><b>{ui.deepDive}</b>{specimen.deepNote}</p>
                 </div>
                 <button className="lesson-button" onClick={() => setModal(null)}>
-                  Return to 3D Viewer <ArrowRight size={16} />
+                  {ui.returnTo3d} <ArrowRight size={16} />
                 </button>
               </div>
             )}
 
             {modal === "library" && (
               <>
-                <div className="library-grid">
-                  {specimens.map((item) => (
-                    <div key={item.slug} className={`library-card ${item.slug === specimen.slug ? "active" : ""}`}>
-                      <button
-                        type="button"
-                        className="library-card-main"
-                        onClick={() => {
-                          setActiveSlug(item.slug);
-                          setModal(null);
-                        }}
-                      >
-                        {item.modelConfig.imageUrl && (
-                          <span className="modal-organ-thumb">
-                            <img src={item.modelConfig.imageUrl} alt="" width={46} height={46} />
-                          </span>
-                        )}
-                        <strong>{item.name}</strong>
-                        <small>{item.scientificName}</small>
-                      </button>
+                <div style={{ display: "grid", gap: 14, marginTop: 14, textAlign: "start" }}>
+                  {groupedFiltered.map(([groupTitle, items]) => (
+                    <div key={groupTitle}>
+                      {groupedFiltered.length > 1 && (
+                        <div className="library-group-heading" style={{ paddingInlineStart: 0, marginBottom: 6 }}>
+                          <span>{localizeSubGroup(groupTitle, lang)}</span>
+                          <span>{items.length}</span>
+                        </div>
+                      )}
+                      <div className="library-grid" style={{ marginTop: 0 }}>
+                        {items.map((item) => (
+                          <div key={item.slug} className={`library-card ${item.slug === specimen.slug ? "active" : ""}`}>
+                            <button
+                              type="button"
+                              className="library-card-main"
+                              onClick={() => {
+                                setActiveSlug(item.slug);
+                                setModal(null);
+                              }}
+                            >
+                              {item.modelConfig.imageUrl && (
+                                <span className="modal-organ-thumb">
+                                  <img src={item.modelConfig.imageUrl} alt="" width={46} height={46} />
+                                </span>
+                              )}
+                              <strong>{localizeSpecimenName(item.slug, item.name, lang)}</strong>
+                              <small>{item.scientificName}</small>
+                            </button>
+                          </div>
+                        ))}
+                      </div>
                     </div>
                   ))}
                 </div>
                 <button className="lesson-button" onClick={() => setModal(null)}>
-                  Continue Exploring <ArrowRight size={16} />
+                  {ui.continueBtn} <ArrowRight size={16} />
                 </button>
               </>
             )}
@@ -546,7 +629,7 @@ export function WorldRealmExplorer({
               <>
                 <div className="notes-editor">
                   <label htmlFor="realm-study-notes">
-                    <strong>{specimen.name}</strong> · <span>{specimen.scientificName}</span>
+                    <strong>{specimenDisplayName}</strong> · <span>{specimen.scientificName}</span>
                     {noteStatus ? <em style={{ marginLeft: 8, fontSize: 11 }}>{noteStatus}</em> : null}
                   </label>
                   <textarea
@@ -554,11 +637,11 @@ export function WorldRealmExplorer({
                     rows={5}
                     value={notesBySlug[specimen.slug] ?? ""}
                     onChange={(e) => void saveNote(specimen.slug, e.target.value)}
-                    placeholder={`Write your study notes for ${specimen.name}…`}
+                    placeholder={`${ui.notesPlaceholder} ${specimenDisplayName}…`}
                   />
                 </div>
                 <button className="lesson-button" onClick={() => setModal(null)}>
-                  Done <ArrowRight size={16} />
+                  {ui.doneBtn} <ArrowRight size={16} />
                 </button>
               </>
             )}
@@ -567,7 +650,7 @@ export function WorldRealmExplorer({
       )}
 
       {mobileLibrary && (
-        <button className="drawer-backdrop" aria-label="Close library" onClick={() => setMobileLibrary(false)} />
+        <button className="drawer-backdrop" aria-label={ui.close} onClick={() => setMobileLibrary(false)} />
       )}
     </main>
   );

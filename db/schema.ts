@@ -25,7 +25,59 @@ export type ModelConfig = {
   hasMoon?: boolean;
   moonColor?: string;
   atmosphereColor?: string;
-  pattern?: "earth" | "mars" | "jupiter" | "saturn" | "neptune" | "constellation" | "leaf" | "flower" | "root" | "stem" | "whale" | "shark" | "octopus" | "ray" | "coral" | "kelp" | "nautilus" | "vent" | "owl" | "bat" | "tarsier" | "fox" | "elephant" | "tiger" | "dragon" | "pangolin" | "falcon" | "frog" | "bee" | "penguin" | "dinoflagellate" | "cactus" | "firefly" | "mushroom" | "glb";
+  pattern?:
+    | "earth"
+    | "mars"
+    | "jupiter"
+    | "saturn"
+    | "neptune"
+    | "sun"
+    | "mercury"
+    | "venus"
+    | "uranus"
+    | "pluto"
+    | "constellation"
+    | "leaf"
+    | "flower"
+    | "root"
+    | "stem"
+    | "cell"
+    | "fern"
+    | "pinecone"
+    | "moss"
+    | "flytrap"
+    | "whale"
+    | "shark"
+    | "octopus"
+    | "ray"
+    | "turtle"
+    | "coral"
+    | "kelp"
+    | "nautilus"
+    | "vent"
+    | "jellyfish"
+    | "anemone"
+    | "owl"
+    | "bat"
+    | "tarsier"
+    | "fox"
+    | "snake"
+    | "elephant"
+    | "tiger"
+    | "dragon"
+    | "pangolin"
+    | "giraffe"
+    | "falcon"
+    | "frog"
+    | "bee"
+    | "butterfly"
+    | "penguin"
+    | "dinoflagellate"
+    | "cactus"
+    | "firefly"
+    | "mushroom"
+    | "aurora"
+    | "glb";
   stars?: Array<{ id: string; x: number; y: number; z: number; size: number; color: string }>;
   edges?: Array<[number, number]>;
   darkStage?: boolean;
@@ -61,6 +113,7 @@ export const specimens = pgTable(
     scientificName: text("scientific_name").notNull(),
     subtitle: text("subtitle").notNull(),
     systemCategory: text("system_category").notNull(),
+    subGroup: text("sub_group").notNull().default("Featured"),
     description: text("description").notNull(),
     accentColor: text("accent_color").notNull(),
     archetype: text("archetype").notNull(),

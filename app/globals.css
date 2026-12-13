@@ -403,6 +403,20 @@ body.font-unified-sans {
 .save-organ-button.saved { color: var(--coral); border-color: rgba(235,124,107,.45); background: rgba(235,124,107,.1); }
 .save-organ-button svg { color: inherit; }
 .saved-toggle.active { color: var(--coral); }
+
+.library-group { display: flex; flex-direction: column; gap: 4px; }
+.library-group + .library-group { margin-top: 8px; }
+.library-group-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 8px 2px;
+  font-size: 9.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .12em;
+  color: var(--muted);
+}
 .info-title-row { display: flex; justify-content: space-between; align-items: flex-start; margin-top: 15px; }
 .info-title-row h1 { margin: 0; font: 500 44px/.95 var(--font-serif), serif; letter-spacing: -.02em; }
 .info-title-row em { display: block; margin-top: 8px; font-size: 13px; }
@@ -749,37 +763,289 @@ button.organ-card-image:focus-visible { outline: 2px solid #8b6fc4; outline-offs
 }
 .hub-filter-pill.active { background: var(--ink); border-color: var(--ink); color: #fff; }
 
-.hub-grid { margin-top: 22px; display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 18px; }
+.hub-grid { margin-top: 22px; display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
 .hub-card {
-  display: flex; flex-direction: column; gap: 8px; padding: 20px;
-  border: 1px solid var(--line); border-radius: 24px;
-  background: linear-gradient(160deg, var(--realm-tint), rgba(255,251,244,.85));
+  display: flex; flex-direction: column; gap: 6px; padding: 18px;
+  border: 1px solid var(--line); border-radius: 22px;
+  background: linear-gradient(160deg, var(--realm-tint), rgba(255,251,244,.88));
   box-shadow: var(--shadow);
   transition: transform .18s ease, box-shadow .18s ease;
 }
 .hub-card:hover { transform: translateY(-3px); box-shadow: 0 22px 52px rgba(87,62,43,.12); }
 .hub-card-top { display: flex; align-items: center; justify-content: space-between; }
 .hub-card-icon {
-  width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center;
+  width: 42px; height: 42px; border-radius: 13px; display: grid; place-items: center;
   background: var(--realm-accent); color: #fff;
 }
 .hub-card-meta { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
 .hub-card-group { font-size: 10px; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); }
 .hub-card-count { font-size: 12px; font-weight: 600; color: var(--realm-accent); }
-.hub-card h2 { margin: 6px 0 0; font-size: 22px; font-weight: 600; letter-spacing: -0.02em; }
-.hub-card-sub { font-style: italic; font-size: 12.5px; color: var(--realm-accent); }
-.hub-card p { margin: 4px 0 6px; font-size: 13px; line-height: 1.5; color: #5f5650; flex: 1; }
-.hub-specimen-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
-.hub-chip {
-  padding: 4px 10px; border-radius: 999px; background: rgba(255,255,255,.75);
-  border: 1px solid var(--line); font-size: 11.5px; color: var(--ink); text-decoration: none;
+.hub-card h2 { margin: 4px 0 0; font-size: 20px; font-weight: 600; letter-spacing: -0.02em; }
+.hub-card-sub { font-style: italic; font-size: 12px; color: var(--realm-accent); }
+.hub-card-desc {
+  margin: 2px 0 8px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: #5f5650;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  min-height: 36px;
 }
-.hub-chip:hover { border-color: var(--realm-accent); }
-.hub-chip.muted { color: var(--muted); }
+.hub-specimen-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 10px; align-content: flex-start; }
+.hub-chip {
+  padding: 4px 10px; border-radius: 999px; background: rgba(255,255,255,.78);
+  border: 1px solid var(--line); font-size: 11.5px; color: var(--ink); text-decoration: none;
+  transition: border-color .15s ease, background .15s ease;
+}
+.hub-chip:hover { border-color: var(--realm-accent); background: #fff; }
+.hub-chip-more {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--realm-accent);
+  background: color-mix(in srgb, var(--realm-accent), white 88%);
+  border-color: color-mix(in srgb, var(--realm-accent), transparent 68%);
+}
+.hub-chip-more:hover {
+  background: color-mix(in srgb, var(--realm-accent), white 78%);
+}
+.hub-card-actions {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
 .hub-card-cta {
+  flex: 1;
   display: flex; align-items: center; justify-content: space-between;
-  padding: 11px 14px; border-radius: 12px; background: var(--realm-accent); color: #fff;
-  text-decoration: none; font-size: 13px; font-weight: 500;
+  padding: 10px 13px; border-radius: 11px; background: var(--realm-accent); color: #fff;
+  text-decoration: none; font-size: 12.5px; font-weight: 500;
+}
+.hub-card-list-btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 10px 12px; border-radius: 11px;
+  border: 1px solid var(--line);
+  background: rgba(255,255,255,.78);
+  color: var(--ink);
+  font-size: 12px; font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color .15s ease, background .15s ease;
+}
+.hub-card-list-btn:hover { border-color: var(--realm-accent); background: #fff; }
+
+/* Segmented EN / ID toggle */
+.lang-toggle {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: rgba(255,255,255,.55);
+  gap: 2px;
+}
+.lang-toggle a,
+.lang-toggle button {
+  min-width: 34px;
+  height: 30px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 999px;
+  display: inline-grid;
+  place-items: center;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: .04em;
+  color: var(--muted);
+  background: transparent;
+  text-decoration: none;
+  cursor: pointer;
+}
+.lang-toggle a.active,
+.lang-toggle button.active {
+  background: var(--ink);
+  color: #fff;
+}
+
+/* Scalable Category Directory Modal (built for 20-100+ items) */
+.directory-modal {
+  width: min(860px, 100%) !important;
+  max-height: 86vh !important;
+  padding: 22px 24px 24px !important;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  text-align: start !important;
+  overflow: hidden !important;
+}
+.directory-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.directory-title-group {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.directory-icon {
+  width: 42px; height: 42px; border-radius: 12px;
+  display: grid; place-items: center; color: #fff; flex: none;
+}
+.directory-kicker {
+  display: block;
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: .1em;
+  color: var(--muted);
+  font-weight: 600;
+}
+.directory-title-group h2 {
+  margin: 2px 0 0 !important;
+  font-size: 24px !important;
+  line-height: 1.15 !important;
+}
+.directory-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.directory-enter-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 14px;
+  border-radius: 10px;
+  color: #fff;
+  text-decoration: none;
+  font-size: 12.5px;
+  font-weight: 500;
+}
+.directory-close-btn {
+  width: 34px; height: 34px;
+  display: grid; place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: rgba(255,255,255,.6);
+  cursor: pointer;
+}
+.directory-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.directory-search {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: rgba(255,255,255,.78);
+  color: var(--muted);
+}
+.directory-search input {
+  width: 100%;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--ink);
+  font-size: 13px;
+}
+.directory-pills {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+  scrollbar-width: thin;
+}
+.directory-pill {
+  flex: none;
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: rgba(255,255,255,.7);
+  font-size: 11.5px;
+  color: var(--ink);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.directory-pill.active {
+  background: var(--realm-accent);
+  border-color: var(--realm-accent);
+  color: #fff;
+}
+.directory-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+  gap: 8px;
+  overflow-y: auto;
+  padding-right: 4px;
+  max-height: 52vh;
+}
+.directory-item {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 11px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: rgba(255,255,255,.82);
+  text-decoration: none;
+  color: var(--ink);
+  transition: border-color .15s ease, transform .15s ease, background .15s ease;
+}
+.directory-item:hover {
+  border-color: var(--realm-accent);
+  background: #fff;
+  transform: translateY(-1px);
+}
+.directory-item strong {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+.directory-item small {
+  font-size: 11px;
+  font-style: italic;
+  color: var(--muted);
+}
+.directory-item-tag {
+  margin-top: 4px;
+  align-self: flex-start;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--realm-accent), white 89%);
+  color: var(--realm-accent);
+  font-size: 9.5px;
+  font-weight: 600;
+}
+.directory-empty {
+  margin: 24px 0;
+  text-align: center;
+  color: var(--muted);
+  font-size: 13.5px;
+}
+
+/* Sub-group filter bar inside WorldRealmExplorer sidebar */
+.library-subgroup-filter {
+  margin: 0 0 8px;
+}
+.library-subgroup-filter select {
+  width: 100%;
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: rgba(255,255,255,.72);
+  color: var(--ink);
+  font-size: 11.5px;
+  cursor: pointer;
 }
 
 /* Dark stage for cosmos / night realms */
@@ -918,6 +1184,9 @@ button.organ-card-image:focus-visible { outline: 2px solid #8b6fc4; outline-offs
   .panel-heading .mobile-close { display: grid; margin-inline-start: auto; margin-inline-end: 7px; }
   .drawer-backdrop { display: block; position: fixed; inset: 0; z-index: 40; border: 0; background: rgba(52,39,30,.24); backdrop-filter: blur(5px); }
   .organ-list { display: grid; grid-template-columns: 1fr 1fr; }
+  .organ-list:has(.library-group) { display: flex; flex-direction: column; }
+  .library-group { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .library-group-heading { grid-column: 1 / -1; }
   .organ-item { min-height: 76px; }
   .info-panel { height: auto; margin-top: 10px; display: block; border-radius: 22px; }
   .learning-cards { grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; --art-max: 320px; }
@@ -940,6 +1209,7 @@ button.organ-card-image:focus-visible { outline: 2px solid #8b6fc4; outline-offs
   .brand strong { font-size: 25px; }
   .viewer-shell { min-height: 485px; height: 66vh; }
   .organ-list { grid-template-columns: 1fr; }
+  .library-group { grid-template-columns: 1fr; }
   .learning-cards { grid-template-columns: 1fr; --art-max: 360px; }
   .organ-library .view-all { margin-bottom: 8px; }
   .tip-note { display: none; }

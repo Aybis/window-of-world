@@ -1,20 +1,14 @@
 import {
-  Cormorant_Garamond,
-  DM_Sans,
+  Inter,
   Noto_Naskh_Arabic,
-  Noto_Sans,
   Noto_Sans_Arabic,
   Noto_Sans_Devanagari,
   Noto_Serif_Devanagari,
 } from "next/font/google";
 import type { ScriptGroup } from "./config";
 
-// The display pair. Cormorant Garamond carries the "atelier" voice and happens
-// to ship Cyrillic, so Latin and Russian share it.
-const cormorant = Cormorant_Garamond({ variable: "--font-serif", subsets: ["latin", "latin-ext"], weight: ["400", "500", "600"] });
-const cormorantCyrillic = Cormorant_Garamond({ variable: "--font-serif", subsets: ["cyrillic", "latin"], weight: ["400", "500", "600"] });
-const dmSans = DM_Sans({ variable: "--font-sans", subsets: ["latin", "latin-ext"] });
-const notoSansCyrillic = Noto_Sans({ variable: "--font-sans", subsets: ["cyrillic", "latin"] });
+const inter = Inter({ variable: "--font-sans", subsets: ["latin", "latin-ext"] });
+const interCyrillic = Inter({ variable: "--font-sans", subsets: ["cyrillic", "latin"] });
 
 const devanagariSerif = Noto_Serif_Devanagari({ variable: "--font-serif", subsets: ["devanagari", "latin"], weight: ["400", "500", "600"] });
 const devanagariSans = Noto_Sans_Devanagari({ variable: "--font-sans", subsets: ["devanagari", "latin"] });
@@ -22,9 +16,9 @@ const devanagariSans = Noto_Sans_Devanagari({ variable: "--font-sans", subsets: 
 const arabicSerif = Noto_Naskh_Arabic({ variable: "--font-serif", subsets: ["arabic"], weight: ["400", "500", "600"] });
 const arabicSans = Noto_Sans_Arabic({ variable: "--font-sans", subsets: ["arabic"] });
 
-const webFonts: Partial<Record<ScriptGroup, { serif: { variable: string }; sans: { variable: string } }>> = {
-  latin: { serif: cormorant, sans: dmSans },
-  cyrillic: { serif: cormorantCyrillic, sans: notoSansCyrillic },
+const webFonts: Partial<Record<ScriptGroup, { serif?: { variable: string }; sans: { variable: string }; unified?: boolean }>> = {
+  latin: { sans: inter, unified: true },
+  cyrillic: { sans: interCyrillic, unified: true },
   devanagari: { serif: devanagariSerif, sans: devanagariSans },
   arabic: { serif: arabicSerif, sans: arabicSans },
 };
@@ -51,5 +45,6 @@ export function fontClassName(script: ScriptGroup) {
   const system = systemFontClass[script];
   if (system) return system;
   const pair = webFonts[script] ?? webFonts.latin!;
-  return `${pair.serif.variable} ${pair.sans.variable}`;
+  if (pair.unified) return `${pair.sans.variable} font-unified-sans`;
+  return `${pair.serif!.variable} ${pair.sans.variable}`;
 }

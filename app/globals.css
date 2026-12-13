@@ -27,6 +27,10 @@ body {
   font-size: 14px;
 }
 
+body.font-unified-sans {
+  --font-serif: var(--font-sans);
+}
+
 button, input { font: inherit; }
 button { color: inherit; }
 button:focus-visible, input:focus-visible, canvas:focus-visible {
@@ -70,7 +74,7 @@ button:focus-visible, input:focus-visible, canvas:focus-visible {
 .brand sup { color: var(--coral); font: 400 14px var(--font-sans), sans-serif; padding-inline-start: 3px; }
 .brand em, .info-panel em, .learning-cards em, .learning-modal > em {
   color: var(--lavender);
-  font-family: "Comic Sans MS", "Bradley Hand", cursive;
+  font-family: var(--font-sans), sans-serif;
   font-style: italic;
   letter-spacing: .01em;
 }

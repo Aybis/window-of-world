@@ -2,14 +2,14 @@ import type { UiDictionary } from "../types";
 
 export const ui: UiDictionary = {
   meta: {
-    title: "Anatomy Atelier — Apprendre l'anatomie comme un artiste",
+    title: "Window of the World — Apprendre l'anatomie comme un artiste",
     description:
       "Explorez des organes en 3D d'une précision médicale — cœur, cerveau, poumons, foie, reins, œil, intestin, pancréas et peau — dans un atelier d'anatomie interactif.",
-    ogTitle: "Anatomy Atelier — Apprendre l'anatomie comme un artiste",
+    ogTitle: "Window of the World — Apprendre l'anatomie comme un artiste",
     ogDescription: "Apprenez l'anatomie comme un artiste grâce à des spécimens 3D immersifs et médicalement détaillés.",
-    imageAlt: "Un cœur anatomique flottant au-dessus d'un socle, à côté du logotype Anatomy Atelier",
+    imageAlt: "Un cœur anatomique flottant au-dessus d'un socle, à côté du logotype Window of the World",
   },
-  brand: { tagline: "Apprendre l'anatomie comme un artiste", home: "Accueil d'Anatomy Atelier" },
+  brand: { tagline: "Apprendre l'anatomie comme un artiste", home: "Accueil de Window of the World" },
   nav: { explore: "Explorer", systems: "Systèmes", lessons: "Leçons", library: "Bibliothèque", notes: "Notes" },
   search: { placeholder: "Rechercher un organe, un thème…" },
   profile: { open: "Ouvrir le profil de l'apprenant" },

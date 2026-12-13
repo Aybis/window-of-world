@@ -34,7 +34,7 @@ export async function generateMetadata({
     metadataBase: new URL(siteUrl),
     title: ui.meta.title,
     description: ui.meta.description,
-    applicationName: "Anatomy Atelier",
+    applicationName: "Window of the World",
     alternates: {
       canonical: `/${locale}`,
       // Lets search engines serve the right language and offer the rest.
@@ -54,7 +54,7 @@ export async function generateMetadata({
     },
     openGraph: {
       type: "website",
-      siteName: "Anatomy Atelier",
+      siteName: "Window of the World",
       locale: config.intl,
       alternateLocale: locales.filter((entry) => entry.code !== locale).map((entry) => entry.intl),
       title: ui.meta.ogTitle,

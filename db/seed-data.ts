@@ -240,7 +240,7 @@ export const SEED_SPECIMENS: SeedSpecimen[] = [
     description: "A layered biological wafer engineered to harvest photons, trade carbon dioxide for oxygen, and pump water upward from the roots.",
     accentColor: "#2f7a49",
     archetype: "botanical",
-    modelConfig: { primaryColor: "#3c8c53", secondaryColor: "#89c27a", accentColor: "#245735", pattern: "leaf" },
+    modelConfig: { primaryColor: "#3c8c53", secondaryColor: "#89c27a", accentColor: "#245735", pattern: "leaf", imageUrl: "/worlds/plants/leaf-section.jpg" },
     facts: [
       { label: "Thickness", value: "0.2–0.5 mm" },
       { label: "Chloroplasts", value: "400,000+ / mm²" },
@@ -270,7 +270,7 @@ export const SEED_SPECIMENS: SeedSpecimen[] = [
     description: "Four concentric whorls—sepals, petals, stamens, and carpels—coevolved with wind, bees, and birds to ensure genetic exchange.",
     accentColor: "#d6687f",
     archetype: "botanical",
-    modelConfig: { primaryColor: "#e67c93", secondaryColor: "#f2c14e", accentColor: "#488b57", pattern: "flower" },
+    modelConfig: { primaryColor: "#e67c93", secondaryColor: "#f2c14e", accentColor: "#488b57", pattern: "flower", imageUrl: "/worlds/plants/angiosperm-flower.jpg" },
     facts: [
       { label: "Whorls", value: "4 concentric rings" },
       { label: "Pollen source", value: "Anthers on stamens" },
@@ -736,7 +736,7 @@ export const SEED_SPECIMENS: SeedSpecimen[] = [
     description: "Built like a living teardrop with swept-back scythe wings and nasal air baffles that let it breathe while diving at 320+ km/h.",
     accentColor: "#63798c",
     archetype: "creature",
-    modelConfig: { primaryColor: "#5b7083", secondaryColor: "#f2ece1", accentColor: "#d99d3b", pattern: "falcon" },
+    modelConfig: { primaryColor: "#5b7083", secondaryColor: "#f2ece1", accentColor: "#d99d3b", pattern: "falcon", imageUrl: "/worlds/animals/peregrine-falcon.jpg" },
     facts: [
       { label: "Diving speed", value: "320–389 km/h" },
       { label: "Wingspan", value: "95–110 cm" },
@@ -766,7 +766,7 @@ export const SEED_SPECIMENS: SeedSpecimen[] = [
     description: "Electric cobalt legs and sunny yellow back warn predators of potent alkaloid toxins sequestered directly from its rainforest ant and mite diet.",
     accentColor: "#2e64d6",
     archetype: "creature",
-    modelConfig: { primaryColor: "#2454c4", secondaryColor: "#f0c835", accentColor: "#172038", pattern: "frog" },
+    modelConfig: { primaryColor: "#2454c4", secondaryColor: "#f0c835", accentColor: "#172038", pattern: "frog", imageUrl: "/worlds/animals/poison-dart-frog.jpg" },
     facts: [
       { label: "Body length", value: "3.5–5.5 cm" },
       { label: "Activity", value: "Strictly diurnal" },
@@ -796,7 +796,7 @@ export const SEED_SPECIMENS: SeedSpecimen[] = [
     description: "Equipped with five eyes, electrostatic fuzz that pulls pollen off blossoms, and a figure-eight waggle dance that encodes distance and sun angle.",
     accentColor: "#d99b26",
     archetype: "creature",
-    modelConfig: { primaryColor: "#e6a72e", secondaryColor: "#2a231c", accentColor: "#c8e0f4", pattern: "bee" },
+    modelConfig: { primaryColor: "#e6a72e", secondaryColor: "#2a231c", accentColor: "#c8e0f4", pattern: "bee", imageUrl: "/worlds/animals/honeybee.jpg" },
     facts: [
       { label: "Length", value: "12–15 mm" },
       { label: "Wingbeat", value: "230 beats / sec" },
@@ -858,7 +858,7 @@ export const SEED_SPECIMENS: SeedSpecimen[] = [
     description: "Earth's largest land animal shapes savannas by toppling trees, digging dry-season waterholes, and communicating across kilometers with low infrasound.",
     accentColor: "#877c72",
     archetype: "creature",
-    modelConfig: { primaryColor: "#80776f", secondaryColor: "#f0eadc", accentColor: "#a89c90", pattern: "elephant" },
+    modelConfig: { primaryColor: "#80776f", secondaryColor: "#f0eadc", accentColor: "#a89c90", pattern: "elephant", imageUrl: "/worlds/ground-animals/african-elephant.jpg" },
     facts: [
       { label: "Body mass", value: "4,000–6,000 kg" },
       { label: "Trunk muscles", value: "~40,000 fascicles" },
@@ -888,7 +888,7 @@ export const SEED_SPECIMENS: SeedSpecimen[] = [
     description: "Every tiger's stripe pattern is as unique as a fingerprint, breaking up its outline in tall elephant grass before an explosive silent pounce.",
     accentColor: "#d4722c",
     archetype: "creature",
-    modelConfig: { primaryColor: "#d9782b", secondaryColor: "#f5eee3", accentColor: "#221d1a", pattern: "tiger" },
+    modelConfig: { primaryColor: "#d9782b", secondaryColor: "#f5eee3", accentColor: "#221d1a", pattern: "tiger", imageUrl: "/worlds/ground-animals/bengal-tiger.jpg" },
     facts: [
       { label: "Body mass", value: "140–260 kg" },
       { label: "Bite force", value: "~1,050 PSI" },
@@ -918,7 +918,7 @@ export const SEED_SPECIMENS: SeedSpecimen[] = [
     description: "The largest living lizard patrols Indonesian savannas with chainmail osteoderm scales, a forked chemical tongue, and anticoagulant venom glands.",
     accentColor: "#6e7351",
     archetype: "creature",
-    modelConfig: { primaryColor: "#6d7350", secondaryColor: "#424532", accentColor: "#d96b6b", pattern: "dragon" },
+    modelConfig: { primaryColor: "#6d7350", secondaryColor: "#424532", accentColor: "#d96b6b", pattern: "dragon", imageUrl: "/worlds/ground-animals/komodo-dragon.jpg" },
     facts: [
       { label: "Length", value: "2.3–3.0 meters" },
       { label: "Body mass", value: "70–90 kg" },
@@ -980,7 +980,7 @@ export const SEED_SPECIMENS: SeedSpecimen[] = [
     description: "Longer than three school buses, this pelagic filter-feeder gulps 90 tons of krill-rich water in a single lunge and strains it through keratin baleen plates.",
     accentColor: "#2d689c",
     archetype: "marine",
-    modelConfig: { primaryColor: "#336996", secondaryColor: "#8fb3d4", accentColor: "#1b3e5e", pattern: "whale" },
+    modelConfig: { primaryColor: "#336996", secondaryColor: "#8fb3d4", accentColor: "#1b3e5e", pattern: "whale", imageUrl: "/worlds/sea-animals/blue-whale.jpg" },
     facts: [
       { label: "Length", value: "24–30 meters" },
       { label: "Body mass", value: "130–180 metric tons" },
@@ -1010,7 +1010,7 @@ export const SEED_SPECIMENS: SeedSpecimen[] = [
     description: "An apex swimmer with a lightweight cartilage skeleton, dermal denticle skin that slices turbulence, and nose pores tuned to heartbeats.",
     accentColor: "#5c7080",
     archetype: "marine",
-    modelConfig: { primaryColor: "#5e7180", secondaryColor: "#eef2f5", accentColor: "#24303a", pattern: "shark" },
+    modelConfig: { primaryColor: "#5e7180", secondaryColor: "#eef2f5", accentColor: "#24303a", pattern: "shark", imageUrl: "/worlds/sea-animals/great-white-shark.jpg" },
     facts: [
       { label: "Length", value: "4.5–6.0 meters" },
       { label: "Skeleton", value: "Flexible cartilage" },
@@ -1040,7 +1040,7 @@ export const SEED_SPECIMENS: SeedSpecimen[] = [
     description: "Armed with three hearts, copper-based blue blood, instant chromatophore camouflage, and two-thirds of its neurons distributed along its eight arms.",
     accentColor: "#b84f45",
     archetype: "marine",
-    modelConfig: { primaryColor: "#c4564b", secondaryColor: "#e69a83", accentColor: "#6e2922", pattern: "octopus" },
+    modelConfig: { primaryColor: "#c4564b", secondaryColor: "#e69a83", accentColor: "#6e2922", pattern: "octopus", imageUrl: "/worlds/sea-animals/giant-pacific-octopus.jpg" },
     facts: [
       { label: "Arm span", value: "4.0–5.0 meters" },
       { label: "Hearts", value: "3 (2 gill + 1 systemic)" },
@@ -1224,7 +1224,7 @@ export const SEED_SPECIMENS: SeedSpecimen[] = [
     description: "Armed with a satellite-dish facial disc, asymmetrically placed ear openings, and comb-fringed feathers that erase wingbeat noise.",
     accentColor: "#c49c6e",
     archetype: "nocturnal",
-    modelConfig: { primaryColor: "#d9b484", secondaryColor: "#f7f3eb", accentColor: "#4f3e2e", pattern: "owl", darkStage: true },
+    modelConfig: { primaryColor: "#d9b484", secondaryColor: "#f7f3eb", accentColor: "#4f3e2e", pattern: "owl", imageUrl: "/worlds/night-animals/barn-owl.jpg" },
     facts: [
       { label: "Wingspan", value: "80–95 cm" },
       { label: "Ear offset", value: "Left higher than right" },
@@ -1254,7 +1254,7 @@ export const SEED_SPECIMENS: SeedSpecimen[] = [
     description: "Emits continuous ultrasonic beams through an intricate horseshoe-shaped noseleaf, shifting pitch mid-flight to cancel its own flying speed.",
     accentColor: "#75657d",
     archetype: "nocturnal",
-    modelConfig: { primaryColor: "#6d5f75", secondaryColor: "#b8a8bf", accentColor: "#3a3140", pattern: "bat", darkStage: true },
+    modelConfig: { primaryColor: "#6d5f75", secondaryColor: "#b8a8bf", accentColor: "#3a3140", pattern: "bat", imageUrl: "/worlds/night-animals/horseshoe-bat.jpg" },
     facts: [
       { label: "Sonar frequency", value: "~82–83 kHz" },
       { label: "Wingspan", value: "35–40 cm" },
@@ -1284,7 +1284,7 @@ export const SEED_SPECIMENS: SeedSpecimen[] = [
     description: "Smaller than a human fist, each eyeball is as heavy as its entire brain—forcing a 180-degree rotating neck to aim its gaze through dark forests.",
     accentColor: "#9c836a",
     archetype: "nocturnal",
-    modelConfig: { primaryColor: "#9c846d", secondaryColor: "#e6d8c8", accentColor: "#2d2018", pattern: "tarsier", darkStage: true },
+    modelConfig: { primaryColor: "#9c846d", secondaryColor: "#e6d8c8", accentColor: "#2d2018", pattern: "tarsier", imageUrl: "/worlds/night-animals/philippine-tarsier.jpg" },
     facts: [
       { label: "Body length", value: "10–15 cm" },
       { label: "Eye diameter", value: "16 mm (huge!)" },
@@ -1314,7 +1314,7 @@ export const SEED_SPECIMENS: SeedSpecimen[] = [
     description: "The world's smallest fox emerges at dusk across Sahara dunes with 15 cm ears that both radiate heat and hear beetles burrowing beneath sand.",
     accentColor: "#d9b47e",
     archetype: "nocturnal",
-    modelConfig: { primaryColor: "#e6c99c", secondaryColor: "#f7efe1", accentColor: "#2e241b", pattern: "fox", darkStage: true },
+    modelConfig: { primaryColor: "#e6c99c", secondaryColor: "#f7efe1", accentColor: "#2e241b", pattern: "fox" },
     facts: [
       { label: "Body mass", value: "0.8–1.5 kg" },
       { label: "Ear length", value: "10–15 cm" },

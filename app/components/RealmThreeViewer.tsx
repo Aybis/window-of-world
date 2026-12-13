@@ -515,6 +515,11 @@ export function RealmThreeViewer({ specimen, autoRotate, onAutoRotate, quizActiv
   const [selected, setSelected] = useState<SpecimenHotspot | null>(null);
   const [wireframe, setWireframe] = useState(false);
 
+  // Interactive 3D-perspective museum stage for Nano Banana 3D renders
+  const imageUrl = specimen.modelConfig.imageUrl;
+  const [tilt, setTilt] = useState({ rx: 0, ry: 0, zoom: 1 });
+  const dragRef = useRef<{ active: boolean; x: number; y: number; rx: number; ry: number } | null>(null);
+
   // Quiz state
   const [quizSeed, setQuizSeed] = useState(0);
   const [quizStep, setQuizStep] = useState(0);
@@ -556,6 +561,31 @@ export function RealmThreeViewer({ specimen, autoRotate, onAutoRotate, quizActiv
   });
 
   useEffect(() => {
+    setTilt({ rx: 0, ry: 0, zoom: 1 });
+    setSelected(null);
+    selectedRef.current = null;
+  }, [specimen.slug]);
+
+  useEffect(() => {
+    if (!imageUrl || !autoRotate || quizActive) return;
+    let raf = 0;
+    const start = performance.now();
+    const loop = (now: number) => {
+      raf = window.requestAnimationFrame(loop);
+      if (dragRef.current?.active) return;
+      const t = (now - start) * 0.001;
+      setTilt((prev) => ({
+        ...prev,
+        ry: Math.sin(t * 0.75) * 11,
+        rx: Math.cos(t * 0.55) * 4,
+      }));
+    };
+    raf = window.requestAnimationFrame(loop);
+    return () => window.cancelAnimationFrame(raf);
+  }, [imageUrl, autoRotate, quizActive]);
+
+  useEffect(() => {
+    if (imageUrl) return;
     const container = mountRef.current;
     if (!container) return;
 
@@ -690,11 +720,17 @@ export function RealmThreeViewer({ specimen, autoRotate, onAutoRotate, quizActiv
       disposeGroup(scene);
       renderer.dispose();
       renderer.domElement.remove();
+      sceneRef.current = null;
+      cameraRef.current = null;
+      controlsRef.current = null;
+      specimenGroupRef.current = null;
+      plinthRef.current = null;
     };
-  }, []);
+  }, [imageUrl]);
 
   // Swap procedural specimen whenever specimen changes
   useEffect(() => {
+    if (imageUrl) return;
     const scene = sceneRef.current;
     if (!scene) return;
 
@@ -732,7 +768,7 @@ export function RealmThreeViewer({ specimen, autoRotate, onAutoRotate, quizActiv
       group.add(sprite);
       markersRef.current.push({ hotspot, sprite });
     }
-  }, [specimen]);
+  }, [specimen, imageUrl]);
 
   useEffect(() => {
     specimenGroupRef.current?.traverse((child) => {
@@ -750,6 +786,13 @@ export function RealmThreeViewer({ specimen, autoRotate, onAutoRotate, quizActiv
   }, []);
 
   const zoom = (delta: number) => {
+    if (imageUrl) {
+      setTilt((prev) => ({
+        ...prev,
+        zoom: THREE.MathUtils.clamp(prev.zoom + (delta < 0 ? 0.18 : -0.18), 0.8, 1.75),
+      }));
+      return;
+    }
     const camera = cameraRef.current;
     const controls = controlsRef.current;
     if (!camera || !controls) return;
@@ -760,6 +803,11 @@ export function RealmThreeViewer({ specimen, autoRotate, onAutoRotate, quizActiv
   };
 
   const resetView = () => {
+    if (imageUrl) {
+      setTilt({ rx: 0, ry: 0, zoom: 1 });
+      setSelected(null);
+      return;
+    }
     cameraRef.current?.position.set(0, 0.9, 6.4);
     controlsRef.current?.target.set(0, 0, 0);
     setWireframe(false);
@@ -767,7 +815,7 @@ export function RealmThreeViewer({ specimen, autoRotate, onAutoRotate, quizActiv
     setSelected(null);
   };
 
-  const isDark = Boolean(specimen.modelConfig.darkStage);
+  const isDark = Boolean(specimen.modelConfig.darkStage) && !imageUrl;
 
   return (
     <section
@@ -775,7 +823,97 @@ export function RealmThreeViewer({ specimen, autoRotate, onAutoRotate, quizActiv
       aria-label={`${specimen.name} 3D viewer`}
     >
       <div className="viewer-glow" style={{ "--organ-accent": specimen.accentColor } as React.CSSProperties} />
-      <div ref={mountRef} className="three-mount" />
+      {imageUrl ? (
+        <div
+          className="studio-3d-stage"
+          onPointerDown={(e) => {
+            if ((e.target as HTMLElement).closest("button")) return;
+            dragRef.current = { active: true, x: e.clientX, y: e.clientY, rx: tilt.rx, ry: tilt.ry };
+            (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+          }}
+          onPointerMove={(e) => {
+            const drag = dragRef.current;
+            if (!drag?.active) return;
+            const dx = e.clientX - drag.x;
+            const dy = e.clientY - drag.y;
+            setTilt((prev) => ({
+              ...prev,
+              ry: THREE.MathUtils.clamp(drag.ry + dx * 0.18, -28, 28),
+              rx: THREE.MathUtils.clamp(drag.rx - dy * 0.14, -20, 20),
+            }));
+          }}
+          onPointerUp={() => {
+            if (dragRef.current) dragRef.current.active = false;
+          }}
+          onWheel={(e) => {
+            e.preventDefault();
+            setTilt((prev) => ({
+              ...prev,
+              zoom: THREE.MathUtils.clamp(prev.zoom - e.deltaY * 0.001, 0.8, 1.75),
+            }));
+          }}
+        >
+          <div className="studio-plinth" aria-hidden />
+          <div
+            className="studio-specimen-rig"
+            style={{
+              transform: `perspective(1100px) rotateX(${tilt.rx.toFixed(2)}deg) rotateY(${tilt.ry.toFixed(2)}deg) scale(${tilt.zoom.toFixed(3)})`,
+            }}
+          >
+            <img
+              src={imageUrl}
+              alt={`${specimen.name} 3D studio specimen`}
+              className="studio-specimen-img"
+              draggable={false}
+            />
+            {specimen.hotspots.map((hotspot) => {
+              const leftPct = THREE.MathUtils.clamp(50 + hotspot.position[0] * 26, 16, 84);
+              const topPct = THREE.MathUtils.clamp(48 - hotspot.position[1] * 26, 16, 82);
+              const isSelected = selected?.id === hotspot.id;
+              return (
+                <button
+                  key={hotspot.id}
+                  type="button"
+                  className={`studio-hotspot-dot ${isSelected ? "active" : ""}`}
+                  style={{
+                    left: `${leftPct}%`,
+                    top: `${topPct}%`,
+                    "--hotspot-color": hotspot.color,
+                  } as React.CSSProperties}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    if (quizActive) {
+                      pickHandlerRef.current(hotspot);
+                    } else {
+                      setSelected(isSelected ? null : hotspot);
+                    }
+                  }}
+                  aria-label={hotspot.label}
+                  title={quizActive ? "Click to answer" : hotspot.label}
+                >
+                  <i />
+                </button>
+              );
+            })}
+          </div>
+          {selected && !quizActive && (
+            <div className="studio-callout-card" style={{ "--hotspot-color": selected.color } as React.CSSProperties}>
+              <button
+                className="callout-close"
+                type="button"
+                onClick={() => setSelected(null)}
+                aria-label="Close callout"
+              >
+                <X size={13} />
+              </button>
+              <b>{selected.label}</b>
+              <small>{selected.detail}</small>
+            </div>
+          )}
+        </div>
+      ) : (
+        <div ref={mountRef} className="three-mount" />
+      )}
 
       <div className="viewer-tools" aria-label="3D viewer tools">
         <button type="button" className={`tool-button ${autoRotate ? "active" : ""}`} onClick={() => onAutoRotate(!autoRotate)}>
@@ -803,7 +941,7 @@ export function RealmThreeViewer({ specimen, autoRotate, onAutoRotate, quizActiv
         </aside>
       )}
 
-      {selected && !quizActive && (
+      {!imageUrl && selected && !quizActive && (
         <div className="hotspot-callout" ref={attachCallout} data-side="right">
           <div className="callout-body" style={{ "--hotspot-color": selected.color } as React.CSSProperties}>
             <button

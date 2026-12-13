@@ -306,12 +306,22 @@ export function WorldRealmExplorer({
                 style={{ "--item-accent": item.accentColor } as React.CSSProperties}
               >
                 <span className="organ-glyph">
-                  <span
-                    className="art-fallback"
-                    style={{ "--art-accent": item.accentColor } as React.CSSProperties}
-                  >
-                    <RealmIcon size={20} />
-                  </span>
+                  {item.modelConfig.imageUrl ? (
+                    <img
+                      src={item.modelConfig.imageUrl}
+                      alt=""
+                      width={47}
+                      height={47}
+                      style={{ width: "100%", height: "100%", objectFit: "contain", mixBlendMode: "multiply" }}
+                    />
+                  ) : (
+                    <span
+                      className="art-fallback"
+                      style={{ "--art-accent": item.accentColor } as React.CSSProperties}
+                    >
+                      <RealmIcon size={20} />
+                    </span>
+                  )}
                 </span>
                 <span>
                   <b>{item.name}</b>
@@ -367,6 +377,11 @@ export function WorldRealmExplorer({
               <h1>{specimen.name}</h1>
               <em>{specimen.scientificName}</em>
             </div>
+            {specimen.modelConfig.imageUrl && (
+              <span className="specimen-stamp">
+                <img src={specimen.modelConfig.imageUrl} alt="" width={86} height={86} />
+              </span>
+            )}
           </div>
           <p className="description">{specimen.description}</p>
           <div className="rule" />
@@ -510,6 +525,11 @@ export function WorldRealmExplorer({
                           setModal(null);
                         }}
                       >
+                        {item.modelConfig.imageUrl && (
+                          <span className="modal-organ-thumb">
+                            <img src={item.modelConfig.imageUrl} alt="" width={46} height={46} />
+                          </span>
+                        )}
                         <strong>{item.name}</strong>
                         <small>{item.scientificName}</small>
                       </button>

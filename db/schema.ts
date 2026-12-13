@@ -30,6 +30,7 @@ export type ModelConfig = {
   edges?: Array<[number, number]>;
   darkStage?: boolean;
   detailRoute?: string;
+  imageUrl?: string;
 };
 
 export const realms = pgTable("realms", {

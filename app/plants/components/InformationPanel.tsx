@@ -74,7 +74,7 @@ export function InformationPanel({ seed }: { seed: Seed }) {
     <aside
       ref={ref}
       aria-label={`${seed.commonName} information`}
-      className="panel flex w-full shrink-0 flex-col overflow-hidden xl:w-[var(--panel-w)]"
+      className="panel flex w-full shrink-0 flex-col overflow-hidden lg:w-[var(--panel-w)]"
     >
       <div className="flex items-center justify-between px-4 pt-3.5 pb-1">
         <p className="eyebrow" data-stagger>{seed.commonName}</p>
@@ -108,7 +108,7 @@ export function InformationPanel({ seed }: { seed: Seed }) {
             // Above the fold and the panel's focal point: fetch it eagerly.
             fetchPriority="high"
             decoding="async"
-            className="-mt-1 -mr-1 h-[112px] w-[112px] shrink-0 object-contain sm:h-[132px] sm:w-[132px] xl:h-[150px] xl:w-[150px]"
+            className="-mt-1 -mr-1 h-[112px] w-[112px] shrink-0 object-contain sm:h-[132px] sm:w-[132px] lg:h-[132px] lg:w-[132px] xl:h-[150px] xl:w-[150px]"
           />
         </div>
 

@@ -65,7 +65,7 @@ export default function PlantApp({ locale }: { locale: LocaleConfig }) {
           * xl and up: library | viewer | panel, matching the reference.
           * Below xl: the viewer takes the full width and the panel drops under
           * it — a 3D specimen needs height more than a sidebar needs presence. */}
-        <div className="flex min-w-0 flex-col gap-[var(--gutter)] xl:h-[clamp(560px,calc(100dvh-var(--header-h)-56px),724px)] xl:flex-row">
+        <div className="flex min-w-0 flex-col gap-[var(--gutter)] lg:h-[clamp(560px,calc(100dvh-var(--header-h)-56px),724px)] lg:flex-row">
           <SeedLibrary />
           <ErrorBoundary>
             <SeedViewer seed={seed} />

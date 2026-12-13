@@ -5,6 +5,7 @@ import Link from "next/link";
 import gsap from "gsap";
 import {
   Activity,
+  ArrowLeft,
   ArrowRight,
   BookOpen,
   Bookmark,
@@ -28,6 +29,7 @@ import {
   Sparkles,
   Sprout,
   Stethoscope,
+  Wheat,
   X,
   Zap,
 } from "lucide-react";
@@ -114,7 +116,7 @@ function LanguageSwitcher({ locale, t }: { locale: LocaleConfig; t: UiDictionary
         aria-label={t.language.choose}
         value={locale.code}
         onChange={(event) => {
-          window.location.pathname = `/${event.target.value}`;
+          window.location.pathname = `/${event.target.value}/anatomy`;
         }}
       >
         {locales.map((entry) => (
@@ -162,6 +164,30 @@ export function AnatomyApp({ locale, dictionary }: { locale: LocaleConfig; dicti
     } catch {
       // Ignore storage errors in restricted browsing contexts.
     }
+
+    // Hydrate from PostgreSQL if available
+    void Promise.all([
+      fetch("/api/bookmarks?clientId=default-learner&realmSlug=anatomy").then((r) => (r.ok ? r.json() : null)),
+      fetch("/api/notes?clientId=default-learner&realmSlug=anatomy").then((r) => (r.ok ? r.json() : null)),
+    ])
+      .then(([bmData, notesData]) => {
+        const bmList = (bmData as { bookmarks?: Array<{ specimenSlug: string }> } | null)?.bookmarks;
+        if (Array.isArray(bmList) && bmList.length > 0) {
+          const ids = bmList.map((b) => b.specimenSlug).filter((id): id is OrganId => id in organById);
+          if (ids.length > 0) setSavedIds(ids);
+        }
+        const noteList = (notesData as { notes?: Array<{ specimenSlug: string; content: string }> } | null)?.notes;
+        if (Array.isArray(noteList) && noteList.length > 0) {
+          setNotesByOrgan((prev) => {
+            const merged = { ...prev };
+            for (const row of noteList) {
+              if (row.specimenSlug in organById) merged[row.specimenSlug as OrganId] = row.content;
+            }
+            return merged;
+          });
+        }
+      })
+      .catch(() => {});
   }, [organById]);
 
   useEffect(() => {
@@ -181,6 +207,11 @@ export function AnatomyApp({ locale, dictionary }: { locale: LocaleConfig; dicti
       } catch {}
       return next;
     });
+    void fetch("/api/bookmarks", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ clientId: "default-learner", realmSlug: "anatomy", specimenSlug: id }),
+    }).catch(() => {});
   };
 
   const updateNote = (id: OrganId, text: string) => {
@@ -191,6 +222,11 @@ export function AnatomyApp({ locale, dictionary }: { locale: LocaleConfig; dicti
       } catch {}
       return next;
     });
+    void fetch("/api/notes", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ clientId: "default-learner", realmSlug: "anatomy", specimenSlug: id, content: text }),
+    }).catch(() => {});
   };
 
   const filteredOrgans = useMemo(
@@ -235,14 +271,21 @@ export function AnatomyApp({ locale, dictionary }: { locale: LocaleConfig; dicti
     <main className="app-shell">
       <header className="topbar">
         <div className="topbar-left">
+          <Link href={`/${locale.code}`} className="hub-back-pill" title="All Worlds">
+            <ArrowLeft size={14} aria-hidden />
+            <span>All Worlds</span>
+          </Link>
           <button className="brand" type="button" onClick={() => selectOrgan("heart")} aria-label={t.brand.home}>
-            <strong>Window of the World<sup>✦</sup></strong>
+            <strong>Human Anatomy</strong>
             <em>{t.brand.tagline}</em>
           </button>
           <div className="subject-switcher" role="group" aria-label="Lesson subject">
             <span className="subject-pill active" aria-current="page">
               <Heart size={13} fill="currentColor" aria-hidden /> Human
             </span>
+            <Link href={`/${locale.code}/seeds`} className="subject-pill">
+              <Wheat size={14} aria-hidden /> Seeds
+            </Link>
             <Link href={`/${locale.code}/plants`} className="subject-pill">
               <Sprout size={14} aria-hidden /> Plants
             </Link>
@@ -716,11 +759,19 @@ function LearningModal({
                   <span>Human Anatomy</span>
                   <strong>{organ.name} ({organ.scientificName})</strong>
                 </div>
-                <Link href={`/${localeCode}/plants`} className="lesson-track-link" onClick={onClose}>
-                  <span className="lesson-track-badge"><Sprout size={16} aria-hidden /></span>
+                <Link href={`/${localeCode}/seeds`} className="lesson-track-link" onClick={onClose}>
+                  <span className="lesson-track-badge"><Wheat size={16} aria-hidden /></span>
                   <span>
-                    <strong>Plant &amp; Seed Science</strong>
+                    <strong>Seeds &amp; Crop Science</strong>
                     <small>8 staple crops &amp; germination in 3D</small>
+                  </span>
+                  <ArrowRight size={15} aria-hidden />
+                </Link>
+                <Link href={`/${localeCode}`} className="lesson-track-link" onClick={onClose}>
+                  <span className="lesson-track-badge"><Globe size={16} aria-hidden /></span>
+                  <span>
+                    <strong>Explore All 11 Worlds</strong>
+                    <small>Plants, Planets, Astrology, Sea &amp; Night Life</small>
                   </span>
                   <ArrowRight size={15} aria-hidden />
                 </Link>

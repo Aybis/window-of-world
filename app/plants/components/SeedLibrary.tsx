@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { SEEDS } from '@/app/plants/data';
 import type { Seed } from '@/app/plants/data/types';
 import { useAtlas } from '@/app/plants/state/useAtlas';
@@ -83,22 +83,35 @@ function LibraryList() {
   const seedId = useAtlas((s) => s.seedId);
   const selectSeed = useAtlas((s) => s.selectSeed);
   const favourites = useAtlas((s) => s.favourites);
+  const setSearchOpen = useAtlas((s) => s.setSearchOpen);
+  const setLibraryOpen = useAtlas((s) => s.setLibraryOpen);
+  const [savedOnly, setSavedOnly] = useState(false);
+
+  const visibleSeeds = savedOnly ? SEEDS.filter((seed) => favourites.includes(seed.id)) : SEEDS;
 
   return (
     <>
       <div className="flex items-center justify-between px-3.5 pt-3.5 pb-2">
         <h2 className="eyebrow" id="seed-library-heading">Seed Library</h2>
-        <span
-          className="flex items-center gap-1 text-muted-soft"
-          title={`${favourites.length} saved`}
+        <button
+          type="button"
+          onClick={() => setSavedOnly((value) => !value)}
+          aria-pressed={savedOnly}
+          className={[
+            'flex items-center gap-1 rounded-full px-1.5 py-0.5 text-[11px] transition-colors',
+            savedOnly
+              ? 'bg-seed-green-wash text-seed-green'
+              : 'text-muted-soft hover:bg-paper-sunk hover:text-seed-green-mid',
+          ].join(' ')}
+          title={savedOnly ? 'Showing saved seeds (click for all)' : `Filter saved seeds (${favourites.length})`}
         >
-          <IconBookmark size={15} className="text-seed-green-mid/70" />
+          <IconBookmark size={15} className={savedOnly ? 'text-seed-green' : 'text-seed-green-mid/70'} />
           <span className="sr-only">{favourites.length} seeds saved</span>
-        </span>
+        </button>
       </div>
 
       <ul className="flex-1 space-y-1 overflow-y-auto px-2 pb-2 scroll-thin">
-        {SEEDS.map((seed) => (
+        {visibleSeeds.map((seed) => (
           <SeedRow
             key={seed.id}
             seed={seed}
@@ -111,7 +124,11 @@ function LibraryList() {
       <div className="border-t border-line-hair p-2.5">
         <button
           type="button"
-          onClick={() => document.getElementById('educational-grid')?.scrollIntoView({ behavior: 'smooth' })}
+          onClick={() => {
+            setSavedOnly(false);
+            setLibraryOpen(false);
+            setSearchOpen(true);
+          }}
           className="group flex w-full items-center justify-between rounded-[var(--r-md)] border border-line bg-paper-raised px-3.5 py-2.5 text-[13px] text-ink transition-colors hover:border-line-strong hover:bg-paper-sunk"
         >
           View all seeds
@@ -146,7 +163,7 @@ export function SeedLibrary() {
       <aside
         id="seed-library"
         aria-labelledby="seed-library-heading"
-        className="panel hidden w-[var(--sidebar-w)] shrink-0 flex-col overflow-hidden xl:flex"
+        className="panel hidden w-[var(--sidebar-w)] shrink-0 flex-col overflow-hidden lg:flex"
       >
         <LibraryList />
       </aside>
@@ -154,7 +171,7 @@ export function SeedLibrary() {
       {/* ---- Sheet for tablet and mobile ---- */}
       <div
         className={[
-          'fixed inset-0 z-50 xl:hidden',
+          'fixed inset-0 z-50 lg:hidden',
           isOpen ? '' : 'pointer-events-none',
         ].join(' ')}
         aria-hidden={!isOpen}

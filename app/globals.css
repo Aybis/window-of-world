@@ -693,6 +693,100 @@ button.organ-card-image:focus-visible { outline: 2px solid #8b6fc4; outline-offs
 
 .drawer-backdrop { display: none; }
 
+/* ---- World Hub ---------------------------------------------------------- */
+.hub-back-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: rgba(255,255,255,.65);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+  flex: none;
+}
+.hub-back-pill:hover { background: #fff; }
+
+.hub-shell { min-height: 100vh; padding: 22px 24px 40px; max-width: 1720px; margin: 0 auto; }
+.hub-topbar { display: flex; align-items: center; gap: 18px; justify-content: space-between; flex-wrap: wrap; }
+.hub-brand { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
+.hub-brand strong { font-size: 30px; font-weight: 500; letter-spacing: -0.04em; }
+.hub-brand sup { color: var(--coral); font-size: 14px; padding-inline-start: 3px; }
+.hub-brand em { color: var(--lavender); font-size: 12px; font-style: italic; }
+.hub-search {
+  flex: 1 1 320px; max-width: 520px; height: 44px; padding: 0 16px;
+  display: flex; align-items: center; gap: 10px;
+  border: 1px solid var(--line); border-radius: 999px; background: rgba(255,255,255,.55); color: var(--muted);
+}
+.hub-search input { width: 100%; border: 0; outline: 0; background: transparent; color: var(--ink); font-size: 13px; }
+.hub-header-right { display: flex; align-items: center; gap: 12px; }
+.hub-db-badge {
+  display: inline-flex; align-items: center; gap: 6px; padding: 6px 11px;
+  border-radius: 999px; background: #eef3e9; color: #1f5b34; font-size: 11.5px; font-weight: 500;
+}
+
+.hub-hero { margin-top: 36px; display: flex; justify-content: space-between; align-items: flex-end; gap: 32px; flex-wrap: wrap; }
+.hub-hero-copy { max-width: 760px; }
+.hub-eyebrow { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; text-transform: uppercase; letter-spacing: .13em; color: var(--lavender); font-weight: 600; }
+.hub-hero h1 { margin: 10px 0 12px; font-size: clamp(28px, 3.4vw, 46px); line-height: 1.08; font-weight: 500; letter-spacing: -0.03em; }
+.hub-hero p { margin: 0; color: #6e655f; font-size: 15px; line-height: 1.55; }
+.hub-stats { display: flex; gap: 12px; }
+.hub-stats > div {
+  min-width: 108px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 18px;
+  background: var(--paper); display: flex; flex-direction: column; gap: 2px;
+}
+.hub-stats strong { font-size: 26px; font-weight: 600; }
+.hub-stats span { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
+
+.hub-filters { margin-top: 28px; display: flex; flex-wrap: wrap; gap: 8px; }
+.hub-filter-pill {
+  padding: 8px 15px; border: 1px solid var(--line); border-radius: 999px;
+  background: rgba(255,255,255,.55); font-size: 13px; cursor: pointer;
+}
+.hub-filter-pill.active { background: var(--ink); border-color: var(--ink); color: #fff; }
+
+.hub-grid { margin-top: 22px; display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 18px; }
+.hub-card {
+  display: flex; flex-direction: column; gap: 8px; padding: 20px;
+  border: 1px solid var(--line); border-radius: 24px;
+  background: linear-gradient(160deg, var(--realm-tint), rgba(255,251,244,.85));
+  box-shadow: var(--shadow);
+  transition: transform .18s ease, box-shadow .18s ease;
+}
+.hub-card:hover { transform: translateY(-3px); box-shadow: 0 22px 52px rgba(87,62,43,.12); }
+.hub-card-top { display: flex; align-items: center; justify-content: space-between; }
+.hub-card-icon {
+  width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center;
+  background: var(--realm-accent); color: #fff;
+}
+.hub-card-meta { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+.hub-card-group { font-size: 10px; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); }
+.hub-card-count { font-size: 12px; font-weight: 600; color: var(--realm-accent); }
+.hub-card h2 { margin: 6px 0 0; font-size: 22px; font-weight: 600; letter-spacing: -0.02em; }
+.hub-card-sub { font-style: italic; font-size: 12.5px; color: var(--realm-accent); }
+.hub-card p { margin: 4px 0 6px; font-size: 13px; line-height: 1.5; color: #5f5650; flex: 1; }
+.hub-specimen-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.hub-chip {
+  padding: 4px 10px; border-radius: 999px; background: rgba(255,255,255,.75);
+  border: 1px solid var(--line); font-size: 11.5px; color: var(--ink); text-decoration: none;
+}
+.hub-chip:hover { border-color: var(--realm-accent); }
+.hub-chip.muted { color: var(--muted); }
+.hub-card-cta {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 11px 14px; border-radius: 12px; background: var(--realm-accent); color: #fff;
+  text-decoration: none; font-size: 13px; font-weight: 500;
+}
+
+/* Dark stage for cosmos / night realms */
+.viewer-shell.dark-stage { background: radial-gradient(120% 90% at 50% 30%, #1d2340, #0d1022 70%); }
+.viewer-shell.dark-stage .view-caption span,
+.viewer-shell.dark-stage .view-caption strong { color: #dfe5ff; }
+
 @media (max-width: 1520px) {
   .brand em { display: none; }
 }

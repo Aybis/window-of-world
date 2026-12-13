@@ -1,4 +1,103 @@
-// Intentionally empty by default.
-// Add Drizzle tables here when the site actually needs a database.
-// See examples/d1/db/schema.ts for an opt-in example.
-export {};
+import { integer, jsonb, pgTable, serial, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
+
+export type SpecimenFact = {
+  label: string;
+  value: string;
+};
+
+export type SpecimenHotspot = {
+  id: string;
+  label: string;
+  latin?: string;
+  detail: string;
+  position: [number, number, number];
+  color: string;
+};
+
+export type ModelConfig = {
+  primaryColor: string;
+  secondaryColor?: string;
+  accentColor?: string;
+  emissiveColor?: string;
+  ringColor?: string;
+  hasRings?: boolean;
+  ringTilt?: number;
+  hasMoon?: boolean;
+  moonColor?: string;
+  atmosphereColor?: string;
+  pattern?: "earth" | "mars" | "jupiter" | "saturn" | "neptune" | "constellation" | "leaf" | "flower" | "root" | "stem" | "whale" | "shark" | "octopus" | "ray" | "coral" | "kelp" | "nautilus" | "vent" | "owl" | "bat" | "tarsier" | "fox" | "elephant" | "tiger" | "dragon" | "pangolin" | "falcon" | "frog" | "bee" | "penguin" | "dinoflagellate" | "cactus" | "firefly" | "mushroom" | "glb";
+  stars?: Array<{ id: string; x: number; y: number; z: number; size: number; color: string }>;
+  edges?: Array<[number, number]>;
+  darkStage?: boolean;
+  detailRoute?: string;
+};
+
+export const realms = pgTable("realms", {
+  id: serial("id").primaryKey(),
+  slug: text("slug").notNull().unique(),
+  title: text("title").notNull(),
+  subtitle: text("subtitle").notNull(),
+  description: text("description").notNull(),
+  groupName: text("group_name").notNull(),
+  iconName: text("icon_name").notNull(),
+  accentColor: text("accent_color").notNull(),
+  bgTint: text("bg_tint").notNull(),
+  routePath: text("route_path").notNull(),
+  renderMode: text("render_mode").notNull(),
+  sortOrder: integer("sort_order").notNull().default(0),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const specimens = pgTable(
+  "specimens",
+  {
+    id: serial("id").primaryKey(),
+    realmSlug: text("realm_slug")
+      .notNull()
+      .references(() => realms.slug, { onDelete: "cascade" }),
+    slug: text("slug").notNull(),
+    name: text("name").notNull(),
+    scientificName: text("scientific_name").notNull(),
+    subtitle: text("subtitle").notNull(),
+    systemCategory: text("system_category").notNull(),
+    description: text("description").notNull(),
+    accentColor: text("accent_color").notNull(),
+    archetype: text("archetype").notNull(),
+    modelConfig: jsonb("model_config").$type<ModelConfig>().notNull(),
+    facts: jsonb("facts").$type<SpecimenFact[]>().notNull(),
+    hotspots: jsonb("hotspots").$type<SpecimenHotspot[]>().notNull(),
+    traits: jsonb("traits").$type<string[]>().notNull(),
+    deepNote: text("deep_note").notNull(),
+    funFact: text("fun_fact").notNull(),
+    sortOrder: integer("sort_order").notNull().default(0),
+  },
+  (table) => [uniqueIndex("specimens_realm_slug_idx").on(table.realmSlug, table.slug)],
+);
+
+export const userBookmarks = pgTable(
+  "user_bookmarks",
+  {
+    id: serial("id").primaryKey(),
+    clientId: text("client_id").notNull(),
+    realmSlug: text("realm_slug").notNull(),
+    specimenSlug: text("specimen_slug").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [uniqueIndex("user_bookmarks_unique_idx").on(table.clientId, table.realmSlug, table.specimenSlug)],
+);
+
+export const userNotes = pgTable(
+  "user_notes",
+  {
+    id: serial("id").primaryKey(),
+    clientId: text("client_id").notNull(),
+    realmSlug: text("realm_slug").notNull(),
+    specimenSlug: text("specimen_slug").notNull(),
+    content: text("content").notNull().default(""),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [uniqueIndex("user_notes_unique_idx").on(table.clientId, table.realmSlug, table.specimenSlug)],
+);
+
+export type RealmRow = typeof realms.$inferSelect;
+export type SpecimenRow = typeof specimens.$inferSelect;

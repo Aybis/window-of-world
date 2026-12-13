@@ -87,9 +87,9 @@
 
   /* ---- Layout ------------------------------------------------------------ */
   --header-h: 88px;
-  --sidebar-w: 232px;
-  --panel-w: 300px;
-  --gutter: 18px;
+  --sidebar-w: 220px;
+  --panel-w: 286px;
+  --gutter: 14px;
 
   /* ---- Motion ------------------------------------------------------------ */
   --dur-fast: 0.18s;
@@ -103,6 +103,7 @@
   .plant-atlas-root {
     --sidebar-w: 262px;
     --panel-w: 332px;
+    --gutter: 18px;
   }
 }
 

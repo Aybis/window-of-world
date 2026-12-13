@@ -59,7 +59,7 @@ export function SeedViewer({ seed }: { seed: Seed }) {
         // before the markers in tab order, which reads correctly: reach the
         // stage, orient it, then step through the structures.
         tabIndex={0}
-        className="paper-grain relative min-h-[clamp(340px,54dvh,560px)] flex-1 overflow-hidden focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-seed-green-mid xl:min-h-0"
+        className="paper-grain relative min-h-[clamp(340px,54dvh,560px)] flex-1 overflow-hidden focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-seed-green-mid lg:min-h-0"
         style={{
           // The warm ivory ground is CSS, not a 3D clear colour, so the design
           // tokens define it exactly and the canvas composites over the top.
@@ -83,7 +83,7 @@ export function SeedViewer({ seed }: { seed: Seed }) {
           type="button"
           data-viewer-ui
           onClick={() => setLibraryOpen(true)}
-          className="absolute top-2.5 left-2.5 z-20 flex items-center gap-1.5 rounded-[var(--r-pill)] border border-line bg-paper-raised/95 px-2.5 py-1.5 text-[12px] text-ink shadow-[var(--shadow-card)] backdrop-blur-sm xl:hidden"
+          className="absolute top-2.5 left-2.5 z-20 flex items-center gap-1.5 rounded-[var(--r-pill)] border border-line bg-paper-raised/95 px-2.5 py-1.5 text-[12px] text-ink shadow-[var(--shadow-card)] backdrop-blur-sm lg:hidden"
         >
           <IconMenu size={14} className="text-muted" />
           Seeds

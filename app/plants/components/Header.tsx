@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import Link from 'next/link';
-import { Globe } from 'lucide-react';
+import { ArrowLeft, Globe } from 'lucide-react';
 import { locales, type LocaleConfig } from '@/app/i18n/config';
 import { useAtlas } from '@/app/plants/state/useAtlas';
 import {
@@ -80,15 +80,24 @@ export function Header({ locale, active = 'explore' as SectionId }: { locale: Lo
     <header className="relative z-40 shrink-0">
       <div className="flex items-center gap-3 px-3 py-3 sm:gap-4 sm:px-4 lg:h-[var(--header-h)] lg:py-0">
         {/* ---- Brand + Subject Switcher ---- */}
-        <div className="flex min-w-0 shrink-0 items-center gap-2.5 sm:gap-3">
+        <div className="flex min-w-0 shrink-0 items-center gap-2 sm:gap-2.5">
+          <Link
+            href={`/${locale.code}`}
+            className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-[var(--r-pill)] border border-line bg-paper-raised px-2.5 text-[12px] font-medium text-ink shadow-[var(--shadow-sm)] transition-colors hover:border-line-strong hover:bg-paper-sunk"
+            title="All Worlds"
+          >
+            <ArrowLeft size={13} aria-hidden="true" />
+            <span className="hidden sm:inline">All Worlds</span>
+          </Link>
+
           <a
             href="#viewer"
-            className="flex min-w-0 shrink-0 items-center gap-2 rounded-lg sm:gap-2.5"
+            className="flex min-w-0 shrink-0 items-center gap-2 rounded-lg"
             onClick={(e) => { e.preventDefault(); navigate('explore'); }}
           >
-            <Logo size={30} className="shrink-0 sm:h-[32px] sm:w-[32px]" />
-            <span className="display truncate text-[19px] text-seed-green sm:text-[22px]">
-              Window of the World
+            <Logo size={28} className="shrink-0 sm:h-[30px] sm:w-[30px]" />
+            <span className="display truncate text-[17px] text-seed-green sm:text-[20px]">
+              Seeds &amp; Crops
             </span>
           </a>
 
@@ -98,7 +107,7 @@ export function Header({ locale, active = 'explore' as SectionId }: { locale: Lo
             className="hidden items-center gap-0.5 rounded-[var(--r-pill)] border border-line bg-paper-raised p-0.5 shadow-[var(--shadow-sm)] sm:inline-flex"
           >
             <Link
-              href={`/${locale.code}`}
+              href={`/${locale.code}/anatomy`}
               className="rounded-[var(--r-pill)] px-2.5 py-1 text-[12px] font-medium text-muted transition-colors hover:bg-paper-sunk hover:text-ink"
             >
               Human
@@ -107,8 +116,14 @@ export function Header({ locale, active = 'explore' as SectionId }: { locale: Lo
               aria-current="page"
               className="rounded-[var(--r-pill)] bg-seed-green px-2.5 py-1 text-[12px] font-medium text-[#f6f2e8]"
             >
-              Plants
+              Seeds
             </span>
+            <Link
+              href={`/${locale.code}/plants`}
+              className="rounded-[var(--r-pill)] px-2.5 py-1 text-[12px] font-medium text-muted transition-colors hover:bg-paper-sunk hover:text-ink"
+            >
+              Plants
+            </Link>
           </div>
         </div>
 
@@ -167,7 +182,7 @@ export function Header({ locale, active = 'explore' as SectionId }: { locale: Lo
               aria-label="Choose language"
               value={locale.code}
               onChange={(event) => {
-                window.location.pathname = `/${event.target.value}/plants`;
+                window.location.pathname = `/${event.target.value}/seeds`;
               }}
               className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
             >
@@ -221,13 +236,25 @@ export function Header({ locale, active = 'explore' as SectionId }: { locale: Lo
           <div className="flex items-center gap-1 rounded-[var(--r-pill)] border border-line bg-paper-raised p-0.5">
             <Link
               href={`/${locale.code}`}
-              className="rounded-[var(--r-pill)] px-2.5 py-0.5 text-[11.5px] font-medium text-muted"
+              className="rounded-[var(--r-pill)] px-2 py-0.5 text-[11px] font-medium text-muted"
+            >
+              All
+            </Link>
+            <Link
+              href={`/${locale.code}/anatomy`}
+              className="rounded-[var(--r-pill)] px-2 py-0.5 text-[11px] font-medium text-muted"
             >
               Human
             </Link>
-            <span className="rounded-[var(--r-pill)] bg-seed-green px-2.5 py-0.5 text-[11.5px] font-medium text-[#f6f2e8]">
-              Plants
+            <span className="rounded-[var(--r-pill)] bg-seed-green px-2 py-0.5 text-[11px] font-medium text-[#f6f2e8]">
+              Seeds
             </span>
+            <Link
+              href={`/${locale.code}/plants`}
+              className="rounded-[var(--r-pill)] px-2 py-0.5 text-[11px] font-medium text-muted"
+            >
+              Plants
+            </Link>
           </div>
         </div>
         <ul className="p-1.5">

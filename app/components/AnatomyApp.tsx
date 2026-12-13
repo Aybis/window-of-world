@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import gsap from "gsap";
 import {
+  Activity,
   ArrowRight,
   BookOpen,
   Bookmark,
@@ -10,18 +11,23 @@ import {
   ChevronDown,
   CircleHelp,
   Compass,
+  Droplets,
   FileText,
   Globe,
   Heart,
   LibraryBig,
+  MapPin,
   Microscope,
   NotebookPen,
   Play,
+  Ruler,
+  Scale,
   Search,
   Share2,
   Sparkles,
   Stethoscope,
   X,
+  Zap,
 } from "lucide-react";
 import { OrganViewer } from "./OrganViewer";
 import type { OrganId } from "../lib/anatomy-data";
@@ -30,7 +36,10 @@ import { locales } from "../i18n/config";
 import { buildOrgans, indexOrgans, type Organ } from "../i18n/merge";
 import { format, type Dictionary, type UiDictionary } from "../i18n/types";
 
-type Modal = "lesson" | "quiz" | "animation" | "system" | null;
+type Modal = "lesson" | "quiz" | "animation" | "system" | "systems" | "library" | "notes" | "profile" | null;
+
+const SAVED_STORAGE_KEY = "wow-saved-organs";
+const NOTES_STORAGE_KEY = "wow-organ-notes";
 
 /**
  * Renders an organ illustration, or its accent glyph for organs that ship as a
@@ -128,16 +137,67 @@ export function AnatomyApp({ locale, dictionary }: { locale: LocaleConfig; dicti
   const [query, setQuery] = useState("");
   const [mobileLibrary, setMobileLibrary] = useState(false);
   const [quizActive, setQuizActive] = useState(false);
+  const [savedOnly, setSavedOnly] = useState(false);
+  const [savedIds, setSavedIds] = useState<OrganId[]>(["heart"]);
+  const [notesByOrgan, setNotesByOrgan] = useState<Partial<Record<OrganId, string>>>({});
   const contentRef = useRef<HTMLDivElement>(null);
   const prefetched = useRef(new Set<OrganId>());
   const organ = organById[organId];
   const reference = organById[organId === "heart" ? "brain" : "heart"];
+
+  useEffect(() => {
+    try {
+      const rawSaved = window.localStorage.getItem(SAVED_STORAGE_KEY);
+      if (rawSaved) {
+        const parsed = JSON.parse(rawSaved);
+        if (Array.isArray(parsed)) setSavedIds(parsed.filter((id): id is OrganId => id in organById));
+      }
+      const rawNotes = window.localStorage.getItem(NOTES_STORAGE_KEY);
+      if (rawNotes) {
+        const parsed = JSON.parse(rawNotes);
+        if (parsed && typeof parsed === "object") setNotesByOrgan(parsed as Partial<Record<OrganId, string>>);
+      }
+    } catch {
+      // Ignore storage errors in restricted browsing contexts.
+    }
+  }, [organById]);
+
+  useEffect(() => {
+    if (!modal) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setModal(null);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [modal]);
+
+  const toggleSaved = (id: OrganId) => {
+    setSavedIds((prev) => {
+      const next = prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id];
+      try {
+        window.localStorage.setItem(SAVED_STORAGE_KEY, JSON.stringify(next));
+      } catch {}
+      return next;
+    });
+  };
+
+  const updateNote = (id: OrganId, text: string) => {
+    setNotesByOrgan((prev) => {
+      const next = { ...prev, [id]: text };
+      try {
+        window.localStorage.setItem(NOTES_STORAGE_KEY, JSON.stringify(next));
+      } catch {}
+      return next;
+    });
+  };
+
   const filteredOrgans = useMemo(
     () =>
-      organs.filter((item) =>
-        `${item.name} ${item.system}`.toLocaleLowerCase(locale.code).includes(query.toLocaleLowerCase(locale.code)),
-      ),
-    [organs, query, locale.code],
+      organs.filter((item) => {
+        if (savedOnly && !savedIds.includes(item.id)) return false;
+        return `${item.name} ${item.system}`.toLocaleLowerCase(locale.code).includes(query.toLocaleLowerCase(locale.code));
+      }),
+    [organs, query, locale.code, savedOnly, savedIds],
   );
 
   useEffect(() => {
@@ -177,18 +237,56 @@ export function AnatomyApp({ locale, dictionary }: { locale: LocaleConfig; dicti
           <em>{t.brand.tagline}</em>
         </button>
         <nav className="main-nav" aria-label="Primary navigation">
-          <button className="active"><Compass size={17} /> {t.nav.explore}</button>
-          <button><BrainCircuit size={17} /> {t.nav.systems}</button>
-          <button onClick={() => setModal("lesson")}><BookOpen size={17} /> {t.nav.lessons}</button>
-          <button><LibraryBig size={17} /> {t.nav.library}</button>
-          <button><NotebookPen size={17} /> {t.nav.notes}</button>
+          <button
+            type="button"
+            className={modal === null ? "active" : ""}
+            onClick={() => { setModal(null); setQuizActive(false); }}
+          >
+            <Compass size={17} /> <span>{t.nav.explore}</span>
+          </button>
+          <button
+            type="button"
+            className={modal === "systems" || modal === "system" ? "active" : ""}
+            onClick={() => setModal("systems")}
+          >
+            <BrainCircuit size={17} /> <span>{t.nav.systems}</span>
+          </button>
+          <button
+            type="button"
+            className={modal === "lesson" ? "active" : ""}
+            onClick={() => setModal("lesson")}
+          >
+            <BookOpen size={17} /> <span>{t.nav.lessons}</span>
+          </button>
+          <button
+            type="button"
+            className={modal === "library" ? "active" : ""}
+            onClick={() => setModal("library")}
+          >
+            <LibraryBig size={17} /> <span>{t.nav.library}</span>
+          </button>
+          <button
+            type="button"
+            className={modal === "notes" ? "active" : ""}
+            onClick={() => setModal("notes")}
+          >
+            <NotebookPen size={17} /> <span>{t.nav.notes}</span>
+          </button>
         </nav>
         <label className="search-box">
           <Search size={17} />
           <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder={t.search.placeholder} />
         </label>
         <LanguageSwitcher locale={locale} t={t} />
-        <button className="profile" aria-label={t.profile.open}><span>MA</span><ChevronDown size={15} /></button>
+        <button
+          type="button"
+          className={`profile ${modal === "profile" ? "active" : ""}`}
+          onClick={() => setModal(modal === "profile" ? null : "profile")}
+          aria-label={t.profile.open}
+          aria-expanded={modal === "profile"}
+        >
+          <span>MA</span><ChevronDown size={15} />
+        </button>
         <button className="mobile-library-trigger" onClick={() => setMobileLibrary(true)} aria-label={t.library.open}><LibraryBig size={20} /></button>
       </header>
 
@@ -197,7 +295,16 @@ export function AnatomyApp({ locale, dictionary }: { locale: LocaleConfig; dicti
           <div className="panel-heading">
             <span>{t.library.title}</span>
             <button aria-label={t.library.close} className="mobile-close" onClick={() => setMobileLibrary(false)}><X size={17} /></button>
-            <button aria-label={t.library.saved}><Bookmark size={17} /></button>
+            <button
+              type="button"
+              className={`saved-toggle ${savedOnly ? "active" : ""}`}
+              onClick={() => setSavedOnly((value) => !value)}
+              aria-label={t.library.saved}
+              aria-pressed={savedOnly}
+              title={t.library.saved}
+            >
+              <Bookmark size={17} fill={savedOnly ? "currentColor" : "none"} />
+            </button>
           </div>
           <div className="organ-list">
             {filteredOrgans.map((item) => (
@@ -214,11 +321,11 @@ export function AnatomyApp({ locale, dictionary }: { locale: LocaleConfig; dicti
                   <OrganArt organ={item} asset="thumb" alt="" size={47} />
                 </span>
                 <span><b>{item.name}</b><small>{item.system}</small></span>
-                {organId === item.id && <Heart className="favorite" size={14} fill="currentColor" />}
+                {savedIds.includes(item.id) && <Heart className="favorite" size={14} fill="currentColor" />}
               </button>
             ))}
           </div>
-          <button className="view-all" onClick={() => setQuery("")}>{t.library.viewAll} <ArrowRight size={14} /></button>
+          <button className="view-all" onClick={() => { setQuery(""); setSavedOnly(false); }}>{t.library.viewAll} <ArrowRight size={14} /></button>
           <blockquote>
             <Sparkles size={18} />
             <p>{t.library.quoteLine1}<br />{t.library.quoteLine2}</p>
@@ -238,7 +345,19 @@ export function AnatomyApp({ locale, dictionary }: { locale: LocaleConfig; dicti
         />
 
         <aside className="info-panel" ref={contentRef}>
-          <div className="info-kicker" data-reveal><Heart size={13} fill="currentColor" /> {format(t.info.kicker, { organ: organ.name })}</div>
+          <div className="info-kicker" data-reveal>
+            <span className="info-kicker-label"><Heart size={13} fill="currentColor" /> {format(t.info.kicker, { organ: organ.name })}</span>
+            <button
+              type="button"
+              className={`save-organ-button ${savedIds.includes(organ.id) ? "saved" : ""}`}
+              onClick={() => toggleSaved(organ.id)}
+              aria-label={t.library.saved}
+              aria-pressed={savedIds.includes(organ.id)}
+              title={t.library.saved}
+            >
+              <Bookmark size={15} fill={savedIds.includes(organ.id) ? "currentColor" : "none"} />
+            </button>
+          </div>
           <div className="info-title-row" data-reveal>
             <div><h1>{organ.name}</h1><em>{organ.poetic}</em></div>
             <span className="specimen-stamp">
@@ -249,12 +368,12 @@ export function AnatomyApp({ locale, dictionary }: { locale: LocaleConfig; dicti
           <div className="rule" />
           <h2 data-reveal>{t.info.keyFacts}</h2>
           <dl className="key-facts">
-            <div data-reveal><dt><span>◇</span> {t.info.size}</dt><dd><Measure>{organ.size}</Measure></dd></div>
-            <div data-reveal><dt><span>♙</span> {t.info.weight}</dt><dd><Measure>{organ.weight}</Measure></dd></div>
-            <div data-reveal><dt><span>⌁</span> {t.info.daily}</dt><dd><Measure>{organ.dailyFact}</Measure></dd></div>
-            <div data-reveal><dt><span>⌖</span> {t.info.location}</dt><dd><Measure>{organ.location}</Measure></dd></div>
-            <div data-reveal><dt><span>❋</span> {t.info.bloodSupply}</dt><dd><Measure>{organ.bloodSupply}</Measure></dd></div>
-            <div data-reveal><dt><span>◈</span> {t.info.function}</dt><dd><Measure>{organ.function}</Measure></dd></div>
+            <div data-reveal><dt><span><Ruler size={18} strokeWidth={1.85} aria-hidden /></span> {t.info.size}</dt><dd><Measure>{organ.size}</Measure></dd></div>
+            <div data-reveal><dt><span><Scale size={18} strokeWidth={1.85} aria-hidden /></span> {t.info.weight}</dt><dd><Measure>{organ.weight}</Measure></dd></div>
+            <div data-reveal><dt><span><Activity size={18} strokeWidth={1.85} aria-hidden /></span> {t.info.daily}</dt><dd><Measure>{organ.dailyFact}</Measure></dd></div>
+            <div data-reveal><dt><span><MapPin size={18} strokeWidth={1.85} aria-hidden /></span> {t.info.location}</dt><dd><Measure>{organ.location}</Measure></dd></div>
+            <div data-reveal><dt><span><Droplets size={18} strokeWidth={1.85} aria-hidden /></span> {t.info.bloodSupply}</dt><dd><Measure>{organ.bloodSupply}</Measure></dd></div>
+            <div data-reveal><dt><span><Zap size={18} strokeWidth={1.85} aria-hidden /></span> {t.info.function}</dt><dd><Measure>{organ.function}</Measure></dd></div>
           </dl>
           <div className="medical-note" data-reveal><Stethoscope size={16} /><p><b>{t.info.medical}</b>{organ.medical}</p></div>
           <div className="fun-note" data-reveal><Sparkles size={15} /><p><b>{t.info.didYouKnow}</b>{organ.funFact}</p></div>
@@ -326,7 +445,27 @@ export function AnatomyApp({ locale, dictionary }: { locale: LocaleConfig; dicti
         </article>
       </section>
 
-      {modal && <LearningModal type={modal} organ={organ} t={t} onClose={() => setModal(null)} />}
+      {modal && (
+        <LearningModal
+          type={modal}
+          organ={organ}
+          organs={organs}
+          savedIds={savedIds}
+          notesByOrgan={notesByOrgan}
+          autoRotate={autoRotate}
+          t={t}
+          onSelectOrgan={(id) => {
+            selectOrgan(id);
+            setModal(null);
+          }}
+          onFocusOrgan={(id) => selectOrgan(id)}
+          onToggleSaved={toggleSaved}
+          onUpdateNote={updateNote}
+          onToggleAutoRotate={() => setAutoRotate((value) => !value)}
+          onOpenModal={setModal}
+          onClose={() => setModal(null)}
+        />
+      )}
       {mobileLibrary && <button className="drawer-backdrop" aria-label={t.library.close} onClick={() => setMobileLibrary(false)} />}
     </main>
   );
@@ -337,17 +476,41 @@ const MODAL_ICON: Record<Exclude<Modal, null>, string> = {
   animation: "▶",
   system: "⌖",
   lesson: "✦",
+  systems: "◈",
+  library: "▤",
+  notes: "✎",
+  profile: "MA",
 };
 
 function LearningModal({
   type,
   organ,
+  organs,
+  savedIds,
+  notesByOrgan,
+  autoRotate,
   t,
+  onSelectOrgan,
+  onFocusOrgan,
+  onToggleSaved,
+  onUpdateNote,
+  onToggleAutoRotate,
+  onOpenModal,
   onClose,
 }: {
   type: Exclude<Modal, null>;
   organ: Organ;
+  organs: Organ[];
+  savedIds: OrganId[];
+  notesByOrgan: Partial<Record<OrganId, string>>;
+  autoRotate: boolean;
   t: UiDictionary;
+  onSelectOrgan: (id: OrganId) => void;
+  onFocusOrgan: (id: OrganId) => void;
+  onToggleSaved: (id: OrganId) => void;
+  onUpdateNote: (id: OrganId, text: string) => void;
+  onToggleAutoRotate: () => void;
+  onOpenModal: (next: Modal) => void;
   onClose: () => void;
 }) {
   const vars = { organ: organ.name, location: organ.location };
@@ -357,12 +520,30 @@ function LearningModal({
     // Avoids gluing onto `system`, whose wording varies per organ, and stays
     // grammatical for the plural organs too.
     : type === "system" ? format(t.modal.bodyTitle, vars)
+    : type === "systems" ? t.nav.systems
+    : type === "library" ? t.library.title
+    : type === "notes" ? t.nav.notes
+    : type === "profile" ? t.profile.open
     : format(t.modal.insideTitle, vars);
+
+  const isWide = type === "system" || type === "systems" || type === "library" || type === "notes";
+
+  const systemGroups = useMemo(() => {
+    const groups = new Map<string, Organ[]>();
+    for (const item of organs) {
+      const list = groups.get(item.system) ?? [];
+      list.push(item);
+      groups.set(item.system, list);
+    }
+    return Array.from(groups.entries());
+  }, [organs]);
+
+  const notesCount = Object.values(notesByOrgan).filter((value) => value && value.trim().length > 0).length;
 
   return (
     <div className="modal-backdrop" role="presentation" onMouseDown={onClose}>
       <section
-        className={`learning-modal ${type === "system" ? "wide" : ""}`}
+        className={`learning-modal ${isWide ? "wide" : ""}`}
         role="dialog"
         aria-modal="true"
         aria-labelledby="modal-title"
@@ -392,6 +573,122 @@ function LearningModal({
               <div><dt>{t.modal.primaryRole}</dt><dd><Measure>{organ.function}</Measure></dd></div>
               <div><dt>{t.modal.bloodSupply}</dt><dd><Measure>{organ.bloodSupply}</Measure></dd></div>
             </dl>
+            <button className="lesson-button" onClick={onClose}>{t.modal.continueExploring} <ArrowRight size={16} /></button>
+          </>
+        ) : type === "systems" ? (
+          <>
+            <div className="systems-list">
+              {systemGroups.map(([systemName, items]) => (
+                <div key={systemName} className="system-group">
+                  <h3>{systemName}</h3>
+                  <div className="system-organs">
+                    {items.map((item) => (
+                      <button
+                        key={item.id}
+                        type="button"
+                        className={`modal-organ-card ${item.id === organ.id ? "active" : ""}`}
+                        onClick={() => onSelectOrgan(item.id)}
+                      >
+                        <span className="modal-organ-thumb"><OrganArt organ={item} asset="thumb" alt="" size={40} /></span>
+                        <span>
+                          <strong>{item.name}</strong>
+                          <small>{item.scientificName}</small>
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+            <button className="lesson-button" onClick={() => onOpenModal("system")}>
+              {t.cards.seeSystem}: {organ.name} <ArrowRight size={16} />
+            </button>
+          </>
+        ) : type === "library" ? (
+          <>
+            <div className="library-grid">
+              {organs.map((item) => {
+                const isSaved = savedIds.includes(item.id);
+                return (
+                  <div key={item.id} className={`library-card ${item.id === organ.id ? "active" : ""}`}>
+                    <button type="button" className="library-card-main" onClick={() => onSelectOrgan(item.id)}>
+                      <span className="modal-organ-thumb"><OrganArt organ={item} asset="thumb" alt="" size={46} /></span>
+                      <strong>{item.name}</strong>
+                      <small>{item.system}</small>
+                    </button>
+                    <button
+                      type="button"
+                      className={`library-card-save ${isSaved ? "saved" : ""}`}
+                      onClick={() => onToggleSaved(item.id)}
+                      aria-label={t.library.saved}
+                      aria-pressed={isSaved}
+                    >
+                      <Bookmark size={14} fill={isSaved ? "currentColor" : "none"} />
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+            <button className="lesson-button" onClick={onClose}>{t.modal.continueExploring} <ArrowRight size={16} /></button>
+          </>
+        ) : type === "notes" ? (
+          <>
+            <div className="notes-organ-tabs">
+              {organs.map((item) => {
+                const hasNote = Boolean(notesByOrgan[item.id]?.trim());
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    className={`notes-tab ${item.id === organ.id ? "active" : ""} ${hasNote ? "has-note" : ""}`}
+                    onClick={() => onFocusOrgan(item.id)}
+                  >
+                    {item.name}
+                  </button>
+                );
+              })}
+            </div>
+            <div className="notes-editor">
+              <label htmlFor="organ-study-notes">
+                <strong>{organ.name}</strong> · <span>{organ.scientificName}</span>
+              </label>
+              <textarea
+                id="organ-study-notes"
+                rows={5}
+                value={notesByOrgan[organ.id] ?? ""}
+                onChange={(event) => onUpdateNote(organ.id, event.target.value)}
+                placeholder={`${organ.name} — ${organ.function}`}
+              />
+              <div className="notes-clinical">
+                <span>{t.cards.commonConditions}</span>
+                <ul>
+                  {organ.conditions.map((condition) => <li key={condition}>{condition}</li>)}
+                </ul>
+              </div>
+            </div>
+            <button className="lesson-button" onClick={onClose}>{t.modal.continueExploring} <ArrowRight size={16} /></button>
+          </>
+        ) : type === "profile" ? (
+          <>
+            <dl className="profile-stats">
+              <div><dt>{t.library.title}</dt><dd>{organs.length}</dd></div>
+              <div><dt>{t.library.saved}</dt><dd>{savedIds.length}</dd></div>
+              <div><dt>{t.nav.notes}</dt><dd>{notesCount}</dd></div>
+            </dl>
+            <div className="profile-actions">
+              <button type="button" onClick={onToggleAutoRotate}>
+                <span>{t.viewer.autoRotate}</span>
+                <span className={`switch ${autoRotate ? "on" : ""}`}><i /></span>
+              </button>
+              <button type="button" onClick={() => onOpenModal("library")}>
+                <span>{t.nav.library}</span>
+                <ArrowRight size={15} />
+              </button>
+              <button type="button" onClick={() => onOpenModal("notes")}>
+                <span>{t.nav.notes}</span>
+                <ArrowRight size={15} />
+              </button>
+            </div>
             <button className="lesson-button" onClick={onClose}>{t.modal.continueExploring} <ArrowRight size={16} /></button>
           </>
         ) : (

@@ -345,8 +345,23 @@ button:focus-visible, input:focus-visible, canvas:focus-visible {
 @keyframes orbit { to { transform: rotate(360deg); } }
 
 .info-panel { padding: 21px 20px 17px; overflow: auto; scrollbar-width: none; }
-.info-kicker { display: flex; align-items: center; gap: 7px; color: #795c55; }
+.info-kicker { display: flex; align-items: center; justify-content: space-between; gap: 7px; color: #795c55; }
+.info-kicker-label { display: flex; align-items: center; gap: 7px; }
 .info-kicker svg { color: #ee8a7a; }
+.save-organ-button {
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: rgba(255,255,255,.45);
+  color: var(--muted);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.save-organ-button.saved { color: var(--coral); border-color: rgba(235,124,107,.45); background: rgba(235,124,107,.1); }
+.save-organ-button svg { color: inherit; }
+.saved-toggle.active { color: var(--coral); }
 .info-title-row { display: flex; justify-content: space-between; align-items: flex-start; margin-top: 15px; }
 .info-title-row h1 { margin: 0; font: 500 44px/.95 var(--font-serif), serif; letter-spacing: -.02em; }
 .info-title-row em { display: block; margin-top: 8px; font-size: 13px; }
@@ -355,11 +370,11 @@ button:focus-visible, input:focus-visible, canvas:focus-visible {
 .description { margin: 22px 0 16px; font: 500 15px/1.42 var(--font-serif), serif; }
 .rule { height: 1px; background: var(--line); }
 .info-panel h2 { margin: 17px 0 10px; font-style: italic; font-weight: 500; }
-.key-facts { margin: 0; display: flex; flex-direction: column; gap: 11px; }
-.key-facts > div { display: grid; grid-template-columns: 105px 1fr; gap: 8px; align-items: baseline; }
-.key-facts dt { display: flex; gap: 8px; font: 500 13px var(--font-serif), serif; }
-.key-facts dt span { color: var(--coral); width: 16px; }
-.key-facts dd { margin: 0; color: var(--muted); font: 500 12px/1.35 var(--font-serif), serif; }
+.key-facts { margin: 0; display: flex; flex-direction: column; gap: 12px; }
+.key-facts > div { display: grid; grid-template-columns: 118px 1fr; gap: 10px; align-items: start; }
+.key-facts dt { display: flex; align-items: center; gap: 9px; font: 500 13px/1.3 var(--font-serif), serif; }
+.key-facts dt span { color: var(--coral); width: 22px; height: 22px; display: inline-grid; place-items: center; flex: none; }
+.key-facts dd { margin: 0; color: var(--muted); font: 500 12px/1.4 var(--font-serif), serif; padding-top: 2px; }
 .medical-note, .fun-note { margin-top: 15px; display: flex; gap: 9px; padding: 10px; border-radius: 12px; }
 .medical-note { background: rgba(142,109,197,.065); color: #6d568f; }
 .fun-note { background: rgba(198,154,94,.09); color: #86663c; }
@@ -485,6 +500,110 @@ button.organ-card-image:focus-visible { outline: 2px solid #8b6fc4; outline-offs
 
 .quiz-options { display: flex; flex-direction: column; gap: 8px; text-align: start; }
 .quiz-options button { padding: 12px; border: 1px solid var(--line); border-radius: 10px; background: rgba(255,255,255,.5); cursor: pointer; }
+
+.systems-list { margin: 16px 0 4px; display: flex; flex-direction: column; gap: 14px; text-align: start; }
+.system-group h3 { margin: 0 0 8px; font-size: 11px; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); }
+.system-organs { display: grid; grid-template-columns: repeat(auto-fill, minmax(195px, 1fr)); gap: 8px; }
+.modal-organ-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 11px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: rgba(255,255,255,.55);
+  text-align: start;
+  cursor: pointer;
+}
+.modal-organ-card.active { border-color: rgba(235,124,107,.5); background: rgba(235,124,107,.08); }
+.modal-organ-card strong { display: block; font-size: 13px; font-weight: 600; }
+.modal-organ-card small { display: block; font-size: 11px; color: var(--muted); }
+.modal-organ-thumb { width: 40px; height: 40px; border-radius: 50%; overflow: hidden; display: grid; place-items: center; background: #fff; flex: none; }
+.modal-organ-thumb img { width: 100%; height: 100%; object-fit: cover; mix-blend-mode: multiply; }
+
+.library-grid { margin: 16px 0 4px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.library-card {
+  position: relative;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: rgba(255,255,255,.58);
+  overflow: hidden;
+}
+.library-card.active { border-color: rgba(235,124,107,.55); background: rgba(235,124,107,.08); }
+.library-card-main {
+  width: 100%;
+  border: 0;
+  padding: 14px 10px 12px;
+  background: transparent;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+}
+.library-card-main strong { font-size: 13px; font-weight: 600; }
+.library-card-main small { font-size: 10px; color: var(--muted); text-align: center; }
+.library-card-save {
+  position: absolute;
+  top: 8px;
+  inset-inline-end: 8px;
+  width: 26px;
+  height: 26px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255,250,242,.85);
+  color: var(--muted);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.library-card-save.saved { color: var(--coral); }
+
+.notes-organ-tabs { margin: 14px 0 12px; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.notes-tab {
+  padding: 6px 11px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: rgba(255,255,255,.5);
+  font-size: 12px;
+  cursor: pointer;
+}
+.notes-tab.active { background: var(--coral); border-color: var(--coral); color: #fff; }
+.notes-tab.has-note:not(.active) { border-color: rgba(141,107,204,.5); color: var(--lavender); }
+.notes-editor { text-align: start; display: flex; flex-direction: column; gap: 8px; }
+.notes-editor label { font-size: 13px; }
+.notes-editor label span { color: var(--muted); }
+.notes-editor textarea {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: rgba(255,255,255,.72);
+  color: var(--ink);
+  font: inherit;
+  line-height: 1.5;
+  resize: vertical;
+}
+.notes-clinical { margin-top: 4px; padding: 10px 12px; border-radius: 12px; background: rgba(142,109,197,.065); }
+.notes-clinical span { display: block; font-size: 10px; text-transform: uppercase; letter-spacing: .1em; color: var(--lavender); margin-bottom: 6px; }
+.notes-clinical ul { margin: 0; padding-inline-start: 16px; display: grid; gap: 4px; font-size: 12px; color: #5b524c; }
+
+.profile-stats { margin: 16px 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.profile-stats > div { padding: 12px 10px; border: 1px solid var(--line); border-radius: 14px; background: rgba(255,255,255,.55); }
+.profile-stats dt { font-size: 10px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+.profile-stats dd { margin: 6px 0 0; font-size: 22px; font-weight: 600; color: var(--ink); }
+.profile-actions { display: flex; flex-direction: column; gap: 8px; margin-bottom: 4px; }
+.profile-actions button {
+  width: 100%;
+  padding: 11px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: rgba(255,255,255,.55);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+}
 .drawer-backdrop { display: none; }
 
 @media (max-width: 1350px) {

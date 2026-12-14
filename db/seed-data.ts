@@ -1,5 +1,6 @@
 import type { ModelConfig, SpecimenFact, SpecimenHotspot } from "./schema";
 import { EXPANDED_SPECIMENS } from "./seed-data-expanded";
+import { ANIMAL_SPECIMENS } from "./animals/specimens";
 
 export type SeedRealm = {
   slug: string;
@@ -104,7 +105,7 @@ export const SEED_REALMS: SeedRealm[] = [
   {
     slug: "animals",
     title: "Animals",
-    subtitle: "8 Evolutionary & Biome Marvels",
+    subtitle: "25 Evolutionary & Biome Marvels",
     description: "Compare extraordinary adaptations across birds, amphibians, insects, and reptiles—from diving falcons and hummingbirds to axolotls and chameleons.",
     groupName: "Land & Wildlife",
     iconName: "Feather",
@@ -117,7 +118,7 @@ export const SEED_REALMS: SeedRealm[] = [
   {
     slug: "ground-animals",
     title: "Ground Animals",
-    subtitle: "8 Terrestrial Giants & Specialists",
+    subtitle: "58 Terrestrial Giants & Specialists",
     description: "Study elephants, giraffes, tigers, cheetahs, Komodo dragons, pangolins, red kangaroos, and star-nosed moles across grasslands, forests, and burrows.",
     groupName: "Land & Wildlife",
     iconName: "PawPrint",
@@ -130,7 +131,7 @@ export const SEED_REALMS: SeedRealm[] = [
   {
     slug: "sea-animals",
     title: "Sea Animals",
-    subtitle: "8 Pelagic Giants & Reef Swimmers",
+    subtitle: "17 Pelagic Giants & Reef Swimmers",
     description: "Dive alongside blue whales, orcas, great white sharks, manta rays, octopuses, green sea turtles, leafy seadragons, and abyssal anglerfish.",
     groupName: "Ocean",
     iconName: "Fish",
@@ -306,7 +307,7 @@ export const SEED_SPECIMENS: SeedSpecimen[] = [
     description: "A branching network of primary taproots, lateral feeders, and microscopic root hairs that mine moisture and partner with mycorrhizal fungi.",
     accentColor: "#9c7046",
     archetype: "botanical",
-    modelConfig: { primaryColor: "#9c7046", secondaryColor: "#c8a376", accentColor: "#5a8c4e", pattern: "root" },
+    modelConfig: { primaryColor: "#9c7046", secondaryColor: "#c8a376", accentColor: "#5a8c4e", pattern: "root", imageUrl: "/worlds/plants/root-system.jpg" },
     facts: [
       { label: "Growth zone", value: "Apical meristem cap" },
       { label: "Surface boost", value: "Root hairs (10× area)" },
@@ -337,7 +338,7 @@ export const SEED_SPECIMENS: SeedSpecimen[] = [
     description: "Concentric layers of heartwood, sapwood, vascular cambium, and protective bark record every wet spring and dry summer of a tree's life.",
     accentColor: "#8c5c38",
     archetype: "botanical",
-    modelConfig: { primaryColor: "#8c5c38", secondaryColor: "#d9b482", accentColor: "#4f3422", pattern: "stem" },
+    modelConfig: { primaryColor: "#8c5c38", secondaryColor: "#d9b482", accentColor: "#4f3422", pattern: "stem", imageUrl: "/worlds/plants/woody-stem.jpg" },
     facts: [
       { label: "Living ring", value: "Vascular cambium" },
       { label: "Sap transport", value: "Outer sapwood xylem" },
@@ -847,7 +848,7 @@ export const SEED_SPECIMENS: SeedSpecimen[] = [
     description: "The tallest and heaviest penguin, enduring -50 °C Antarctic blizzards in rotating huddles while fasting for four months to incubate a single egg.",
     accentColor: "#39526b",
     archetype: "creature",
-    modelConfig: { primaryColor: "#263342", secondaryColor: "#f7f5f0", accentColor: "#f0a532", pattern: "penguin" },
+    modelConfig: { primaryColor: "#263342", secondaryColor: "#f7f5f0", accentColor: "#f0a532", pattern: "penguin", imageUrl: "/worlds/animals/emperor-penguin.jpg" },
     facts: [
       { label: "Height", value: "110–130 cm" },
       { label: "Max dive depth", value: "564 meters" },
@@ -973,7 +974,7 @@ export const SEED_SPECIMENS: SeedSpecimen[] = [
     description: "The only mammal armored entirely in overlapping keratin scales, curling into an impenetrable sphere and probing termite mounds with a 40 cm tongue.",
     accentColor: "#8c694a",
     archetype: "creature",
-    modelConfig: { primaryColor: "#8f6b4a", secondaryColor: "#bfa282", accentColor: "#4a3828", pattern: "pangolin" },
+    modelConfig: { primaryColor: "#8f6b4a", secondaryColor: "#bfa282", accentColor: "#4a3828", pattern: "pangolin", imageUrl: "/worlds/ground-animals/sunda-pangolin.jpg" },
     facts: [
       { label: "Scales", value: "~900–1,000 keratin plates" },
       { label: "Tongue length", value: "Up to 40 cm" },
@@ -1099,7 +1100,7 @@ export const SEED_SPECIMENS: SeedSpecimen[] = [
     description: "With a wingspan up to 7 meters and the largest brain-to-body ratio of any fish, mantas perform underwater barrel rolls to funnel plankton.",
     accentColor: "#2e4b66",
     archetype: "marine",
-    modelConfig: { primaryColor: "#273f57", secondaryColor: "#f0f4f7", accentColor: "#588eb8", pattern: "ray" },
+    modelConfig: { primaryColor: "#273f57", secondaryColor: "#f0f4f7", accentColor: "#588eb8", pattern: "ray", imageUrl: "/worlds/sea-animals/manta-ray.jpg" },
     facts: [
       { label: "Wingspan", value: "5.5–7.0 meters" },
       { label: "Body mass", value: "1,300–2,000 kg" },
@@ -1132,7 +1133,7 @@ export const SEED_SPECIMENS: SeedSpecimen[] = [
     description: "Built by colonies of millimeter-scale polyps secreting calcium carbonate skeletons in partnership with solar-powered zooxanthellae algae.",
     accentColor: "#e67b63",
     archetype: "ecosystem",
-    modelConfig: { primaryColor: "#e67c65", secondaryColor: "#f2b880", accentColor: "#2d8a8a", pattern: "coral" },
+    modelConfig: { primaryColor: "#e67c65", secondaryColor: "#f2b880", accentColor: "#2d8a8a", pattern: "coral", imageUrl: "/worlds/sea-life/coral-reef.jpg" },
     facts: [
       { label: "Ocean coverage", value: "< 1% of seafloor" },
       { label: "Species supported", value: "~25% of marine life" },
@@ -1163,7 +1164,7 @@ export const SEED_SPECIMENS: SeedSpecimen[] = [
     description: "Not a true plant but a giant brown alga capable of shooting up half a meter per day, buoyed toward sunlight by gas-filled bladders.",
     accentColor: "#597d35",
     archetype: "ecosystem",
-    modelConfig: { primaryColor: "#5e8537", secondaryColor: "#9ab84d", accentColor: "#364f1f", pattern: "kelp" },
+    modelConfig: { primaryColor: "#5e8537", secondaryColor: "#9ab84d", accentColor: "#364f1f", pattern: "kelp", imageUrl: "/worlds/sea-life/giant-kelp.jpg" },
     facts: [
       { label: "Growth speed", value: "Up to 60 cm / day" },
       { label: "Max height", value: "45–60 meters" },
@@ -1194,7 +1195,7 @@ export const SEED_SPECIMENS: SeedSpecimen[] = [
     description: "Unchanged in basic plan for 500 million years, steering vertically by pumping gas and saltwater across 30+ internal shell chambers.",
     accentColor: "#c97a5b",
     archetype: "ecosystem",
-    modelConfig: { primaryColor: "#e8dfd1", secondaryColor: "#b85c3e", accentColor: "#2e4b5e", pattern: "nautilus" },
+    modelConfig: { primaryColor: "#e8dfd1", secondaryColor: "#b85c3e", accentColor: "#2e4b5e", pattern: "nautilus", imageUrl: "/worlds/sea-life/chambered-nautilus.jpg" },
     facts: [
       { label: "Shell diameter", value: "15–23 cm" },
       { label: "Lineage age", value: "~500 million years" },
@@ -1351,7 +1352,7 @@ export const SEED_SPECIMENS: SeedSpecimen[] = [
     description: "The world's smallest fox emerges at dusk across Sahara dunes with 15 cm ears that both radiate heat and hear beetles burrowing beneath sand.",
     accentColor: "#d9b47e",
     archetype: "nocturnal",
-    modelConfig: { primaryColor: "#e6c99c", secondaryColor: "#f7efe1", accentColor: "#2e241b", pattern: "fox" },
+    modelConfig: { primaryColor: "#e6c99c", secondaryColor: "#f7efe1", accentColor: "#2e241b", pattern: "fox", imageUrl: "/worlds/night-animals/fennec-fox.jpg" },
     facts: [
       { label: "Body mass", value: "0.8–1.5 kg" },
       { label: "Ear length", value: "10–15 cm" },
@@ -1498,4 +1499,5 @@ export const SEED_SPECIMENS: SeedSpecimen[] = [
     sortOrder: 4,
   },
   ...EXPANDED_SPECIMENS,
+  ...ANIMAL_SPECIMENS,
 ];

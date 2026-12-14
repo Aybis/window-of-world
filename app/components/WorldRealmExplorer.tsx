@@ -41,6 +41,7 @@ import {
   SUBGROUP_ID,
 } from "../i18n/worlds";
 import { RealmThreeViewer } from "./RealmThreeViewer";
+import { LessonDock } from "../learn/LessonDock";
 
 const REALM_ICONS: Record<string, typeof Heart> = {
   Heart,
@@ -651,6 +652,9 @@ export function WorldRealmExplorer({
 
       {mobileLibrary && (
         <button className="drawer-backdrop" aria-label={ui.close} onClick={() => setMobileLibrary(false)} />
+      )}
+      {specimen && (
+        <LessonDock realm={realm.slug} slug={specimen.slug} name={specimenDisplayName} locale={locale.code} />
       )}
     </main>
   );

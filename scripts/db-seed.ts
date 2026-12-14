@@ -1,7 +1,11 @@
 import { existsSync, readFileSync } from "node:fs";
 import { sql } from "drizzle-orm";
 import { getDb } from "../db";
-import { realms, specimens } from "../db/schema";
+import { atlasAnimals, atlasCountries, atlasRegions, realms, specimenLessons, specimens } from "../db/schema";
+import { animalSlug, buildAnimals } from "../db/animals";
+import { buildLessons } from "../db/lessons";
+import { buildAtlasCountries } from "../db/atlas/countries";
+import { ATLAS_REGIONS } from "../db/atlas/regions";
 import { SEED_REALMS, SEED_SPECIMENS } from "../db/seed-data";
 
 function loadEnvLocal() {
@@ -15,6 +19,14 @@ function loadEnvLocal() {
     process.env[key] ??= value;
   }
 }
+
+/** A picture dropped in public/animals/<scientific-name>.jpg (or png, webp). */
+function pictureFor(slug: string): string | null {
+  const ext = ["jpg", "png", "webp"].find((e) => existsSync(`public/animals/${slug}.${e}`));
+  return ext ? `/animals/${slug}.${ext}` : null;
+}
+
+const ANIMAL_REALMS = ["animals", "ground-animals", "sea-animals", "sea-life", "night-animals", "night-life"];
 
 async function main() {
   loadEnvLocal();
@@ -42,7 +54,12 @@ async function main() {
       });
   }
 
-  for (const specimen of SEED_SPECIMENS) {
+  for (const seed of SEED_SPECIMENS) {
+    const picture =
+      ANIMAL_REALMS.includes(seed.realmSlug) && (!seed.modelConfig.imageUrl || seed.modelConfig.imageUrl.startsWith("data:"))
+        ? pictureFor(animalSlug(seed.scientificName))
+        : null;
+    const specimen = picture ? { ...seed, modelConfig: { ...seed.modelConfig, imageUrl: picture } } : seed;
     await db
       .insert(specimens)
       .values(specimen)
@@ -68,6 +85,35 @@ async function main() {
       });
   }
 
+  for (const region of ATLAS_REGIONS) {
+    const row = { slug: region.slug, kind: region.kind, sortOrder: region.sortOrder, data: region };
+    await db.insert(atlasRegions).values(row).onConflictDoUpdate({ target: atlasRegions.slug, set: row });
+  }
+
+  const countries = buildAtlasCountries();
+  for (const [sortOrder, country] of countries.entries()) {
+    const row = { code: country.code, regionSlug: country.regionSlug, sortOrder, data: country };
+    await db.insert(atlasCountries).values(row).onConflictDoUpdate({ target: atlasCountries.code, set: row });
+  }
+
+  const animals = buildAnimals();
+  for (const [sortOrder, animal] of animals.entries()) {
+    const data = { ...animal, image: pictureFor(animal.slug) ?? animal.image };
+    const row = { slug: animal.slug, sortOrder, data };
+    await db.insert(atlasAnimals).values(row).onConflictDoUpdate({ target: atlasAnimals.slug, set: row });
+  }
+  console.log(`Seeded ${animals.length} animals.`);
+
+  const lessons = buildLessons();
+  for (const row of lessons) {
+    await db
+      .insert(specimenLessons)
+      .values(row)
+      .onConflictDoUpdate({ target: [specimenLessons.realmSlug, specimenLessons.slug], set: { data: row.data } });
+  }
+
+  console.log(`Seeded ${lessons.length} specimen lessons.`);
+  console.log(`Seeded ${ATLAS_REGIONS.length} atlas regions and ${countries.length} countries.`);
   console.log(`Seeded ${SEED_REALMS.length} realms and ${SEED_SPECIMENS.length} specimens.`);
   process.exit(0);
 }

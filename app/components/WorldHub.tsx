@@ -22,6 +22,7 @@ import {
   X,
 } from "lucide-react";
 import type { RealmOverview } from "@/db/queries";
+import "./hub.css";
 import { type LocaleConfig } from "../i18n/config";
 import {
   getWorldUi,
@@ -306,6 +307,58 @@ export function WorldHub({
             </article>
           );
         })}
+
+        {group === "All Worlds" && !query.trim() && (
+          <article
+            className="hub-card"
+            style={{ "--realm-accent": "#b4632f", "--realm-tint": "#eef3f8" } as React.CSSProperties}
+          >
+            <div className="hub-card-top">
+              <span className="hub-card-icon">
+                <PawPrint size={20} aria-hidden />
+              </span>
+            </div>
+            <h2>{lang === "id" ? "Hewan Dunia" : "Animals of the World"}</h2>
+            <em className="hub-card-sub">{lang === "id" ? "Menurut benua dan samudra" : "By continent and ocean"}</em>
+            <p className="hub-card-desc">
+              {lang === "id"
+                ? "Temukan hewan dari setiap benua dan samudra, termasuk yang terancam punah."
+                : "Find animals from every continent and ocean, including the ones at risk."}
+            </p>
+            <div className="hub-card-actions">
+              <Link href={`/${locale.code}/animals`} className="hub-card-cta">
+                <span>{ui.enterAtlas}</span>
+                <ArrowRight size={15} aria-hidden />
+              </Link>
+            </div>
+          </article>
+        )}
+
+        {group === "All Worlds" && !query.trim() && (
+          <article
+            className="hub-card"
+            style={{ "--realm-accent": "#2c7964", "--realm-tint": "#eef3f8" } as React.CSSProperties}
+          >
+            <div className="hub-card-top">
+              <span className="hub-card-icon">
+                <Compass size={20} aria-hidden />
+              </span>
+            </div>
+            <h2>{lang === "id" ? "Geografi" : "Geography"}</h2>
+            <em className="hub-card-sub">{lang === "id" ? "Benua, samudra, negara" : "Continents, oceans, countries"}</em>
+            <p className="hub-card-desc">
+              {lang === "id"
+                ? "Putar globe 3D, ketuk sebuah negara, dan pelajari benua serta samudra."
+                : "Spin a 3D globe, tap a country and learn about continents and oceans."}
+            </p>
+            <div className="hub-card-actions">
+              <Link href={`/${locale.code}/atlas`} className="hub-card-cta">
+                <span>{ui.enterAtlas}</span>
+                <ArrowRight size={15} aria-hidden />
+              </Link>
+            </div>
+          </article>
+        )}
       </section>
 
       {directoryRealm && (

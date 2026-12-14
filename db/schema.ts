@@ -1,3 +1,6 @@
+import type { Animal } from "./animals/types";
+import type { Lesson } from "./lessons/types";
+import type { AtlasCountry, AtlasRegion } from "./atlas/types";
 import { integer, jsonb, pgTable, serial, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
 
 export type SpecimenFact = {
@@ -151,6 +154,39 @@ export const userNotes = pgTable(
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [uniqueIndex("user_notes_unique_idx").on(table.clientId, table.realmSlug, table.specimenSlug)],
+);
+
+export const atlasRegions = pgTable("atlas_regions", {
+  slug: text("slug").primaryKey(),
+  kind: text("kind").notNull(),
+  sortOrder: integer("sort_order").notNull().default(0),
+  data: jsonb("data").$type<AtlasRegion>().notNull(),
+});
+
+export const atlasCountries = pgTable("atlas_countries", {
+  code: text("code").primaryKey(),
+  regionSlug: text("region_slug")
+    .notNull()
+    .references(() => atlasRegions.slug, { onDelete: "cascade" }),
+  sortOrder: integer("sort_order").notNull().default(0),
+  data: jsonb("data").$type<AtlasCountry>().notNull(),
+});
+
+export const atlasAnimals = pgTable("atlas_animals", {
+  slug: text("slug").primaryKey(),
+  sortOrder: integer("sort_order").notNull().default(0),
+  data: jsonb("data").$type<Animal>().notNull(),
+});
+
+export const specimenLessons = pgTable(
+  "specimen_lessons",
+  {
+    id: serial("id").primaryKey(),
+    realmSlug: text("realm_slug").notNull(),
+    slug: text("slug").notNull(),
+    data: jsonb("data").$type<Lesson>().notNull(),
+  },
+  (table) => [uniqueIndex("specimen_lessons_realm_slug_idx").on(table.realmSlug, table.slug)],
 );
 
 export type RealmRow = typeof realms.$inferSelect;

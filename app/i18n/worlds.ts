@@ -1,3 +1,4 @@
+import { ANIMAL_NAMES_ID, PLACE_ID } from "@/db/animals/specimens";
 export type WorldLang = "en" | "id";
 
 export function resolveWorldLang(code: string): WorldLang {
@@ -14,7 +15,7 @@ export const WORLD_UI = {
     dbConnected: "PostgreSQL Connected",
     dbFallback: "Local Catalog",
     eyebrow: "Choose a World to Explore in 3D",
-    heroTitle: "Every living system, seed, star, and creature — open to inspect.",
+    heroTitle: "Curious about anything? Look closer.",
     heroDesc:
       "Start from human organs and staple crop seeds, or step into botany, planets, zodiac constellations, land wildlife, ocean ecosystems, and nocturnal life.",
     statWorlds: "3D Worlds",
@@ -98,7 +99,7 @@ export const WORLD_UI = {
     dbConnected: "PostgreSQL Terhubung",
     dbFallback: "Katalog Lokal",
     eyebrow: "Pilih Dunia untuk Dijelajahi dalam 3D",
-    heroTitle: "Setiap sistem kehidupan, benih, bintang, dan makhluk — terbuka untuk diamati.",
+    heroTitle: "Penasaran? Ayo lihat lebih dekat.",
     heroDesc:
       "Mulai dari organ manusia dan benih pangan utama, atau jelajahi botani, planet, rasi zodiak, satwa darat, ekosistem laut, hingga kehidupan malam.",
     statWorlds: "Dunia 3D",
@@ -217,19 +218,19 @@ export const REALM_ID: Record<string, { title: string; subtitle: string; descrip
   },
   animals: {
     title: "Hewan & Dunia Satwa",
-    subtitle: "8 Keajaiban Evolusi & Bioma",
+    subtitle: "25 Keajaiban Evolusi & Bioma",
     description:
       "Bandingkan adaptasi luar biasa burung, amfibi, serangga, dan reptil—dari alap-alap kawah hingga kolibri, axolotl, dan bunglon.",
   },
   "ground-animals": {
     title: "Hewan Darat",
-    subtitle: "8 Raksasa & Spesialis Daratan",
+    subtitle: "58 Raksasa & Spesialis Daratan",
     description:
       "Pelajari gajah semak Afrika, jerapah, harimau Benggala, citah, komodo, trenggiling, kanguru merah, dan tikus tanah hidung bintang.",
   },
   "sea-animals": {
     title: "Hewan Laut",
-    subtitle: "8 Perenang Samudra & Terumbu",
+    subtitle: "17 Perenang Samudra & Terumbu",
     description:
       "Menyelam bersama paus biru, orca, hiu putih besar, pari manta, gurita Pasifik, penyu hijau, naga laut berdaun, dan ikan pemancing.",
   },
@@ -254,6 +255,7 @@ export const REALM_ID: Record<string, { title: string; subtitle: string; descrip
 };
 
 export const SUBGROUP_ID: Record<string, string> = {
+  ...PLACE_ID,
   Cardiovascular: "Kardiovaskular",
   "Nervous System": "Sistem Saraf",
   "Respiratory System": "Sistem Pernapasan",
@@ -304,6 +306,7 @@ export const SUBGROUP_ID: Record<string, string> = {
 };
 
 export const SPECIMEN_ID: Record<string, { name: string; subtitle?: string }> = {
+  ...ANIMAL_NAMES_ID,
   // Anatomy
   heart: { name: "Jantung", subtitle: "Kardiovaskular" },
   brain: { name: "Otak", subtitle: "Sistem Saraf" },

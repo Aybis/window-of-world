@@ -1,0 +1,302 @@
+import type { AtlasStory } from "./types";
+
+/** [explorer en, explorer id, student en, student id] */
+type Row = [string, string, string, string];
+
+const ROWS: Record<string, Row> = {
+  IDN: [
+    "Indonesia is made of thousands of islands. Komodo dragons live here and nowhere else in the wild.",
+    "Indonesia terdiri dari ribuan pulau. Komodo hidup di sini dan tidak ada di alam liar tempat lain.",
+    "The world's largest archipelago, with more than 17,000 islands and hundreds of languages. It lies where several tectonic plates meet, so it has many active volcanoes. Its national motto, Bhinneka Tunggal Ika, means unity in diversity.",
+    "Negara kepulauan terbesar di dunia, dengan lebih dari 17.000 pulau dan ratusan bahasa. Letaknya di pertemuan beberapa lempeng tektonik sehingga memiliki banyak gunung api aktif. Semboyannya, Bhinneka Tunggal Ika, berarti berbeda-beda tetapi tetap satu.",
+  ],
+  MYS: [
+    "Malaysia has tall towers and old rainforests where orangutans live.",
+    "Malaysia punya menara tinggi dan hutan hujan tua tempat orangutan hidup.",
+    "Split between the Malay Peninsula and northern Borneo, it has some of the oldest rainforests on Earth and a mix of Malay, Chinese, Indian and Indigenous cultures.",
+    "Terbagi antara Semenanjung Malaya dan Kalimantan bagian utara, negara ini memiliki salah satu hutan hujan tertua di Bumi serta perpaduan budaya Melayu, Tionghoa, India, dan masyarakat adat.",
+  ],
+  SGP: [
+    "Singapore is a city and a country at the same time.",
+    "Singapura adalah kota sekaligus negara.",
+    "A small city-state with one of the busiest ports in the world, sitting on a sea lane between the Indian and Pacific Oceans.",
+    "Negara kota kecil dengan salah satu pelabuhan tersibuk di dunia, berada di jalur laut antara Samudra Hindia dan Pasifik.",
+  ],
+  THA: [
+    "Thailand is known for golden temples and elephants.",
+    "Thailand terkenal dengan kuil keemasan dan gajah.",
+    "The only country in Southeast Asia that was never colonised by a European power.",
+    "Satu-satunya negara di Asia Tenggara yang tidak pernah dijajah kekuatan Eropa.",
+  ],
+  VNM: [
+    "Vietnam has green rice fields and a bay full of stone islands.",
+    "Vietnam punya sawah hijau dan teluk yang penuh pulau batu.",
+    "A long, narrow country fed by the Red River in the north and the Mekong in the south; it is a major exporter of rice and coffee.",
+    "Negara panjang dan ramping yang diairi Sungai Merah di utara dan Mekong di selatan; pengekspor besar beras dan kopi.",
+  ],
+  PHL: [
+    "The Philippines has more than 7,000 islands.",
+    "Filipina punya lebih dari 7.000 pulau.",
+    "A volcanic archipelago on the Ring of Fire that meets many typhoons each year.",
+    "Negara kepulauan vulkanik di Cincin Api yang dilanda banyak topan setiap tahun.",
+  ],
+  JPN: [
+    "Japan has a famous snowy volcano called Mount Fuji and very fast trains.",
+    "Jepang punya gunung api bersalju terkenal bernama Gunung Fuji dan kereta yang sangat cepat.",
+    "An island nation where four tectonic plates meet. It designs its buildings and drills its people for earthquakes and tsunamis.",
+    "Negara kepulauan di pertemuan empat lempeng tektonik. Bangunannya dirancang dan warganya dilatih menghadapi gempa serta tsunami.",
+  ],
+  CHN: [
+    "China has the Great Wall and is home to giant pandas.",
+    "Tiongkok punya Tembok Besar dan merupakan rumah panda raksasa.",
+    "One of the oldest continuous civilisations, where paper, the compass, gunpowder and printing were developed.",
+    "Salah satu peradaban tertua yang terus berlanjut, tempat kertas, kompas, bubuk mesiu, dan percetakan dikembangkan.",
+  ],
+  IND: [
+    "India has colourful festivals, tigers and the Taj Mahal.",
+    "India punya festival warna-warni, harimau, dan Taj Mahal.",
+    "The most populous country since 2023. Its mathematicians gave the world the decimal system and the idea of zero as a number.",
+    "Negara berpenduduk terbanyak sejak 2023. Para matematikawannya mewariskan sistem desimal dan gagasan nol sebagai bilangan.",
+  ],
+  SAU: [
+    "Saudi Arabia is mostly desert, where camels live.",
+    "Arab Saudi sebagian besar berupa gurun tempat unta hidup.",
+    "Home to Mecca and Medina, the holiest cities of Islam, and one of the largest oil producers.",
+    "Di sini terdapat Makkah dan Madinah, kota tersuci umat Islam, dan negara ini salah satu penghasil minyak terbesar.",
+  ],
+  TUR: [
+    "Turkey sits in two continents at once.",
+    "Turki berada di dua benua sekaligus.",
+    "Istanbul straddles the Bosporus strait, with one side in Europe and the other in Asia.",
+    "Istanbul membentang di Selat Bosporus, satu sisinya di Eropa dan sisi lainnya di Asia.",
+  ],
+  MNG: [
+    "In Mongolia many families live in round tents and ride horses.",
+    "Di Mongolia banyak keluarga tinggal di tenda bundar dan menunggang kuda.",
+    "A wide land of steppe and desert, and one of the most thinly populated countries. In the 13th century it was the heart of a huge empire.",
+    "Negeri luas berupa stepa dan gurun, salah satu yang paling jarang penduduknya. Pada abad ke-13 menjadi pusat kekaisaran raksasa.",
+  ],
+  NPL: [
+    "Nepal has some of the tallest mountains in the world.",
+    "Nepal punya beberapa gunung tertinggi di dunia.",
+    "Eight of the fourteen peaks above 8,000 m lie in or on the border of Nepal. Its flag is not a rectangle.",
+    "Delapan dari empat belas puncak di atas 8.000 m berada di Nepal atau di perbatasannya. Benderanya tidak berbentuk persegi panjang.",
+  ],
+  EGY: [
+    "Egypt has giant pyramids beside the desert.",
+    "Mesir punya piramida raksasa di tepi gurun.",
+    "Ancient Egypt grew along the Nile, whose yearly floods fertilised the fields. Today most people still live close to the river.",
+    "Mesir Kuno tumbuh di sepanjang Sungai Nil yang banjir tahunannya menyuburkan ladang. Kini sebagian besar penduduk masih tinggal dekat sungai itu.",
+  ],
+  MAR: [
+    "Morocco has busy markets, mountains and sand dunes.",
+    "Maroko punya pasar yang ramai, pegunungan, dan bukit pasir.",
+    "It faces both the Atlantic and the Mediterranean, with the Atlas Mountains between the coast and the Sahara.",
+    "Menghadap Atlantik dan Laut Tengah, dengan Pegunungan Atlas di antara pantai dan Sahara.",
+  ],
+  NGA: [
+    "Nigeria is full of people, music and films.",
+    "Nigeria penuh dengan orang, musik, dan film.",
+    "Africa's most populous country, with hundreds of languages and a huge film industry known as Nollywood.",
+    "Negara berpenduduk terbanyak di Afrika, dengan ratusan bahasa dan industri film besar bernama Nollywood.",
+  ],
+  KEN: [
+    "In Kenya you can see lions and zebras on the grasslands.",
+    "Di Kenya kamu bisa melihat singa dan zebra di padang rumput.",
+    "The Equator and the Great Rift Valley both cross it, and its highland runners are famous worldwide.",
+    "Dilintasi Khatulistiwa dan Lembah Celah Besar, dan para pelari dari dataran tingginya terkenal di dunia.",
+  ],
+  ETH: [
+    "Ethiopia has its own calendar and its own alphabet.",
+    "Etiopia punya kalender dan aksara sendiri.",
+    "Often called the home of coffee; the famous fossil 'Lucy', about 3.2 million years old, was found here.",
+    "Kerap disebut tanah asal kopi; fosil terkenal 'Lucy' berusia sekitar 3,2 juta tahun ditemukan di sini.",
+  ],
+  TZA: [
+    "Tanzania has Africa's tallest mountain.",
+    "Tanzania punya gunung tertinggi di Afrika.",
+    "Home to Kilimanjaro, the Serengeti and Zanzibar, an old hub of the Indian Ocean spice trade.",
+    "Tempat Kilimanjaro, Serengeti, dan Zanzibar, pusat lama perdagangan rempah Samudra Hindia.",
+  ],
+  ZAF: [
+    "South Africa has penguins on some of its beaches.",
+    "Afrika Selatan punya penguin di beberapa pantainya.",
+    "It has three capital cities and a remarkable story of ending apartheid, led in part by Nelson Mandela.",
+    "Memiliki tiga ibu kota dan kisah luar biasa mengakhiri apartheid, antara lain dipimpin Nelson Mandela.",
+  ],
+  MDG: [
+    "Lemurs live in the wild only on Madagascar.",
+    "Lemur liar hanya hidup di Madagaskar.",
+    "A large island where most plants and animals are found nowhere else. Its language is related to languages of Borneo.",
+    "Pulau besar yang sebagian besar tumbuhan dan hewannya tak ada di tempat lain. Bahasanya berkerabat dengan bahasa di Kalimantan.",
+  ],
+  COD: [
+    "A giant rainforest with gorillas grows here.",
+    "Hutan hujan raksasa berisi gorila tumbuh di sini.",
+    "Holds most of the Congo rainforest, the second largest after the Amazon, and the deep Congo River.",
+    "Memiliki sebagian besar hutan hujan Kongo, terbesar kedua setelah Amazon, serta Sungai Kongo yang dalam.",
+  ],
+  GBR: [
+    "The United Kingdom is four nations together.",
+    "Britania Raya adalah gabungan empat bangsa.",
+    "England, Scotland, Wales and Northern Ireland. Longitude zero passes through Greenwich in London.",
+    "Inggris, Skotlandia, Wales, dan Irlandia Utara. Garis bujur nol melewati Greenwich di London.",
+  ],
+  FRA: [
+    "France has the Eiffel Tower and lots of cheese.",
+    "Prancis punya Menara Eiffel dan banyak keju.",
+    "Because of its overseas regions, France spans more time zones than any other country.",
+    "Karena wilayah seberang lautnya, Prancis mencakup zona waktu lebih banyak daripada negara mana pun.",
+  ],
+  DEU: [
+    "Germany has forests, castles and fairy tales.",
+    "Jerman punya hutan, kastel, dan dongeng.",
+    "It borders nine countries. The Berlin Wall divided its largest city until 1989.",
+    "Berbatasan dengan sembilan negara. Tembok Berlin membelah kota terbesarnya hingga 1989.",
+  ],
+  ITA: [
+    "Italy is shaped like a boot.",
+    "Italia berbentuk seperti sepatu bot.",
+    "The centre of the Roman Empire and the Renaissance, with active volcanoes such as Etna and Vesuvius.",
+    "Pusat Kekaisaran Romawi dan Renaisans, dengan gunung api aktif seperti Etna dan Vesuvius.",
+  ],
+  ESP: [
+    "Spain has sunny beaches and lively dancing.",
+    "Spanyol punya pantai cerah dan tarian yang meriah.",
+    "Spanish spread from here to much of the Americas and is now among the most spoken languages.",
+    "Bahasa Spanyol menyebar dari sini ke sebagian besar Amerika dan kini termasuk bahasa paling banyak dituturkan.",
+  ],
+  NLD: [
+    "Many people in the Netherlands ride bicycles.",
+    "Banyak orang di Belanda naik sepeda.",
+    "Much of the land lies below sea level, kept dry by dykes and pumps.",
+    "Banyak daratannya berada di bawah permukaan laut, dijaga tetap kering dengan tanggul dan pompa.",
+  ],
+  NOR: [
+    "In northern Norway the summer sun hardly sets.",
+    "Di Norwegia utara, matahari musim panas hampir tidak terbenam.",
+    "A long coast cut by fjords, with most electricity coming from hydropower.",
+    "Pantai panjang yang terpotong fjord, dengan sebagian besar listrik berasal dari tenaga air.",
+  ],
+  ISL: [
+    "Iceland has volcanoes, ice and hot springs.",
+    "Islandia punya gunung api, es, dan mata air panas.",
+    "It sits on the Mid-Atlantic Ridge and heats most homes with geothermal energy.",
+    "Berada di Punggungan Tengah Atlantik dan menghangatkan sebagian besar rumah dengan panas bumi.",
+  ],
+  CHE: [
+    "Switzerland has tall mountains and famous chocolate.",
+    "Swiss punya gunung tinggi dan cokelat terkenal.",
+    "A landlocked country with four national languages and a long tradition of neutrality.",
+    "Negara tanpa laut dengan empat bahasa nasional dan tradisi netral yang panjang.",
+  ],
+  GRC: [
+    "Greece has many islands and very old stories.",
+    "Yunani punya banyak pulau dan cerita yang sangat tua.",
+    "The city of Athens is remembered for early democracy, philosophy and theatre.",
+    "Kota Athena dikenang karena demokrasi awal, filsafat, dan teater.",
+  ],
+  RUS: [
+    "Russia is the biggest country in the world.",
+    "Rusia adalah negara terbesar di dunia.",
+    "It spans eleven time zones across Europe and Asia.",
+    "Mencakup sebelas zona waktu di Eropa dan Asia.",
+  ],
+  USA: [
+    "The United States has big cities, deserts and huge national parks.",
+    "Amerika Serikat punya kota besar, gurun, dan taman nasional yang luas.",
+    "A federation of 50 states. Yellowstone, established in 1872, is often called the first national park.",
+    "Federasi 50 negara bagian. Yellowstone, didirikan 1872, sering disebut taman nasional pertama.",
+  ],
+  CAN: [
+    "Canada has forests, lakes, moose and lots of snow.",
+    "Kanada punya hutan, danau, rusa besar, dan banyak salju.",
+    "The second-largest country by area, with the longest coastline in the world and two official languages.",
+    "Negara terluas kedua, dengan garis pantai terpanjang di dunia dan dua bahasa resmi.",
+  ],
+  MEX: [
+    "Mexico gave the world chocolate, maize and chillies.",
+    "Meksiko memberi dunia cokelat, jagung, dan cabai.",
+    "Home of the Olmec, Maya and Aztec civilisations; Mexico City is built over the old Aztec capital.",
+    "Tanah peradaban Olmek, Maya, dan Aztek; Mexico City dibangun di atas ibu kota lama Aztek.",
+  ],
+  CUB: [
+    "Cuba is a long, warm island full of music.",
+    "Kuba adalah pulau panjang dan hangat yang penuh musik.",
+    "The largest island in the Caribbean.",
+    "Pulau terbesar di Karibia.",
+  ],
+  CRI: [
+    "Sloths and toucans live in Costa Rica.",
+    "Kukang dan burung tukan hidup di Kosta Rika.",
+    "It abolished its army in 1948 and protects about a quarter of its land.",
+    "Menghapus angkatan bersenjata pada 1948 dan melindungi sekitar seperempat wilayahnya.",
+  ],
+  BRA: [
+    "Most of the Amazon rainforest is in Brazil.",
+    "Sebagian besar hutan hujan Amazon ada di Brasil.",
+    "The largest country in South America, where Portuguese is spoken. Its capital, Brasília, was planned and built in a few years.",
+    "Negara terbesar di Amerika Selatan yang berbahasa Portugis. Ibu kotanya, Brasília, dirancang dan dibangun dalam beberapa tahun.",
+  ],
+  ARG: [
+    "Argentina has wide grasslands, big glaciers and tango dancing.",
+    "Argentina punya padang rumput luas, gletser besar, dan tari tango.",
+    "It stretches from subtropical north to near-Antarctic south; Aconcagua stands on its western side.",
+    "Membentang dari utara subtropis hingga selatan dekat Antarktika; Aconcagua berdiri di sisi baratnya.",
+  ],
+  PER: [
+    "Peru has llamas and a stone city in the clouds.",
+    "Peru punya llama dan kota batu di antara awan.",
+    "The heart of the Inca Empire, and the birthplace of thousands of kinds of potato.",
+    "Jantung Kekaisaran Inka, sekaligus tanah asal ribuan jenis kentang.",
+  ],
+  CHL: [
+    "Chile is very long and very thin.",
+    "Cile sangat panjang dan sangat ramping.",
+    "It runs about 4,300 km between the Andes and the Pacific, from the Atacama Desert to glaciers.",
+    "Membentang sekitar 4.300 km di antara Andes dan Pasifik, dari Gurun Atacama hingga gletser.",
+  ],
+  COL: [
+    "Colombia has more kinds of birds than almost anywhere.",
+    "Kolombia punya jenis burung lebih banyak daripada hampir semua tempat.",
+    "It has coasts on both the Pacific and the Caribbean and is a famous coffee grower.",
+    "Berpantai di Pasifik dan Karibia serta terkenal sebagai penghasil kopi.",
+  ],
+  ECU: [
+    "Giant tortoises live on Ecuador's Galápagos Islands.",
+    "Kura-kura raksasa hidup di Kepulauan Galápagos milik Ekuador.",
+    "The country is named after the Equator. The Galápagos helped Charles Darwin develop his ideas on evolution.",
+    "Nama negara ini berasal dari Khatulistiwa. Galápagos membantu Charles Darwin mengembangkan gagasan evolusinya.",
+  ],
+  AUS: [
+    "Kangaroos and koalas live in Australia.",
+    "Kanguru dan koala hidup di Australia.",
+    "A country that is also most of a continent. Aboriginal and Torres Strait Islander peoples have cultures going back many tens of thousands of years.",
+    "Negara yang sekaligus mencakup sebagian besar satu benua. Budaya masyarakat Aborigin dan Kepulauan Selat Torres sudah berlangsung puluhan ribu tahun.",
+  ],
+  NZL: [
+    "A bird that cannot fly, the kiwi, lives in New Zealand.",
+    "Burung kiwi yang tidak bisa terbang hidup di Selandia Baru.",
+    "In 1893 it became the first self-governing country where women could vote in national elections.",
+    "Pada 1893 menjadi negara berpemerintahan sendiri pertama yang memberi perempuan hak pilih nasional.",
+  ],
+  PNG: [
+    "Birds of paradise dance in the forests of Papua New Guinea.",
+    "Burung cendrawasih menari di hutan Papua Nugini.",
+    "It has more than 800 languages, more than any other country.",
+    "Memiliki lebih dari 800 bahasa, terbanyak di dunia.",
+  ],
+  FJI: [
+    "Fiji has warm seas and coral reefs.",
+    "Fiji punya laut hangat dan terumbu karang.",
+    "More than 300 islands in the South Pacific, at the meeting of Melanesian and Polynesian cultures.",
+    "Lebih dari 300 pulau di Pasifik Selatan, tempat bertemunya budaya Melanesia dan Polinesia.",
+  ],
+};
+
+export const ATLAS_STORIES: Record<string, AtlasStory> = Object.fromEntries(
+  Object.entries(ROWS).map(([code, [ee, ei, se, si]]) => [
+    code,
+    { explorer: { en: ee, id: ei }, student: { en: se, id: si } },
+  ]),
+);

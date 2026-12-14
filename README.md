@@ -96,3 +96,12 @@ actions tied to the current ChatGPT user. Leave public content anonymous.
 
 - [vinext Documentation](https://github.com/cloudflare/vinext)
 - [Drizzle D1 Guide](https://orm.drizzle.team/docs/get-started/d1-new)
+
+## Learning content
+
+Every specimen has a lesson in English and Indonesian at three levels (Explorer, Student, Teacher) with a quiz, opened from the "Learn about" button on its page. Text lives in `db/lessons/`, is seeded into `specimen_lessons`, and is served by `/api/lessons` (bundled content is used without a database).
+
+Geography is one of the worlds, at `/[locale]/atlas`: a 3D globe with continents, oceans and countries. Content is in `db/atlas/`; country facts come from `world-countries` (ODbL) and borders from Natural Earth via `world-atlas`. Artwork prompts: `docs/atlas-image-prompts.md`.
+
+The animal list at `/[locale]/animals` comes from `db/animals/list.ts`; IUCN statuses (dated) are in `db/animals/status.ts`. Run `npm run db:seed` after editing.
+Full specimen pages for the listed animals are written in `db/animals/pages-*.ts`.

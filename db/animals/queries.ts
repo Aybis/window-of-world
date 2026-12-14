@@ -1,0 +1,19 @@
+import { asc } from "drizzle-orm";
+import { getDb } from "../index";
+import { atlasAnimals } from "../schema";
+import { buildAnimals } from "./index";
+import type { Animal } from "./types";
+
+/** Postgres first; the bundled list when it is unreachable or not seeded. */
+export async function getAnimals(): Promise<Animal[]> {
+  try {
+    const db = getDb();
+    if (db) {
+      const rows = await db.select().from(atlasAnimals).orderBy(asc(atlasAnimals.sortOrder));
+      if (rows.length) return rows.map((r) => r.data);
+    }
+  } catch {
+    // fall through to bundled content
+  }
+  return buildAnimals();
+}

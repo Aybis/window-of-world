@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect } from 'react';
+import { LessonDock } from '@/app/learn/LessonDock';
+import { localizeSpecimenName } from '@/app/i18n/worlds';
 import type { LocaleConfig } from '@/app/i18n/config';
 import { SEED_BY_ID } from '@/app/plants/data';
 import type { SeedId } from '@/app/plants/data/types';
@@ -105,6 +107,7 @@ export default function PlantApp({
         </footer>
       </main>
 
+      <LessonDock realm="seeds" slug={seed.id} name={localizeSpecimenName(seed.id, seed.commonName, locale.code)} locale={locale.code} />
       <Search />
       <CardDetail seed={seed} />
       <Lesson seed={seed} />

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { LessonDock } from "../learn/LessonDock";
 import Link from "next/link";
 import gsap from "gsap";
 import {
@@ -533,6 +534,7 @@ export function AnatomyApp({
         />
       )}
       {mobileLibrary && <button className="drawer-backdrop" aria-label={t.library.close} onClick={() => setMobileLibrary(false)} />}
+      <LessonDock realm="anatomy" slug={organ.id} name={organ.name} locale={locale.code} />
     </main>
   );
 }

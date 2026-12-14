@@ -3,7 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { getAtlasCountries, getAtlasCountry, getAtlasRegions } from "@/db/atlas/queries";
-import { CountryStory } from "../../../../atlas/Learn";
+import { buildCountryQuiz, climateBadge, formatCoords, regionVisual } from "../../../../atlas/emoji";
+import { CountryStory, Quiz } from "../../../../atlas/Learn";
 import { RegionGlobe } from "../../../../atlas/RegionGlobe";
 import { AtlasFooter, AtlasNav } from "../../../../atlas/Shell";
 import { atlasLang, atlasUi, formatArea } from "../../../../atlas/ui";
@@ -29,14 +30,18 @@ export default async function CountryPage({ params }: Props) {
   const [country, countries, regions] = await Promise.all([getAtlasCountry(code), getAtlasCountries(), getAtlasRegions()]);
   if (!country) notFound();
   const region = regions.find((r) => r.slug === country.regionSlug);
+  const regionVis = regionVisual(country.regionSlug);
+  const climate = climateBadge(country.lat, lang);
   const neighbours = countries.filter((c) => country.borders.includes(c.code));
+  const quizQuestions = buildCountryQuiz(country, countries, regions);
   const list = (items: Array<{ en: string; id: string }>) => items.map((i) => i[lang]).join(", ") || "—";
-  const facts = [
-    [ui.capital, list(country.capital)],
-    [ui.languages, list(country.languages)],
-    [ui.currency, list(country.currencies)],
-    [ui.area, formatArea(country.areaKm2, lang)],
-    [ui.coast, country.landlocked ? ui.landlocked : ui.hasCoast],
+  const facts: Array<[string, string, string]> = [
+    ["🏛️", ui.capital, list(country.capital)],
+    ["🗣️", ui.languages, list(country.languages)],
+    ["💱", ui.currency, list(country.currencies)],
+    ["📐", ui.area, formatArea(country.areaKm2, lang)],
+    [country.landlocked ? "⛰️" : "🌊", ui.coast, country.landlocked ? ui.landlocked : ui.hasCoast],
+    ["🧭", lang === "id" ? "Koordinat" : "Coordinates", formatCoords(country.lat, country.lon)],
   ];
 
   return (
@@ -49,6 +54,12 @@ export default async function CountryPage({ params }: Props) {
         <p>
           {[lang === "en" ? country.officialName : null, country.unMember ? null : ui.notUn].filter(Boolean).join(" · ")}
         </p>
+        <div className="bv-country-badges">
+          {region && <span>{regionVis.hero} {region.name[lang]}</span>}
+          {country.subregion && <span>🗺️ {country.subregion}</span>}
+          <span>{climate.emoji} {climate.label}</span>
+          <span>{country.landlocked ? "⛰️" : country.borders.length === 0 ? "🏝️" : "🌊"} {country.landlocked ? ui.landlocked : country.borders.length === 0 ? (lang === "id" ? "Pulau / Kepulauan" : "Island / Maritime") : ui.hasCoast}</span>
+        </div>
         {region && (
           <Link className="bv-button" href={`/${locale}/atlas/${region.slug}`}>
             <ArrowLeft size={20} aria-hidden /> {region.name[lang]}
@@ -73,10 +84,18 @@ export default async function CountryPage({ params }: Props) {
       <section className="bv-section">
         <h2>{ui.facts}</h2>
         <dl className="bv-facts">
-          {facts.map(([label, value]) => (
-            <div key={label}><dt>{label}</dt><dd>{value}</dd></div>
+          {facts.map(([emoji, label, value]) => (
+            <div key={label}>
+              <dt><span className="bv-fact-icon" aria-hidden>{emoji}</span> {label}</dt>
+              <dd>{value}</dd>
+            </div>
           ))}
         </dl>
+      </section>
+
+      <section className="bv-section bv-narrow">
+        <h2>{ui.quiz}</h2>
+        <Quiz questions={quizQuestions} lang={lang} />
       </section>
 
       <section className="bv-section">

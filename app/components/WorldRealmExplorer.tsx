@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -40,8 +41,15 @@ import {
   SPECIMEN_ID,
   SUBGROUP_ID,
 } from "../i18n/worlds";
-import { RealmThreeViewer } from "./RealmThreeViewer";
 import { LessonDock } from "../learn/LessonDock";
+
+const RealmThreeViewer = dynamic(
+  () => import("./RealmThreeViewer").then((m) => m.RealmThreeViewer),
+  {
+    ssr: false,
+    loading: () => <section className="viewer-shell" aria-hidden />,
+  },
+);
 
 const REALM_ICONS: Record<string, typeof Heart> = {
   Heart,
@@ -380,6 +388,8 @@ export function WorldRealmExplorer({
                           alt=""
                           width={47}
                           height={47}
+                          loading="lazy"
+                          decoding="async"
                           style={{ width: "100%", height: "100%", objectFit: "contain", mixBlendMode: "multiply" }}
                         />
                       ) : (
@@ -451,7 +461,7 @@ export function WorldRealmExplorer({
             </div>
             {specimen.modelConfig.imageUrl && (
               <span className="specimen-stamp">
-                <img src={specimen.modelConfig.imageUrl} alt="" width={86} height={86} />
+                <img src={specimen.modelConfig.imageUrl} alt="" width={86} height={86} loading="lazy" decoding="async" />
               </span>
             )}
           </div>
@@ -608,7 +618,7 @@ export function WorldRealmExplorer({
                             >
                               {item.modelConfig.imageUrl && (
                                 <span className="modal-organ-thumb">
-                                  <img src={item.modelConfig.imageUrl} alt="" width={46} height={46} />
+                                  <img src={item.modelConfig.imageUrl} alt="" width={46} height={46} loading="lazy" decoding="async" />
                                 </span>
                               )}
                               <strong>{localizeSpecimenName(item.slug, item.name, lang)}</strong>

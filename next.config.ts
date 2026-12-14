@@ -9,6 +9,17 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [{ source: "/", destination: `/${defaultLocale}`, permanent: false }];
   },
+  async headers() {
+    const immutable = [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }];
+    return [
+      { source: "/worlds/:path*", headers: immutable },
+      { source: "/atlas/:path*", headers: immutable },
+      { source: "/models/:path*", headers: immutable },
+      { source: "/seeds/:path*", headers: immutable },
+      { source: "/draco/:path*", headers: immutable },
+      { source: "/basis/:path*", headers: immutable },
+    ];
+  },
 };
 
 export default nextConfig;

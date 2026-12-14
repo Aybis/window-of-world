@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getAtlasCountries, getAtlasRegions } from "@/db/atlas/queries";
+import { FACT_EMOJI, regionVisual } from "../../../atlas/emoji";
 import { Quiz, RegionLesson } from "../../../atlas/Learn";
 import { RegionGlobe } from "../../../atlas/RegionGlobe";
 import { AtlasFooter, AtlasNav } from "../../../atlas/Shell";
@@ -28,6 +29,7 @@ export default async function RegionPage({ params }: Props) {
   const [regions, countries] = await Promise.all([getAtlasRegions(), getAtlasCountries()]);
   const region = regions.find((r) => r.slug === slug);
   if (!region) notFound();
+  const vis = regionVisual(region.slug);
   const members = countries
     .filter((c) => c.regionSlug === slug)
     .sort((a, b) => a.name[lang].localeCompare(b.name[lang]));
@@ -58,10 +60,24 @@ export default async function RegionPage({ params }: Props) {
         <h2>{ui.facts}</h2>
         <dl className="bv-facts">
           {region.facts.map((f) => (
-            <div key={f.label.en}><dt>{f.label[lang]}</dt><dd>{f.value[lang]}</dd></div>
+            <div key={f.label.en}>
+              <dt>
+                <span className="bv-fact-icon" aria-hidden>{FACT_EMOJI[f.label.en] ?? "🌍"}</span>{" "}
+                {f.label[lang]}
+              </dt>
+              <dd>{f.value[lang]}</dd>
+            </div>
           ))}
         </dl>
-        <div className="bv-art bv-art-wide" data-glow={region.glow} style={{ backgroundImage: `url(/atlas/${slug}.jpg)` }} aria-hidden />
+        <div className="bv-art-wide bv-art-wide-emoji" data-glow={region.glow} aria-hidden>
+          <span className="bv-art-hero">{vis.hero}</span>
+          <div className="bv-art-scene">
+            {vis.scene.map((em, idx) => (
+              <span key={idx}>{em}</span>
+            ))}
+          </div>
+          <small className="bv-art-caption">{vis.badge[lang]}</small>
+        </div>
       </section>
 
       <section className="bv-section">

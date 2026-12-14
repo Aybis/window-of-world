@@ -779,8 +779,8 @@ export function RealmThreeViewer({ specimen, autoRotate, onAutoRotate, quizActiv
     const container = mountRef.current;
     if (!container) return;
 
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "low-power" });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.05;
@@ -880,7 +880,12 @@ export function RealmThreeViewer({ specimen, autoRotate, onAutoRotate, quizActiv
 
     let raf = 0;
     const projected = new THREE.Vector3();
+    let hidden = typeof document !== "undefined" ? document.hidden : false;
     const tick = () => {
+      if (hidden) {
+        raf = 0;
+        return;
+      }
       raf = window.requestAnimationFrame(tick);
       controls.update();
       renderer.render(scene, camera);
@@ -899,10 +904,16 @@ export function RealmThreeViewer({ specimen, autoRotate, onAutoRotate, quizActiv
         }
       }
     };
+    const onVisibility = () => {
+      hidden = document.hidden;
+      if (!hidden && !raf) tick();
+    };
+    document.addEventListener("visibilitychange", onVisibility);
     tick();
 
     return () => {
       window.cancelAnimationFrame(raf);
+      document.removeEventListener("visibilitychange", onVisibility);
       ro.disconnect();
       renderer.domElement.removeEventListener("pointerdown", onPointerDown);
       renderer.domElement.removeEventListener("pointerup", onPointerUp);
@@ -1045,7 +1056,7 @@ export function RealmThreeViewer({ specimen, autoRotate, onAutoRotate, quizActiv
         >
           <div className="studio-plinth" aria-hidden />
           <div
-            className="studio-specimen-rig"
+            className="studio-specimen-rig studio-specimen-blend"
             style={{
               transform: `perspective(1100px) rotateX(${tilt.rx.toFixed(2)}deg) rotateY(${tilt.ry.toFixed(2)}deg) scale(${tilt.zoom.toFixed(3)})`,
             }}
@@ -1054,8 +1065,16 @@ export function RealmThreeViewer({ specimen, autoRotate, onAutoRotate, quizActiv
               src={imageUrl}
               alt={`${specimen.name} 3D studio specimen`}
               className="studio-specimen-img"
+              decoding="async"
               draggable={false}
             />
+          </div>
+          <div
+            className="studio-specimen-rig studio-hotspot-layer"
+            style={{
+              transform: `perspective(1100px) rotateX(${tilt.rx.toFixed(2)}deg) rotateY(${tilt.ry.toFixed(2)}deg) scale(${tilt.zoom.toFixed(3)})`,
+            }}
+          >
             {specimen.hotspots.map((hotspot) => {
               const leftPct = THREE.MathUtils.clamp(50 + hotspot.position[0] * 26, 16, 84);
               const topPct = THREE.MathUtils.clamp(48 - hotspot.position[1] * 26, 16, 82);
@@ -1085,21 +1104,40 @@ export function RealmThreeViewer({ specimen, autoRotate, onAutoRotate, quizActiv
                 </button>
               );
             })}
+            {selected && !quizActive && (() => {
+              const leftPct = THREE.MathUtils.clamp(50 + selected.position[0] * 26, 16, 84);
+              const topPct = THREE.MathUtils.clamp(48 - selected.position[1] * 26, 16, 82);
+              const side = leftPct > 52 ? "left" : "right";
+              return (
+                <div
+                  className="hotspot-callout studio-anchored-callout"
+                  data-side={side}
+                  style={{
+                    left: `${leftPct}%`,
+                    top: `${topPct}%`,
+                    "--hotspot-color": selected.color,
+                  } as React.CSSProperties}
+                  onPointerDown={(e) => e.stopPropagation()}
+                >
+                  <div className="callout-body">
+                    <button
+                      className="callout-close"
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setSelected(null);
+                      }}
+                      aria-label={ui.closeCallout}
+                    >
+                      <X size={13} />
+                    </button>
+                    <b>{selected.label}</b>
+                    <small>{selected.detail}</small>
+                  </div>
+                </div>
+              );
+            })()}
           </div>
-          {selected && !quizActive && (
-            <div className="studio-callout-card" style={{ "--hotspot-color": selected.color } as React.CSSProperties}>
-              <button
-                className="callout-close"
-                type="button"
-                onClick={() => setSelected(null)}
-                aria-label={ui.closeCallout}
-              >
-                <X size={13} />
-              </button>
-              <b>{selected.label}</b>
-              <small>{selected.detail}</small>
-            </div>
-          )}
         </div>
       ) : (
         <div ref={mountRef} className="three-mount" />

@@ -7,14 +7,14 @@ import {
 } from "next/font/google";
 import type { ScriptGroup } from "./config";
 
-const inter = Inter({ variable: "--font-sans", subsets: ["latin", "latin-ext"] });
-const interCyrillic = Inter({ variable: "--font-sans", subsets: ["cyrillic", "latin"] });
+const inter = Inter({ variable: "--font-sans", subsets: ["latin"], display: "swap" });
+const interCyrillic = Inter({ variable: "--font-sans", subsets: ["cyrillic", "latin"], preload: false, display: "swap" });
 
-const devanagariSerif = Noto_Serif_Devanagari({ variable: "--font-serif", subsets: ["devanagari", "latin"], weight: ["400", "500", "600"] });
-const devanagariSans = Noto_Sans_Devanagari({ variable: "--font-sans", subsets: ["devanagari", "latin"] });
+const devanagariSerif = Noto_Serif_Devanagari({ variable: "--font-serif", subsets: ["devanagari", "latin"], weight: ["400", "500", "600"], preload: false, display: "swap" });
+const devanagariSans = Noto_Sans_Devanagari({ variable: "--font-sans", subsets: ["devanagari", "latin"], preload: false, display: "swap" });
 
-const arabicSerif = Noto_Naskh_Arabic({ variable: "--font-serif", subsets: ["arabic"], weight: ["400", "500", "600"] });
-const arabicSans = Noto_Sans_Arabic({ variable: "--font-sans", subsets: ["arabic"] });
+const arabicSerif = Noto_Naskh_Arabic({ variable: "--font-serif", subsets: ["arabic"], weight: ["400", "500", "600"], preload: false, display: "swap" });
+const arabicSans = Noto_Sans_Arabic({ variable: "--font-sans", subsets: ["arabic"], preload: false, display: "swap" });
 
 const webFonts: Partial<Record<ScriptGroup, { serif?: { variable: string }; sans: { variable: string }; unified?: boolean }>> = {
   latin: { sans: inter, unified: true },

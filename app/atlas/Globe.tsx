@@ -4,9 +4,22 @@ import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { feature } from "topojson-client";
 
-const W = 2048;
-const H = 1024;
+const W = 1024;
+const H = 512;
 const DEG = Math.PI / 180;
+
+// Reuse fetched & parsed TopoJSON across /atlas, /atlas/[region], and /atlas/country/[code] navigations.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+let cachedTopologyPromise: Promise<any> | null = null;
+function loadTopology() {
+  if (!cachedTopologyPromise) {
+    cachedTopologyPromise = fetch("/atlas/countries-110m.json").then((r) => {
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      return r.json();
+    });
+  }
+  return cachedTopologyPromise;
+}
 
 const REGION_FILL: Record<string, string> = {
   asia: "#f2c6b4",
@@ -111,12 +124,12 @@ export function Globe({
 
     let renderer: THREE.WebGLRenderer;
     try {
-      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "low-power" });
     } catch {
       queueMicrotask(() => setFailed(true));
       return;
     }
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     host.prepend(renderer.domElement);
 
     const scene = new THREE.Scene();
@@ -131,11 +144,12 @@ export function Globe({
     const ctx = canvas.getContext("2d")!;
     const texture = new THREE.CanvasTexture(canvas);
     texture.colorSpace = THREE.SRGBColorSpace;
-    texture.anisotropy = renderer.capabilities.getMaxAnisotropy();
+    texture.minFilter = THREE.LinearFilter;
+    texture.generateMipmaps = false;
 
     const tilt = new THREE.Group();
     const spin = new THREE.Group();
-    const geometry = new THREE.SphereGeometry(1, 128, 96);
+    const geometry = new THREE.SphereGeometry(1, 64, 48);
     const material = new THREE.MeshLambertMaterial({ map: texture });
     const sphere = new THREE.Mesh(geometry, material);
     spin.add(sphere);
@@ -151,6 +165,18 @@ export function Globe({
     let target: { x: number; y: number } | null = null;
     let disposed = false;
     let raf = 0;
+    let inView = true;
+    let dirty = true;
+    let last = performance.now();
+    let drag: { x: number; y: number; moved: number } | null = null;
+
+    const requestFrame = () => {
+      dirty = true;
+      if (!raf && !disposed && inView && !document.hidden) {
+        last = performance.now();
+        raf = requestAnimationFrame(loop);
+      }
+    };
 
     const paint = () => {
       ctx.drawImage(base, 0, 0);
@@ -160,10 +186,11 @@ export function Globe({
         ctx.fillStyle = isSelected ? "#2c7964" : "rgba(31,32,37,0.22)";
         ctx.fill(shape.path, "evenodd");
         ctx.strokeStyle = "#1f2025";
-        ctx.lineWidth = 2;
+        ctx.lineWidth = 1.5;
         ctx.stroke(shape.path);
       }
       texture.needsUpdate = true;
+      requestFrame();
     };
 
     const paintBase = () => {
@@ -191,9 +218,11 @@ export function Globe({
       const wanted = Math.PI / 2 - (lon + 180) * DEG;
       const delta = Math.atan2(Math.sin(wanted - spin.rotation.y), Math.cos(wanted - spin.rotation.y));
       target = { x: THREE.MathUtils.clamp(lat * DEG, -1.3, 1.3), y: spin.rotation.y + delta };
+      requestFrame();
     };
     const zoom = (step: number) => {
       camera.position.z = THREE.MathUtils.clamp(camera.position.z - step, 2.3, 4.6);
+      requestFrame();
     };
     apiRef.current = { paint, turn, zoom };
     const initial = live.current.focus;
@@ -204,8 +233,7 @@ export function Globe({
       target = null;
     }
 
-    fetch("/atlas/countries-50m.json")
-      .then((r) => r.json())
+    loadTopology()
       .then((topology) => {
         if (disposed) return;
         const byNumeric = new Map(live.current.countries.map((c) => [c.numeric, c]));
@@ -218,7 +246,10 @@ export function Globe({
         paintBase();
         paint();
       })
-      .catch(() => setFailed(true));
+      .catch(() => {
+        cachedTopologyPromise = null;
+        setFailed(true);
+      });
 
     const raycaster = new THREE.Raycaster();
     const pick = (event: PointerEvent) => {
@@ -235,7 +266,6 @@ export function Globe({
       return shapes.find((s) => s.code && contains(s.polygons, uv.x * 360 - 180, uv.y * 180 - 90))?.code ?? null;
     };
 
-    let drag: { x: number; y: number; moved: number } | null = null;
     const el = renderer.domElement;
     const down = (e: PointerEvent) => {
       el.setPointerCapture(e.pointerId);
@@ -251,6 +281,7 @@ export function Globe({
         spin.rotation.y += dx * rate;
         tilt.rotation.x = THREE.MathUtils.clamp(tilt.rotation.x + dy * rate, -1.3, 1.3);
         drag = { x: e.clientX, y: e.clientY, moved: drag.moved + Math.abs(dx) + Math.abs(dy) };
+        requestFrame();
         return;
       }
       if (e.pointerType !== "mouse") return;
@@ -294,31 +325,62 @@ export function Globe({
       // Keep the whole sphere in view on narrow screens.
       camera.fov = width < height ? (2 * Math.atan(Math.tan(15 * DEG) * (height / width))) / DEG : 30;
       camera.updateProjectionMatrix();
+      requestFrame();
     };
     const observer = new ResizeObserver(resize);
     observer.observe(host);
-    resize();
 
-    let last = performance.now();
-    const loop = (now: number) => {
-      raf = requestAnimationFrame(loop);
+    const visibilityObs = new IntersectionObserver(
+      (entries) => {
+        inView = entries[0]?.isIntersecting ?? true;
+        if (inView) requestFrame();
+      },
+      { threshold: 0.01 },
+    );
+    visibilityObs.observe(host);
+
+    const onVisibility = () => {
+      if (!document.hidden) requestFrame();
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+
+    function loop(now: number) {
+      raf = 0;
+      if (disposed || !inView || document.hidden) return;
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
+      let keepGoing = false;
       if (target) {
         const k = 1 - Math.exp(-6 * dt);
         spin.rotation.y += (target.y - spin.rotation.y) * k;
         tilt.rotation.x += (target.x - tilt.rotation.x) * k;
+        if (Math.abs(target.y - spin.rotation.y) < 0.001 && Math.abs(target.x - tilt.rotation.x) < 0.001) {
+          spin.rotation.y = target.y;
+          tilt.rotation.x = target.x;
+          target = null;
+        } else {
+          keepGoing = true;
+        }
       } else if (autoRotate) {
         spin.rotation.y += 0.07 * dt;
+        keepGoing = true;
       }
-      renderer.render(scene, camera);
-    };
-    raf = requestAnimationFrame(loop);
+      if (dirty || keepGoing || drag) {
+        renderer.render(scene, camera);
+        dirty = false;
+      }
+      if (keepGoing) {
+        raf = requestAnimationFrame(loop);
+      }
+    }
+    resize();
 
     return () => {
       disposed = true;
       cancelAnimationFrame(raf);
       observer.disconnect();
+      visibilityObs.disconnect();
+      document.removeEventListener("visibilitychange", onVisibility);
       geometry.dispose();
       material.dispose();
       texture.dispose();

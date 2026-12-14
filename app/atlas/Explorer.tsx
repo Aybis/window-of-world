@@ -1,11 +1,13 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { ArrowRight, Search } from "lucide-react";
 import type { AtlasCountry } from "@/db/atlas/types";
-import { Globe } from "./Globe";
 import { atlasUi, formatArea, type AtlasLang } from "./ui";
+
+const Globe = dynamic(() => import("./Globe").then((m) => m.Globe), { ssr: false });
 
 /** The globe with search and a live country card. */
 export function Explorer({ countries, lang, locale }: { countries: AtlasCountry[]; lang: AtlasLang; locale: string }) {
@@ -76,7 +78,7 @@ export function Explorer({ countries, lang, locale }: { countries: AtlasCountry[
         <h3>{country.name[lang]}</h3>
         <p>{country.story?.explorer[lang] ?? (lang === "en" ? country.officialName : null)}</p>
         <Link className="bv-button bv-button-small" href={`/${locale}/atlas/country/${country.code.toLowerCase()}`}>
-          {ui.open} <ArrowRight size={16} aria-hidden />
+          {lang === "id" ? `Jelajahi ${country.name[lang]}` : `Explore ${country.name[lang]}`} <ArrowRight size={16} aria-hidden />
         </Link>
       </article>
 

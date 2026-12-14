@@ -1,8 +1,11 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
-import { Globe, type GlobeCountry } from "./Globe";
+import type { GlobeCountry } from "./Globe";
 import { atlasUi, type AtlasLang } from "./ui";
+
+const Globe = dynamic(() => import("./Globe").then((m) => m.Globe), { ssr: false });
 
 /** A globe turned to one place; tapping a country opens its page. */
 export function RegionGlobe({

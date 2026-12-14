@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { ArrowDown, ArrowRight } from "lucide-react";
 import { getAtlasCountries, getAtlasRegions } from "@/db/atlas/queries";
 import type { AtlasRegion } from "@/db/atlas/types";
+import { regionVisual } from "../../atlas/emoji";
 import { Explorer } from "../../atlas/Explorer";
 import { AtlasFooter, AtlasNav } from "../../atlas/Shell";
 import { atlasLang, atlasUi, type AtlasLang } from "../../atlas/ui";
@@ -18,11 +19,20 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 }
 
 function RegionCard({ region, lang, locale }: { region: AtlasRegion; lang: AtlasLang; locale: string }) {
+  const vis = regionVisual(region.slug);
   return (
     <Link href={`/${locale}/atlas/${region.slug}`} className="bv-card" data-glow={region.glow}>
       <h3>{region.name[lang]}</h3>
       <p>{region.tagline[lang]}</p>
-      <span className="bv-art" style={{ backgroundImage: `url(/atlas/${region.slug}.jpg)` }} aria-hidden />
+      <div className="bv-art bv-art-emoji" aria-hidden>
+        <span className="bv-art-hero">{vis.hero}</span>
+        <div className="bv-art-scene">
+          {vis.scene.map((em, idx) => (
+            <span key={idx}>{em}</span>
+          ))}
+        </div>
+        <small className="bv-art-caption">{vis.badge[lang]}</small>
+      </div>
       <span className="bv-card-arrow" aria-hidden><ArrowRight size={20} /></span>
     </Link>
   );

@@ -35,6 +35,75 @@ const CAPITAL_ID: Record<string, string> = {
 
 const REGION_ORDER = ["asia", "africa", "europe", "north-america", "south-america", "oceania", "antarctica"];
 
+const REGION_LABEL: Record<string, Localized> = {
+  asia: { en: "Asia", id: "Asia" },
+  africa: { en: "Africa", id: "Afrika" },
+  europe: { en: "Europe", id: "Eropa" },
+  "north-america": { en: "North America", id: "Amerika Utara" },
+  "south-america": { en: "South America", id: "Amerika Selatan" },
+  oceania: { en: "Oceania", id: "Oseania" },
+  antarctica: { en: "Antarctica", id: "Antarktika" },
+};
+
+function climateWord(lat: number): Localized {
+  const a = Math.abs(lat);
+  if (a < 23.5) return { en: "tropical", id: "tropis" };
+  if (a < 35) return { en: "warm subtropical", id: "subtropis yang hangat" };
+  if (a < 60) return { en: "temperate", id: "beriklim sedang" };
+  return { en: "polar", id: "kutub yang dingin" };
+}
+
+/** Ensures every country/territory has an accurate, kid- and student-friendly bilingual story. */
+function synthesizeStory(
+  c: Raw,
+  regSlug: string,
+  name: Localized,
+  capital: Localized[],
+  languages: Localized[],
+  currencies: Localized[],
+): AtlasCountry["story"] {
+  const reg = REGION_LABEL[regSlug] ?? { en: "the world", id: "dunia" };
+  const cap = capital[0];
+  const climate = climateWord(c.latlng[0] ?? 0);
+  const borders = c.borders?.length ?? 0;
+  const isIsland = !c.landlocked && borders === 0;
+  const areaEn = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 }).format(Math.round(c.area));
+  const areaId = new Intl.NumberFormat("id-ID", { maximumFractionDigits: 0 }).format(Math.round(c.area));
+
+  const placeEn = isIsland
+    ? `an island territory in ${c.subregion || reg.en}`
+    : c.landlocked
+      ? `a landlocked country in ${c.subregion || reg.en}`
+      : `a coastal land in ${c.subregion || reg.en}`;
+  const placeId = isIsland
+    ? `wilayah pulau di ${c.subregion || reg.id}`
+    : c.landlocked
+      ? `negara tanpa pantai di ${c.subregion || reg.id}`
+      : `wilayah berpantai di ${c.subregion || reg.id}`;
+
+  const explorerEn = `${name.en} is ${placeEn} with a ${climate.en} climate.${cap ? ` Its capital is ${cap.en}.` : ""}`;
+  const explorerId = `${name.id} adalah ${placeId} yang ${climate.id}.${cap ? ` Ibu kotanya adalah ${cap.id}.` : ""}`;
+
+  const langEn = languages.slice(0, 2).map((l) => l.en).join(" and ");
+  const langId = languages.slice(0, 2).map((l) => l.id).join(" dan ");
+  const currEn = currencies[0]?.en;
+  const currId = currencies[0]?.id;
+  const borderEn = isIsland
+    ? "It is surrounded by water with no land borders"
+    : `It shares land borders with ${borders} ${borders === 1 ? "neighbour" : "neighbours"}`;
+  const borderId = isIsland
+    ? "Wilayahnya dikelilingi perairan tanpa batas darat"
+    : `Wilayahnya berbatasan darat dengan ${borders} negara tetangga`;
+
+  const studentEn = `${name.en} covers about ${areaEn} km² in ${reg.en}${c.subregion ? ` (${c.subregion})` : ""}. ${borderEn}.${langEn ? ` People here speak ${langEn}.` : ""}${currEn ? ` Its currency is the ${currEn}.` : ""}`;
+  const studentId = `${name.id} memiliki luas sekitar ${areaId} km² di ${reg.id}${c.subregion ? ` (${c.subregion})` : ""}. ${borderId}.${langId ? ` Bahasa yang digunakan antara lain ${langId}.` : ""}${currId ? ` Mata uangnya adalah ${currId}.` : ""}`;
+
+  return {
+    explorer: { en: explorerEn, id: explorerId },
+    student: { en: studentEn, id: studentId },
+  };
+}
+
 function regionSlug(c: Raw): string {
   if (c.region === "Americas") return c.subregion === "South America" ? "south-america" : "north-america";
   if (c.region === "Antarctic") return "antarctica";
@@ -67,14 +136,17 @@ export function buildAtlasCountries(): AtlasCountry[] {
             en: `${v.name} (${code})`,
             id: `${idName(currencyNames, code, v.name)} (${code})`,
           }));
+      const regSlug = regionSlug(c);
+      const name: Localized = { en: c.name.common, id: idName(regionNames, c.cca2, c.name.common) };
+      const capital: Localized[] = (c.capital ?? []).filter(Boolean).map((en) => ({ en, id: CAPITAL_ID[en] ?? en }));
       return {
         code: c.cca3,
         iso2: c.cca2,
         numeric: c.ccn3,
-        regionSlug: regionSlug(c),
-        name: { en: c.name.common, id: idName(regionNames, c.cca2, c.name.common) },
+        regionSlug: regSlug,
+        name,
         officialName: c.name.official,
-        capital: (c.capital ?? []).filter(Boolean).map((en) => ({ en, id: CAPITAL_ID[en] ?? en })),
+        capital,
         subregion: c.subregion,
         languages,
         currencies,
@@ -85,7 +157,7 @@ export function buildAtlasCountries(): AtlasCountry[] {
         landlocked: c.landlocked,
         unMember: c.unMember,
         flag: c.flag,
-        story: ATLAS_STORIES[c.cca3] ?? null,
+        story: ATLAS_STORIES[c.cca3] ?? synthesizeStory(c, regSlug, name, capital, languages, currencies),
       };
     })
     .sort((a, b) => REGION_ORDER.indexOf(a.regionSlug) - REGION_ORDER.indexOf(b.regionSlug) || a.name.en.localeCompare(b.name.en));

@@ -308,7 +308,10 @@ export function WorldHub({
           );
         })}
 
-        {group === "All Worlds" && !query.trim() && (
+        {group === "All Worlds" &&
+          (!query.trim() ||
+            "animals wildlife dunia hewan fauna panda lion whale".includes(query.trim().toLowerCase()) ||
+            "hewan dunia benua samudra".includes(query.trim().toLowerCase())) && (
           <article
             className="hub-card"
             style={{ "--realm-accent": "#b4632f", "--realm-tint": "#eef3f8" } as React.CSSProperties}
@@ -317,6 +320,10 @@ export function WorldHub({
               <span className="hub-card-icon">
                 <PawPrint size={20} aria-hidden />
               </span>
+              <div className="hub-card-meta">
+                <span className="hub-card-group">{lang === "id" ? "Satwa Global" : "Global Wildlife"}</span>
+                <span className="hub-card-count">94 {lang === "id" ? "spesies" : "species"}</span>
+              </div>
             </div>
             <h2>{lang === "id" ? "Hewan Dunia" : "Animals of the World"}</h2>
             <em className="hub-card-sub">{lang === "id" ? "Menurut benua dan samudra" : "By continent and ocean"}</em>
@@ -325,6 +332,12 @@ export function WorldHub({
                 ? "Temukan hewan dari setiap benua dan samudra, termasuk yang terancam punah."
                 : "Find animals from every continent and ocean, including the ones at risk."}
             </p>
+            <div className="hub-specimen-chips">
+              <Link href={`/${locale.code}/animals`} className="hub-chip">🐼 {lang === "id" ? "Asia" : "Asia"}</Link>
+              <Link href={`/${locale.code}/animals`} className="hub-chip">🦁 {lang === "id" ? "Afrika" : "Africa"}</Link>
+              <Link href={`/${locale.code}/animals`} className="hub-chip">🐋 {lang === "id" ? "Samudra" : "Oceans"}</Link>
+              <Link href={`/${locale.code}/animals`} className="hub-chip">🦜 {lang === "id" ? "Amerika" : "Americas"}</Link>
+            </div>
             <div className="hub-card-actions">
               <Link href={`/${locale.code}/animals`} className="hub-card-cta">
                 <span>{ui.enterAtlas}</span>
@@ -334,7 +347,9 @@ export function WorldHub({
           </article>
         )}
 
-        {group === "All Worlds" && !query.trim() && (
+        {group === "All Worlds" &&
+          (!query.trim() ||
+            "geography atlas globe country countries continents oceans geografi negara benua samudra peta".includes(query.trim().toLowerCase())) && (
           <article
             className="hub-card"
             style={{ "--realm-accent": "#2c7964", "--realm-tint": "#eef3f8" } as React.CSSProperties}
@@ -343,14 +358,24 @@ export function WorldHub({
               <span className="hub-card-icon">
                 <Compass size={20} aria-hidden />
               </span>
+              <div className="hub-card-meta">
+                <span className="hub-card-group">{lang === "id" ? "Atlas Dunia" : "World Atlas"}</span>
+                <span className="hub-card-count">250 {lang === "id" ? "negara" : "countries"}</span>
+              </div>
             </div>
             <h2>{lang === "id" ? "Geografi" : "Geography"}</h2>
             <em className="hub-card-sub">{lang === "id" ? "Benua, samudra, negara" : "Continents, oceans, countries"}</em>
             <p className="hub-card-desc">
               {lang === "id"
-                ? "Putar globe 3D, ketuk sebuah negara, dan pelajari benua serta samudra."
-                : "Spin a 3D globe, tap a country and learn about continents and oceans."}
+                ? "Putar globe 3D, ketuk sebuah negara, dan pelajari 7 benua, 5 samudra, serta 250 negara."
+                : "Spin a 3D globe, tap a country, and explore 7 continents, 5 oceans, and 250 countries."}
             </p>
+            <div className="hub-specimen-chips">
+              <Link href={`/${locale.code}/atlas/asia`} className="hub-chip">🏔️ Asia</Link>
+              <Link href={`/${locale.code}/atlas/africa`} className="hub-chip">🦁 {lang === "id" ? "Afrika" : "Africa"}</Link>
+              <Link href={`/${locale.code}/atlas/europe`} className="hub-chip">🏰 {lang === "id" ? "Eropa" : "Europe"}</Link>
+              <Link href={`/${locale.code}/atlas/pacific`} className="hub-chip">🌊 {lang === "id" ? "Samudra" : "Oceans"}</Link>
+            </div>
             <div className="hub-card-actions">
               <Link href={`/${locale.code}/atlas`} className="hub-card-cta">
                 <span>{ui.enterAtlas}</span>

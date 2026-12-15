@@ -13,7 +13,7 @@ export const EXPANDED_SPECIMENS: SeedSpecimen[] = [
     description: "A rigid-walled eukaryotic cell anchored by a pressurized water vacuole and powered by stacked chlorophyll thylakoids inside chloroplasts.",
     accentColor: "#388e58",
     archetype: "botanical",
-    modelConfig: { primaryColor: "#63b87a", secondaryColor: "#78bfe8", accentColor: "#6d489c", pattern: "cell" },
+    modelConfig: { primaryColor: "#63b87a", secondaryColor: "#78bfe8", accentColor: "#6d489c", pattern: "cell", imageUrl: "/worlds/plants/plant-cell.jpg" },
     facts: [
       { label: "Cell size", value: "10–100 micrometers" },
       { label: "Cell wall", value: "Cellulose microfibrils" },
@@ -44,7 +44,7 @@ export const EXPANDED_SPECIMENS: SeedSpecimen[] = [
     description: "Unfurling from tight spiral fiddleheads, ferns reproduce without flowers or seeds by ejecting microscopic spores from underside golden sori.",
     accentColor: "#488c4b",
     archetype: "botanical",
-    modelConfig: { primaryColor: "#4a944e", secondaryColor: "#c99638", accentColor: "#2f5e32", pattern: "fern" },
+    modelConfig: { primaryColor: "#4a944e", secondaryColor: "#c99638", accentColor: "#2f5e32", pattern: "fern", imageUrl: "/worlds/plants/fern-frond.jpg" },
     facts: [
       { label: "Fossil age", value: "~360 million years" },
       { label: "Young shoot", value: "Circinate fiddlehead" },
@@ -75,7 +75,7 @@ export const EXPANDED_SPECIMENS: SeedSpecimen[] = [
     description: "Woody overlapping scales arranged in Fibonacci spirals protect developing naked seeds until dry winds trigger the cone to flex open.",
     accentColor: "#8c5b37",
     archetype: "botanical",
-    modelConfig: { primaryColor: "#8c5c38", secondaryColor: "#bfa075", accentColor: "#3c6e47", pattern: "pinecone" },
+    modelConfig: { primaryColor: "#8c5c38", secondaryColor: "#bfa075", accentColor: "#3c6e47", pattern: "pinecone", imageUrl: "/worlds/plants/pine-cone.jpg" },
     facts: [
       { label: "Seed class", value: "Gymnosperm (naked)" },
       { label: "Scale spiral", value: "Fibonacci 8:13 ratio" },
@@ -106,7 +106,7 @@ export const EXPANDED_SPECIMENS: SeedSpecimen[] = [
     description: "Lacking true roots or woody xylem, mosses absorb rain directly across single-cell-thick leaves and loft spore capsules on slender stalks.",
     accentColor: "#5e9444",
     archetype: "botanical",
-    modelConfig: { primaryColor: "#639e47", secondaryColor: "#c99642", accentColor: "#385c2b", pattern: "moss" },
+    modelConfig: { primaryColor: "#639e47", secondaryColor: "#c99642", accentColor: "#385c2b", pattern: "moss", imageUrl: "/worlds/plants/cushion-moss.jpg" },
     facts: [
       { label: "Vascular tissue", value: "None (diffusion)" },
       { label: "Water capacity", value: "Up to 20× dry mass" },
@@ -137,7 +137,7 @@ export const EXPANDED_SPECIMENS: SeedSpecimen[] = [
     description: "Native to nitrogen-poor Carolina bogs, this modified leaf counts two trigger-hair touches within 20 seconds before snapping shut in 100 ms.",
     accentColor: "#b8464c",
     archetype: "botanical",
-    modelConfig: { primaryColor: "#c94f56", secondaryColor: "#639c4e", accentColor: "#3d6b35", pattern: "flytrap" },
+    modelConfig: { primaryColor: "#c94f56", secondaryColor: "#639c4e", accentColor: "#3d6b35", pattern: "flytrap", imageUrl: "/worlds/plants/venus-flytrap.jpg" },
     facts: [
       { label: "Snap speed", value: "~100 milliseconds" },
       { label: "Trigger rule", value: "2 touches < 20 sec" },

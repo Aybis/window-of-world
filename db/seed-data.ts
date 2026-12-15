@@ -578,6 +578,7 @@ export const SEED_SPECIMENS: SeedSpecimen[] = [
       primaryColor: "#f0b14d",
       pattern: "constellation",
       darkStage: true,
+      imageUrl: "/worlds/astrology/leo.jpg",
       stars: [
         { id: "regulus", x: -0.78, y: -0.45, z: 0.22, size: 0.12, color: "#9ac6ff" },
         { id: "eta", x: -0.75, y: -0.05, z: -0.1, size: 0.075, color: "#dce8ff" },
@@ -669,6 +670,7 @@ export const SEED_SPECIMENS: SeedSpecimen[] = [
       primaryColor: "#e69a55",
       pattern: "constellation",
       darkStage: true,
+      imageUrl: "/worlds/astrology/taurus.jpg",
       stars: [
         { id: "aldebaran", x: -0.12, y: -0.18, z: 0.24, size: 0.13, color: "#ff8c47" },
         { id: "hyades-1", x: -0.35, y: -0.35, z: -0.1, size: 0.08, color: "#ffd89e" },
@@ -714,6 +716,7 @@ export const SEED_SPECIMENS: SeedSpecimen[] = [
       primaryColor: "#7ea2f2",
       pattern: "constellation",
       darkStage: true,
+      imageUrl: "/worlds/astrology/cassiopeia.jpg",
       stars: [
         { id: "caph", x: -0.92, y: 0.35, z: 0.12, size: 0.095, color: "#f5ebc6" },
         { id: "schedar", x: -0.45, y: -0.42, z: -0.16, size: 0.115, color: "#ffb866" },

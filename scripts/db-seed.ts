@@ -26,6 +26,12 @@ function pictureFor(slug: string): string | null {
   return ext ? `/animals/${slug}.${ext}` : null;
 }
 
+/** A picture dropped in public/worlds/<realm>/<slug>.jpg (or png, webp). */
+function worldPictureFor(realmSlug: string, slug: string): string | null {
+  const ext = ["jpg", "png", "webp"].find((e) => existsSync(`public/worlds/${realmSlug}/${slug}.${e}`));
+  return ext ? `/worlds/${realmSlug}/${slug}.${ext}` : null;
+}
+
 const ANIMAL_REALMS = ["animals", "ground-animals", "sea-animals", "sea-life", "night-animals", "night-life"];
 
 async function main() {
@@ -55,10 +61,11 @@ async function main() {
   }
 
   for (const seed of SEED_SPECIMENS) {
-    const picture =
-      ANIMAL_REALMS.includes(seed.realmSlug) && (!seed.modelConfig.imageUrl || seed.modelConfig.imageUrl.startsWith("data:"))
-        ? pictureFor(animalSlug(seed.scientificName))
-        : null;
+    const needsPicture = !seed.modelConfig.imageUrl || seed.modelConfig.imageUrl.startsWith("data:");
+    const picture = needsPicture
+      ? (worldPictureFor(seed.realmSlug, seed.slug) ??
+        (ANIMAL_REALMS.includes(seed.realmSlug) ? pictureFor(animalSlug(seed.scientificName)) : null))
+      : null;
     const specimen = picture ? { ...seed, modelConfig: { ...seed.modelConfig, imageUrl: picture } } : seed;
     await db
       .insert(specimens)

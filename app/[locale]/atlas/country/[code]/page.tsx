@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { CountryArt } from "@/app/atlas/CountryArt";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
@@ -49,7 +50,10 @@ export default async function CountryPage({ params }: Props) {
       <header className="bv-hero bv-hero-short">
         <div className="bv-rays" aria-hidden />
         <AtlasNav lang={lang} locale={locale} path={`/atlas/country/${code.toLowerCase()}`} />
-        <span className="bv-flag bv-flag-big" aria-hidden>{country.flag}</span>
+        <div className="bv-country-hero">
+          <CountryArt code={country.code} size={212} />
+          <span aria-hidden>{country.flag}</span>
+        </div>
         <h1>{country.name[lang]}</h1>
         <p>
           {[lang === "en" ? country.officialName : null, country.unMember ? null : ui.notUn].filter(Boolean).join(" · ")}

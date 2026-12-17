@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { CountryArt } from "@/app/atlas/CountryArt";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getAtlasCountries, getAtlasRegions } from "@/db/atlas/queries";
@@ -105,6 +106,7 @@ export default async function RegionPage({ params }: Props) {
             {members.map((c) => (
               <li key={c.code}>
                 <Link href={`/${locale}/atlas/country/${c.code.toLowerCase()}`}>
+                  <CountryArt code={c.code} size={48} />
                   <span aria-hidden>{c.flag}</span> {c.name[lang]}
                 </Link>
               </li>

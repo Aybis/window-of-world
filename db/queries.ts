@@ -3,6 +3,47 @@ import { getDb } from "./index";
 import { realms, specimens, type RealmRow, type SpecimenRow } from "./schema";
 import { SEED_REALMS, SEED_SPECIMENS } from "./seed-data";
 
+import { animalSlug } from "./animals";
+
+// Resolve bundled artwork even when Postgres is offline or predates the images.
+const studioScenes = new Set([
+  "african-elephant",
+  "aurora-borealis",
+  "barn-owl",
+  "bengal-tiger",
+  "bioluminescent-bay",
+  "blue-whale",
+  "chambered-nautilus",
+  "coral-reef",
+  "emperor-penguin",
+  "fennec-fox",
+  "ghost-fungus",
+  "giant-kelp",
+  "giant-pacific-octopus",
+  "great-white-shark",
+  "honeybee",
+  "horseshoe-bat",
+  "komodo-dragon",
+  "mangrove-roots",
+  "manta-ray",
+  "night-water-lily",
+  "peregrine-falcon",
+  "philippine-tarsier",
+  "poison-dart-frog",
+  "queen-of-night",
+  "sunda-pangolin",
+]);
+
+function withArtwork(row: SpecimenRow): SpecimenRow {
+  const { realmSlug, slug, modelConfig } = row;
+  if (realmSlug === "anatomy" || realmSlug === "seeds") return row;
+  if (modelConfig.imageUrl && !modelConfig.imageUrl.startsWith("data:")) return row;
+  const imageUrl = ["plants", "planets", "astrology"].includes(realmSlug) || studioScenes.has(slug)
+    ? `/worlds/${realmSlug}/${slug}.jpg`
+    : `/animals/${animalSlug(row.scientificName)}.jpg`;
+  return { ...row, modelConfig: { ...modelConfig, imageUrl } };
+}
+
 export type RealmOverview = RealmRow & {
   specimenCount: number;
   specimenPreviews: Array<{
@@ -50,7 +91,7 @@ function fallbackRealm(slug: string): RealmWithSpecimens | null {
   );
   return {
     realm: { id: idx + 1, ...r, createdAt: new Date() },
-    specimens: items.map((s, i) => ({ id: i + 1, ...s })),
+    specimens: items.map((s, i) => withArtwork({ id: i + 1, ...s })),
     source: "fallback",
   };
 }
@@ -122,7 +163,7 @@ export async function getRealmWithSpecimens(slug: string): Promise<RealmWithSpec
       .orderBy(asc(specimens.sortOrder));
 
     if (!specimenRows.length) return fallbackRealm(slug);
-    return { realm: realmRow, specimens: specimenRows, source: "postgres" };
+    return { realm: realmRow, specimens: specimenRows.map(withArtwork), source: "postgres" };
   } catch {
     return fallbackRealm(slug);
   }

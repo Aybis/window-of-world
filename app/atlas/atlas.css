@@ -78,8 +78,12 @@
 .bv-float dt, .bv-facts dt { font-size: 14px; color: var(--secondary); }
 .bv-float dd, .bv-facts dd { margin: 2px 0 0; font-weight: 600; }
 .bv-flag { display: block; font-size: 40px; line-height: 1.2; }
-.bv-flag-big { margin-top: 56px; font-size: 80px; }
-.bv-flag-big + h1 { margin-top: 8px; }
+.bv-country-art { display: block; border-radius: 50%; object-fit: cover; }
+.bv-float-main .bv-country-art { float: right; margin-left: 10px; }
+.bv-country-hero { position: relative; width: fit-content; margin: 48px auto 0; }
+.bv-country-hero img { width: min(212px, 48vw); height: auto; box-shadow: 0 12px 32px #36547822; }
+.bv-country-hero span { position: absolute; right: 0; bottom: 0; background: white; border-radius: 50%; padding: 6px; font-size: 32px; line-height: 1.2; }
+.bv-country-hero + h1 { margin-top: 8px; }
 .bv-hint { margin: 8px 0 0; font-size: 14px; color: var(--secondary); }
 
 /* Sections */
@@ -142,7 +146,7 @@ a.bv-card:hover { transform: translateY(-4px); }
 .bv-quiz fieldset p { margin: 8px 0 0; font-size: 16px; }
 .bv-score { display: flex; justify-content: center; align-items: center; gap: 16px; }
 .bv-countries { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 32px 0 0; padding: 0; list-style: none; }
-.bv-countries a { display: inline-block; padding: 10px 18px; border-radius: 128px; background: var(--card); font-size: 16px; }
+.bv-countries a { display: inline-flex; align-items: center; gap: 8px; padding: 5px 18px 5px 5px; border-radius: 128px; background: var(--card); font-size: 16px; }
 .bv-countries a:hover { background: var(--sky); }
 
 @media (max-width: 991px) {

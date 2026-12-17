@@ -20,7 +20,7 @@ export function buildAnimals(): Animal[] {
     slug: animalSlug(sci),
     scientificName: sci,
     emoji,
-    image: EXISTING_PICTURES[animalSlug(sci)] ?? null,
+    image: EXISTING_PICTURES[animalSlug(sci)] ?? `/animals/${animalSlug(sci)}.jpg`,
     group,
     regions: regions.split(","),
     habitat,

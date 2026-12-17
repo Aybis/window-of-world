@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import dynamic from "next/dynamic";
+import { CountryArt } from "@/app/atlas/CountryArt";
 import Link from "next/link";
 import { ArrowRight, Search } from "lucide-react";
 import type { AtlasCountry } from "@/db/atlas/types";
@@ -74,6 +75,7 @@ export function Explorer({ countries, lang, locale }: { countries: AtlasCountry[
       </div>
 
       <article className="bv-float bv-float-main" aria-live="polite">
+        <CountryArt key={country.code} code={country.code} size={76} />
         <span className="bv-flag" aria-hidden>{country.flag}</span>
         <h3>{country.name[lang]}</h3>
         <p>{country.story?.explorer[lang] ?? (lang === "en" ? country.officialName : null)}</p>

@@ -706,7 +706,10 @@ export function RealmThreeViewer({ specimen, autoRotate, onAutoRotate, quizActiv
   const [wireframe, setWireframe] = useState(false);
 
   // Interactive 3D-perspective museum stage for Nano Banana 3D renders
-  const imageUrl = specimen.modelConfig.imageUrl;
+  // Keep orbital controls and constellation hotspots interactive.
+  const imageUrl = specimen.archetype === "planet" || specimen.archetype === "constellation"
+    ? undefined
+    : specimen.modelConfig.imageUrl;
   const [tilt, setTilt] = useState({ rx: 0, ry: 0, zoom: 1 });
   const dragRef = useRef<{ active: boolean; x: number; y: number; rx: number; ry: number } | null>(null);
 

@@ -4,13 +4,15 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { Check, Layers3, RotateCcw, Search, Sparkles, X } from "lucide-react";
-import type { ModelConfig, SpecimenHotspot, SpecimenRow } from "@/db/schema";
+import { globe, surfaceMap } from "../lib/three/planets";
+import type { SpecimenHotspot, SpecimenRow } from "@/db/schema";
 import { AnimalBook } from "./AnimalBook";
 import { animalModel, isAnimal } from "../lib/three/animalModels";
 import { getWorldUi } from "../i18n/worlds";
 
 type Props = {
   specimen: SpecimenRow;
+  onShowSystem?: () => void;
   autoRotate: boolean;
   onAutoRotate: (enabled: boolean) => void;
   quizActive: boolean;
@@ -55,108 +57,6 @@ function dotTexture(hex: string) {
   return texture;
 }
 
-function planetTexture(config: ModelConfig): THREE.CanvasTexture {
-  const canvas = document.createElement("canvas");
-  canvas.width = 512;
-  canvas.height = 256;
-  const ctx = canvas.getContext("2d")!;
-  const primary = config.primaryColor;
-  const secondary = config.secondaryColor ?? primary;
-
-  ctx.fillStyle = primary;
-  ctx.fillRect(0, 0, 512, 256);
-
-  if (config.pattern === "earth") {
-    ctx.fillStyle = secondary;
-    const blobs = [
-      [110, 95, 52, 34],
-      [145, 155, 32, 44],
-      [265, 88, 56, 36],
-      [285, 145, 34, 42],
-      [375, 110, 62, 38],
-      [415, 175, 30, 22],
-    ];
-    for (const [x, y, rx, ry] of blobs) {
-      ctx.beginPath();
-      ctx.ellipse(x, y, rx, ry, 0.3, 0, TAU);
-      ctx.fill();
-    }
-    ctx.fillStyle = "rgba(255,255,255,0.34)";
-    for (let i = 0; i < 16; i += 1) {
-      ctx.beginPath();
-      ctx.ellipse((i * 73) % 512, 24 + ((i * 39) % 210), 42, 8, 0.1, 0, TAU);
-      ctx.fill();
-    }
-    ctx.fillStyle = "#f4f7fb";
-    ctx.fillRect(0, 0, 512, 16);
-    ctx.fillRect(0, 240, 512, 16);
-  } else if (config.pattern === "mars" || config.pattern === "mercury" || config.pattern === "pluto") {
-    ctx.fillStyle = secondary;
-    for (let i = 0; i < 28; i += 1) {
-      ctx.globalAlpha = 0.28;
-      ctx.beginPath();
-      ctx.arc((i * 89) % 512, 36 + ((i * 53) % 184), 10 + (i % 5) * 7, 0, TAU);
-      ctx.fill();
-    }
-    ctx.globalAlpha = 1;
-    if (config.pattern === "mars") {
-      ctx.fillStyle = "#f4f1ea";
-      ctx.fillRect(0, 0, 512, 14);
-      ctx.fillRect(0, 242, 512, 14);
-    } else if (config.pattern === "pluto") {
-      ctx.fillStyle = "#f2eadc";
-      ctx.beginPath();
-      ctx.ellipse(275, 134, 52, 42, 0.2, 0, TAU);
-      ctx.fill();
-    }
-  } else if (config.pattern === "sun") {
-    const grad = ctx.createLinearGradient(0, 0, 0, 256);
-    grad.addColorStop(0, "#ffcf4d");
-    grad.addColorStop(0.5, primary);
-    grad.addColorStop(1, "#ffcf4d");
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, 512, 256);
-    ctx.fillStyle = secondary;
-    for (let i = 0; i < 40; i += 1) {
-      ctx.globalAlpha = 0.35;
-      ctx.beginPath();
-      ctx.arc((i * 67) % 512, (i * 43) % 256, 8 + (i % 4) * 5, 0, TAU);
-      ctx.fill();
-    }
-    ctx.globalAlpha = 1;
-  } else if (config.pattern === "venus") {
-    for (let i = 0; i < 16; i += 1) {
-      ctx.fillStyle = i % 2 === 0 ? primary : secondary;
-      ctx.globalAlpha = 0.65;
-      ctx.beginPath();
-      ctx.ellipse(256, i * 16 + 8, 280, 14, (i % 3 - 1) * 0.05, 0, TAU);
-      ctx.fill();
-    }
-    ctx.globalAlpha = 1;
-  } else {
-    // Banded gas/ice giant (Jupiter, Saturn, Uranus, Neptune)
-    const bands = 14;
-    for (let i = 0; i < bands; i += 1) {
-      const y = (i / bands) * 256;
-      const h = 256 / bands + 1;
-      ctx.fillStyle = i % 2 === 0 ? primary : secondary;
-      ctx.globalAlpha = 0.75 + (i % 3) * 0.08;
-      ctx.fillRect(0, y, 512, h);
-    }
-    ctx.globalAlpha = 1;
-    if (config.pattern === "jupiter" && config.accentColor) {
-      ctx.fillStyle = config.accentColor;
-      ctx.beginPath();
-      ctx.ellipse(310, 158, 36, 20, 0, 0, TAU);
-      ctx.fill();
-    }
-  }
-
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.colorSpace = THREE.SRGBColorSpace;
-  return texture;
-}
-
 function buildProceduralSpecimen(specimen: SpecimenRow): THREE.Group {
   const root = new THREE.Group();
   const cfg = specimen.modelConfig;
@@ -175,77 +75,12 @@ function buildProceduralSpecimen(specimen: SpecimenRow): THREE.Group {
     });
 
   if (specimen.archetype === "planet") {
-    const tex = planetTexture(cfg);
-    const isSun = cfg.pattern === "sun";
-    const globe = new THREE.Mesh(
-      new THREE.SphereGeometry(1.24, 48, 36),
-      isSun
-        ? new THREE.MeshBasicMaterial({ map: tex })
-        : new THREE.MeshStandardMaterial({ map: tex, roughness: 0.65, metalness: 0.04 }),
-    );
-    globe.rotation.z = cfg.pattern === "uranus" ? 1.55 : 0.22;
-    root.add(globe);
-
-    if (isSun) {
-      const flare1 = new THREE.Mesh(
-        new THREE.TorusGeometry(1.42, 0.03, 12, 48),
-        new THREE.MeshBasicMaterial({ color: "#ff9933", transparent: true, opacity: 0.55 }),
-      );
-      flare1.rotation.set(0.6, 0.4, 0.2);
-      const flare2 = new THREE.Mesh(
-        new THREE.TorusGeometry(1.52, 0.025, 12, 48),
-        new THREE.MeshBasicMaterial({ color: "#ffdd66", transparent: true, opacity: 0.42 }),
-      );
-      flare2.rotation.set(-0.7, 0.8, -0.3);
-      root.add(flare1, flare2);
-    }
-
-    if (cfg.atmosphereColor) {
-      const atmo = new THREE.Mesh(
-        new THREE.SphereGeometry(1.31, 40, 32),
-        new THREE.MeshBasicMaterial({
-          color: cfg.atmosphereColor,
-          transparent: true,
-          opacity: 0.14,
-          side: THREE.BackSide,
-          depthWrite: false,
-        }),
-      );
-      root.add(atmo);
-    }
-
-    if (cfg.hasRings) {
-      const ringGroup = new THREE.Group();
-      ringGroup.rotation.x = Math.PI / 2 - (cfg.ringTilt ?? 0.42);
-      ringGroup.rotation.y = 0.24;
-      const outer = new THREE.Mesh(
-        new THREE.RingGeometry(1.62, 2.45, 72),
-        new THREE.MeshStandardMaterial({
-          color: cfg.ringColor ?? "#e6d3a7",
-          side: THREE.DoubleSide,
-          transparent: true,
-          opacity: 0.78,
-          roughness: 0.7,
-        }),
-      );
-      const inner = new THREE.Mesh(
-        new THREE.RingGeometry(1.38, 1.56, 72),
-        new THREE.MeshStandardMaterial({
-          color: cfg.secondaryColor ?? "#c7ad78",
-          side: THREE.DoubleSide,
-          transparent: true,
-          opacity: 0.55,
-          roughness: 0.7,
-        }),
-      );
-      ringGroup.add(outer, inner);
-      root.add(ringGroup);
-    }
-
+    const {pivot}=globe(specimen.slug,cfg.pattern==="saturn" ? .87 : cfg.hasRings ? 1.01 : 1.36);
+    root.add(pivot);
     if (cfg.hasMoon) {
       const moon = new THREE.Mesh(
         new THREE.SphereGeometry(0.22, 24, 18),
-        stdMat(cfg.moonColor ?? "#d9d4c7", 0.85, 0),
+        cfg.pattern==="earth" ? new THREE.MeshStandardMaterial({map:surfaceMap("moon")}) : stdMat(cfg.moonColor ?? "#d9d4c7", 0.85, 0),
       );
       moon.position.set(1.62, 0.45, 0.4);
       root.add(moon);
@@ -689,7 +524,7 @@ function shuffle<T>(items: T[]): T[] {
   return out;
 }
 
-export function RealmThreeViewer({ specimen, autoRotate, onAutoRotate, quizActive, onQuizExit, localeCode = "en" }: Props) {
+export function RealmThreeViewer({ specimen, onShowSystem, autoRotate, onAutoRotate, quizActive, onQuizExit, localeCode = "en" }: Props) {
   const ui = getWorldUi(localeCode);
   const mountRef = useRef<HTMLDivElement>(null);
   const calloutRef = useRef<HTMLDivElement>(null);
@@ -710,7 +545,7 @@ export function RealmThreeViewer({ specimen, autoRotate, onAutoRotate, quizActiv
   const id = localeCode === "id";
   const sky = specimen.archetype === "planet" || specimen.archetype === "constellation";
   const animal = isAnimal(specimen);
-  const [art, setArt] = useState(sky);
+  const [art, setArt] = useState(specimen.archetype === "constellation");
   const [fallback, setFallback] = useState(false);
   const [loading, setLoading] = useState(animal);
   const imageUrl = fallback || (art && !quizActive) || (!sky && !animal) ? specimen.modelConfig.imageUrl : undefined;
@@ -804,14 +639,14 @@ export function RealmThreeViewer({ specimen, autoRotate, onAutoRotate, quizActiv
     controls.minDistance = 3.2;
     controls.maxDistance = 11;
     controls.autoRotate = autoRotateRef.current && !quizActiveRef.current;
-    controls.autoRotateSpeed = animal ? 0.48 : 0.85;
+    controls.autoRotateSpeed = animal ? 0.26 : 0.85;
     if (animal) controls.maxPolarAngle = Math.PI * .83;
     controlsRef.current = controls;
 
-    scene.add(new THREE.AmbientLight(0xffffff, 0.65));
-    scene.add(new THREE.HemisphereLight(0xfff8ee, 0x262936, 0.8));
+    scene.add(new THREE.AmbientLight(0xffffff, animal ? 1.33 : sky ? .22 : .65));
+    scene.add(new THREE.HemisphereLight(0xfff8ee, animal ? 0xb4bdcb : 0x262936, animal ? 1.38 : sky ? .32 : .8));
     const key = new THREE.DirectionalLight(0xfff6eb, 2.8);
-    key.position.set(4.5, 6, 6);
+    key.position.set(sky ? -8 : 4.5, 6, 6);
     scene.add(key);
     const rim = new THREE.DirectionalLight(0x9bc4ff, 1.2);
     rim.position.set(-4, 2.5, -5);
@@ -935,7 +770,7 @@ export function RealmThreeViewer({ specimen, autoRotate, onAutoRotate, quizActiv
       specimenGroupRef.current = null;
       plinthRef.current = null;
     };
-  }, [imageUrl, animal]);
+  }, [imageUrl, animal, sky]);
 
   // Swap procedural specimen whenever specimen changes
   useEffect(() => {
@@ -962,7 +797,7 @@ export function RealmThreeViewer({ specimen, autoRotate, onAutoRotate, quizActiv
       setWireframe(false);
       specimenGroupRef.current = group;
       scene.add(group);
-      if (plinthRef.current) plinthRef.current.visible = !specimen.modelConfig.darkStage;
+      if (plinthRef.current) plinthRef.current.visible = !sky && !specimen.modelConfig.darkStage;
       specimen.hotspots.forEach((hotspot, index) => {
         const sprite = new THREE.Sprite(
           new THREE.SpriteMaterial({
@@ -974,7 +809,7 @@ export function RealmThreeViewer({ specimen, autoRotate, onAutoRotate, quizActiv
           }),
         );
         sprite.position.set(...(spots[index] ?? hotspot.position));
-        sprite.scale.setScalar(.051);
+        sprite.scale.setScalar(animal ? .041 : .051);
         sprite.renderOrder = 20;
         group.add(sprite);
         markersRef.current.push({ hotspot, sprite });
@@ -983,7 +818,7 @@ export function RealmThreeViewer({ specimen, autoRotate, onAutoRotate, quizActiv
       if (!cancelled) setFallback(true);
     });
     return () => { cancelled = true; };
-  }, [specimen, imageUrl, animal]);
+  }, [specimen, imageUrl, animal, sky]);
 
   useEffect(() => {
     specimenGroupRef.current?.traverse((child) => {
@@ -1161,6 +996,7 @@ export function RealmThreeViewer({ specimen, autoRotate, onAutoRotate, quizActiv
       {animal && loading && !imageUrl && <div className="model-loading" role="status">{id ? "Menyiapkan model 3D…" : "Preparing 3D model…"}</div>}
       {(animal || sky) && !quizActive && !fallback && (
         <div className="view-mode">
+          {onShowSystem && <button type="button" onClick={onShowSystem}>{id ? "Tata Surya" : "Solar System"}</button>}
           <button type="button" aria-pressed={art} onClick={() => { setArt(true); resetView(); }}>
             {id ? "Ilustrasi" : "Illustration"}
           </button>

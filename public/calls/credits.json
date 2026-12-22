@@ -46,11 +46,12 @@
     "link": "https://creativecommons.org/licenses/by/4.0"
   },
   "bengal-tiger": {
-    "name": "439280 schots angry-tiger.wav",
-    "by": "schots",
-    "page": "https://commons.wikimedia.org/wiki/File:439280_schots_angry-tiger.wav",
-    "license": "CC0",
-    "link": "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
+    "name": "Panthera tigris · XC960764",
+    "by": "Marc Anderson",
+    "page": "https://xeno-canto.org/960764",
+    "license": "CC BY-NC-ND 4.0",
+    "link": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
+    "original": true
   },
   "toco-toucan": {
     "name": "Toco Toucan call (Ramphastos toco).ogg",
@@ -156,11 +157,10 @@
     "license": "Public domain"
   },
   "humpback-whale": {
-    "name": "Sound Effect Humpback Whale.ogg",
-    "by": "copyrighy free sound-effect",
-    "page": "https://commons.wikimedia.org/wiki/File:Sound_Effect_Humpback_Whale.ogg",
-    "license": "CC BY 3.0",
-    "link": "https://creativecommons.org/licenses/by/3.0"
+    "name": "Meno-song-NOAA-PAGroup-13-humpback-clip.mp3",
+    "page": "https://www.fisheries.noaa.gov/national/science-data/sounds-ocean-mammals",
+    "by": "NOAA Passive Acoustics Group",
+    "license": "Public domain"
   },
   "barn-owl": {
     "name": "Barn Owl (Tyto alba) (W TYTO ALBA R1 C16).ogg",
@@ -209,5 +209,264 @@
     "page": "https://commons.wikimedia.org/wiki/File:263673_ylearkisto_mehilainen-tarhamehilainen-parvi-bees-honeybees-a-swarm-of-bees-buzzing-among-the-flowers-apis-mellifera.wav",
     "license": "CC BY 3.0",
     "link": "https://creativecommons.org/licenses/by/3.0"
+  },
+  "african-elephant": {
+    "name": "Loxodonta africana · GBIF 2641525056",
+    "by": "Tuoichen",
+    "page": "https://www.inaturalist.org/sounds/103908",
+    "license": "CC BY 4.0",
+    "link": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "alpine-ibex": {
+    "name": "Capra ibex · GBIF 4908814318",
+    "by": "Valentin Moser",
+    "page": "https://www.inaturalist.org/sounds/1130820",
+    "license": "CC BY 4.0",
+    "link": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "bali-myna": {
+    "name": "Leucopsar rothschildi · GBIF 6869438803",
+    "by": "ꦥꦤ꧀ꦗꦶꦒꦸꦱ꧀ꦠꦶꦄꦏ꧀ꦧꦂ",
+    "page": "https://www.inaturalist.org/sounds/1636942",
+    "license": "CC BY 4.0",
+    "link": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "capybara": {
+    "name": "Hydrochoerus hydrochaeris · GBIF 6236219326",
+    "by": "Stan Rullman",
+    "page": "https://www.inaturalist.org/sounds/288393",
+    "license": "CC BY 4.0",
+    "link": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "emperor-penguin": {
+    "name": "Aptenodytes forsteri · GBIF 6943078967",
+    "by": "steve b",
+    "page": "https://www.inaturalist.org/sounds/2243242",
+    "license": "CC0",
+    "link": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  "eurasian-otter": {
+    "name": "Lutra lutra",
+    "by": "Patrascu Lucian-Marius",
+    "page": "https://www.inaturalist.org/observations/188752225",
+    "license": "CC0",
+    "link": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  "european-hedgehog": {
+    "name": "Erinaceus europaeus · GBIF 6566837395",
+    "by": "Jenn Wren",
+    "page": "https://www.inaturalist.org/sounds/2171224",
+    "license": "CC BY 4.0",
+    "link": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "giant-anteater": {
+    "name": "Myrmecophaga tridactyla · GBIF 5935434712",
+    "by": "Carlos Ortiz / Martha Lucia Ortiz-Moreno",
+    "page": "https://www.inaturalist.org/sounds/1299606",
+    "license": "CC BY 4.0",
+    "link": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "hippopotamus": {
+    "name": "Hippopotamus amphibius · GBIF 2634599424",
+    "by": "Tuoichen",
+    "page": "https://www.inaturalist.org/sounds/96727",
+    "license": "CC BY 4.0",
+    "link": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "horseshoe-bat": {
+    "name": "Rhinolophus ferrumequinum · GBIF 6498591727",
+    "by": "Kian Hayles-Cotton",
+    "page": "https://www.inaturalist.org/sounds/2119761",
+    "license": "CC0",
+    "link": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "speed": 0.1
+  },
+  "jaguar": {
+    "name": "Panthera onca · GBIF 4855247883",
+    "by": "Juan Cruzado Cortés",
+    "page": "https://www.inaturalist.org/sounds/1015847",
+    "license": "CC BY 4.0",
+    "link": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "javan-hawk-eagle": {
+    "name": "Nisaetus bartelsi · GBIF 6147477392",
+    "by": "ꦥꦤ꧀ꦗꦶꦒꦸꦱ꧀ꦠꦶꦄꦏ꧀ꦧꦂ",
+    "page": "https://www.inaturalist.org/sounds/1724202",
+    "license": "CC BY 4.0",
+    "link": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "koala": {
+    "name": "Phascolarctos cinereus",
+    "by": "Cobi Calyx",
+    "page": "https://www.inaturalist.org/observations/252689328",
+    "license": "CC BY 4.0",
+    "link": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "moose": {
+    "name": "Alces alces · GBIF 4908932979",
+    "by": "Linda Lötjönen",
+    "page": "https://www.inaturalist.org/sounds/1125768",
+    "license": "CC BY 4.0",
+    "link": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "north-american-beaver": {
+    "name": "Castor canadensis · GBIF 6188627175",
+    "by": "Zoe O.",
+    "page": "https://www.inaturalist.org/sounds/1814917",
+    "license": "CC BY 4.0",
+    "link": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "plains-zebra": {
+    "name": "Equus quagga",
+    "by": "Christine Stone",
+    "page": "https://www.inaturalist.org/observations/293825875",
+    "license": "CC0",
+    "link": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  "proboscis-monkey": {
+    "name": "Nasalis larvatus",
+    "by": "Cheng-Te Hsu",
+    "page": "https://www.inaturalist.org/observations/34146241",
+    "license": "CC BY 4.0",
+    "link": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "puma": {
+    "name": "Puma concolor · GBIF 6869588594",
+    "by": "L Reid",
+    "page": "https://www.inaturalist.org/sounds/1907717",
+    "license": "CC BY 4.0",
+    "link": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "raccoon": {
+    "name": "Procyon lotor · GBIF 6431511500",
+    "by": "Bryan C. Smith",
+    "page": "https://www.inaturalist.org/sounds/2055778",
+    "license": "CC BY 4.0",
+    "link": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "scarlet-macaw": {
+    "name": "Ara macao · GBIF 6885194953",
+    "by": "keesgroenendijk",
+    "page": "https://www.inaturalist.org/sounds/2214653",
+    "license": "CC BY 4.0",
+    "link": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "silvery-gibbon": {
+    "name": "Hylobates moloch · GBIF 4908329876",
+    "by": "Ganjar Cahyadi",
+    "page": "https://www.inaturalist.org/sounds/1133835",
+    "license": "CC BY 4.0",
+    "link": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "southern-cassowary": {
+    "name": "Casuarius casuarius · GBIF 6413652552",
+    "by": "Wairambar Rainforest",
+    "page": "https://www.inaturalist.org/sounds/2030001",
+    "license": "CC BY 4.0",
+    "link": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "bottlenose-dolphin": {
+    "name": "Tutr-multisound-NOAA-PAGroup-03-bottlenose-dolphin-clip.mp3",
+    "page": "https://www.fisheries.noaa.gov/national/science-data/sounds-ocean-mammals",
+    "by": "NOAA Passive Acoustics Group",
+    "license": "Public domain"
+  },
+  "walrus": {
+    "name": "Odro-Multisound-DFO-Sjare-04-walrus-clip.mp3",
+    "page": "https://www.fisheries.noaa.gov/national/science-data/sounds-ocean-mammals",
+    "by": "DFO / Sjare",
+    "stream": "https://www.fisheries.noaa.gov/s3/2023-04/Odro-Multisound-DFO-Sjare-04-walrus-clip.mp3"
+  },
+  "weddell-seal": {
+    "name": "Terhune-Lewe-Trill-UnivNewBruns-weddell-seal-clip.mp3",
+    "page": "https://www.fisheries.noaa.gov/national/science-data/sounds-ocean-mammals",
+    "by": "University of New Brunswick / Terhune",
+    "stream": "https://www.fisheries.noaa.gov/s3/2023-04/Terhune-Lewe-Trill-UnivNewBruns-weddell-seal-clip.mp3"
+  },
+  "common-ostrich": {
+    "name": "Struthio camelus · XC1080577",
+    "by": "Marc Anderson",
+    "page": "https://xeno-canto.org/1080577",
+    "license": "CC BY-NC-ND 4.0",
+    "link": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
+    "original": true
+  },
+  "greater-bird-of-paradise": {
+    "name": "Paradisaea apoda · XC502248",
+    "by": "Barry Edmonston",
+    "page": "https://xeno-canto.org/502248",
+    "license": "CC BY-NC-SA 4.0",
+    "link": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "original": true
+  },
+  "bornean-orangutan": {
+    "name": "Pongo pygmaeus · XC960775",
+    "by": "Marc Anderson",
+    "page": "https://xeno-canto.org/960775",
+    "license": "CC BY-NC-ND 4.0",
+    "link": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
+    "original": true
+  },
+  "eastern-gorilla": {
+    "name": "Gorilla beringei · XC389216",
+    "by": "Bob Campbell",
+    "page": "https://xeno-canto.org/389216",
+    "license": "CC BY-NC-SA 4.0",
+    "link": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "original": true
+  },
+  "llama": {
+    "name": "Lama glama · XC992306",
+    "by": "Olivier SWIFT",
+    "page": "https://xeno-canto.org/992306",
+    "license": "CC BY-NC-SA 4.0",
+    "link": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "original": true
+  },
+  "meerkat": {
+    "name": "Suricata suricatta · XC1141179",
+    "by": "Bs4D",
+    "page": "https://xeno-canto.org/1141179",
+    "license": "CC BY-NC-SA 4.0",
+    "link": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "original": true,
+    "extension": "wav"
+  },
+  "tasmanian-devil": {
+    "name": "Sarcophilus harrisii · XC959802",
+    "by": "Marc Anderson",
+    "page": "https://xeno-canto.org/959802",
+    "license": "CC BY-NC-ND 4.0",
+    "link": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
+    "original": true
+  },
+  "iberian-lynx": {
+    "name": "Lynx pardinus · XC1084869",
+    "by": "SonoNatura",
+    "page": "https://xeno-canto.org/1084869",
+    "license": "CC BY-NC-ND 4.0",
+    "link": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
+    "original": true
+  },
+  "narwhal": {
+    "name": "S7 Audio · Monodon monoceros",
+    "by": "Susanna B. Blackwell et al.",
+    "page": "https://doi.org/10.1371/journal.pone.0198295.s007",
+    "license": "CC BY 4.0",
+    "link": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "star-nosed-mole": {
+    "name": "Condylura cristata · iNaturalist 1870324",
+    "by": "adamchad",
+    "page": "https://www.inaturalist.org/observations/351273912",
+    "license": "CC BY-NC 4.0",
+    "link": "https://creativecommons.org/licenses/by-nc/4.0/"
+  },
+  "brown-throated-sloth": {
+    "name": "Bradypus variegatus · iNaturalist 1009932",
+    "by": "Maíra Garcia",
+    "page": "https://www.inaturalist.org/observations/212564830",
+    "license": "CC BY-NC 4.0",
+    "link": "https://creativecommons.org/licenses/by-nc/4.0/"
   }
 }

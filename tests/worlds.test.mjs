@@ -4,10 +4,8 @@ import { existsSync, readFileSync } from "node:fs";
 import { SEED_REALMS } from "../db/seed-data.ts";
 import { getRealmWithSpecimens } from "../db/queries.ts";
 import { indonesianSpecimen } from "../app/i18n/specimens.ts";
-import { isAnimal, animalModel } from "../app/lib/three/animalModels.ts";
-import { landmarks } from "../app/lib/three/animalLandmarks.ts";
-import { soundProfile } from "../app/lib/animalAudio.ts";
-
+import { isAnimal, parseAnimal } from "../app/lib/three/animalModels.ts";
+import { Box3, Vector3 } from "three";
 const credits = JSON.parse(readFileSync("public/calls/credits.json", "utf8"));
 const realms = await Promise.all(
   SEED_REALMS.filter((x) => !["anatomy", "seeds"].includes(x.slug)).map((r) => getRealmWithSpecimens(r.slug)),
@@ -41,19 +39,35 @@ test("Bundled art, 3D landmarks and audio cover the animal catalogue", async () 
   for (const s of items) {
     assert.ok(existsSync("public" + s.modelConfig.imageUrl), s.slug);
     if (!isAnimal(s)) continue;
-    const points = landmarks[s.slug] ?? (await animalModel(s)).spots;
+    const file = readFileSync("public/models/animals/" + s.slug + ".glb");
+    const { group, spots: points } = await parseAnimal(s, Uint8Array.from(file).buffer);
+    group.rotation.y = 0;
+    const size = new Box3().setFromObject(group, true).getSize(new Vector3()).toArray();
+    assert.ok(size.every((v) => v > 0.1) && Math.abs(Math.max(...size) - 3.05) < 0.01, s.slug);
+    const mesh = group.getObjectByProperty("isMesh", true);
+    assert.ok(mesh.geometry.attributes.position.count > 1000 && mesh.geometry.attributes.color, s.slug);
+    assert.equal(mesh.geometry.attributes.color.itemSize, 4, s.slug);
+    for (const node of ["camera", "uvScale", "uvOffset"]) assert.ok(group.getObjectByName(node), s.slug);
     assert.equal(points.length, s.hotspots.length, s.slug);
     assert.ok(points.flat().every(Number.isFinite), s.slug);
-    if (!credits[s.slug]) assert.ok(soundProfile(s), s.slug);
   }
   for (const [slug, credit] of Object.entries(credits)) {
     assert.ok(
       animals.some((s) => s.slug === slug),
       slug,
     );
-    assert.ok(credit.page && credit.license, slug);
+    assert.ok(credit.page && (credit.license || credit.stream), slug);
+    if (credit.stream) {
+      assert.match(credit.stream, /^https:\/\/www\.fisheries\.noaa\.gov\/s3\/.*\.mp3$/);
+      continue;
+    }
     if (credit.license.startsWith("CC BY")) assert.ok(credit.by && credit.link, slug);
-    assert.ok(existsSync("public/calls/" + slug + ".mp3"), slug);
+    const audio = readFileSync("public/calls/" + slug + "." + (credit.extension ?? "mp3"));
+    assert.ok(audio.length > 4000, slug);
+    assert.ok(
+      ["RIFF", "ID3"].some((h) => audio.subarray(0, h.length).toString() === h) || audio[0] === 0xff,
+      slug,
+    );
   }
   console.log(
     items.length,
@@ -63,4 +77,23 @@ test("Bundled art, 3D landmarks and audio cover the animal catalogue", async () 
     Object.keys(credits).length,
     "recordings",
   );
+});
+
+test("Planet surface maps and extra layers are available offline", () => {
+  const files = [
+    "sun",
+    "mercury",
+    "venus_atmosphere",
+    "earth_daymap",
+    "earth_clouds",
+    "moon",
+    "mars",
+    "jupiter",
+    "saturn",
+    "uranus",
+    "neptune",
+    "pluto",
+  ].map((s) => s + ".jpg");
+  for (const name of [...files, "saturn_ring_alpha.png"])
+    assert.ok(readFileSync("public/worlds/planets/maps/" + name).length > 10000, name);
 });

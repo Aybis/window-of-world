@@ -43,6 +43,8 @@ import {
 } from "../i18n/worlds";
 import { LessonDock } from "../learn/LessonDock";
 
+const SolarSystem = dynamic(() => import("./SolarSystem"), { ssr: false });
+
 const RealmThreeViewer = dynamic(
   () => import("./RealmThreeViewer").then((m) => m.RealmThreeViewer),
   {
@@ -91,6 +93,8 @@ export function WorldRealmExplorer({
   const initial =
     specimens.find((item) => item.slug === initialSpecimenSlug) ?? specimens[0];
 
+  const planets = realm.slug === "planets";
+  const [systemOpen, setSystemOpen] = useState(planets && !initialSpecimenSlug);
   const [activeSlug, setActiveSlug] = useState(initial?.slug ?? "");
   const [query, setQuery] = useState("");
   const [subGroupFilter, setSubGroupFilter] = useState<string>("ALL");
@@ -104,6 +108,7 @@ export function WorldRealmExplorer({
   const [noteStatus, setNoteStatus] = useState<string | null>(null);
 
   const specimen = specimens.find((item) => item.slug === activeSlug) ?? specimens[0];
+  const selection = systemOpen ? "" : `?specimen=${specimen.slug}`;
   const RealmIcon = REALM_ICONS[realm.iconName] ?? Sparkles;
 
   const specimenDisplayName = specimen
@@ -311,10 +316,10 @@ export function WorldRealmExplorer({
         </div>
 
         <div className="lang-toggle" role="group" aria-label={lang === "id" ? "Bahasa" : "Language"}>
-          <Link href={`/en/world/${realm.slug}?specimen=${specimen.slug}`} className={lang === "en" ? "active" : ""}>
+          <Link href={`/en/world/${realm.slug}${selection}`} className={lang === "en" ? "active" : ""}>
             EN
           </Link>
-          <Link href={`/id/world/${realm.slug}?specimen=${specimen.slug}`} className={lang === "id" ? "active" : ""}>
+          <Link href={`/id/world/${realm.slug}${selection}`} className={lang === "id" ? "active" : ""}>
             ID
           </Link>
         </div>
@@ -377,6 +382,7 @@ export function WorldRealmExplorer({
                     className={`organ-item ${item.slug === specimen.slug ? "active" : ""}`}
                     onClick={() => {
                       setActiveSlug(item.slug);
+                      setSystemOpen(false);
                       setMobileLibrary(false);
                       setQuizActive(false);
                     }}
@@ -431,15 +437,26 @@ export function WorldRealmExplorer({
           </blockquote>
         </aside>
 
-        <RealmThreeViewer
-          key={`${specimen.slug}-${quizActive}`}
-          specimen={specimen}
-          autoRotate={autoRotate}
-          onAutoRotate={setAutoRotate}
-          quizActive={quizActive}
-          onQuizExit={() => setQuizActive(false)}
-          localeCode={locale.code}
-        />
+        {planets && systemOpen && !quizActive ? (
+          <SolarSystem
+            id={lang === "id"}
+            onSelect={(slug) => {
+              setActiveSlug(slug);
+              setSystemOpen(false);
+            }}
+          />
+        ) : (
+          <RealmThreeViewer
+            onShowSystem={planets ? () => setSystemOpen(true) : undefined}
+            key={`${specimen.slug}-${quizActive}`}
+            specimen={specimen}
+            autoRotate={autoRotate}
+            onAutoRotate={setAutoRotate}
+            quizActive={quizActive}
+            onQuizExit={() => setQuizActive(false)}
+            localeCode={locale.code}
+          />
+        )}
 
         <aside className="info-panel" key={specimen.slug}>
           <div className="info-kicker">
@@ -615,6 +632,7 @@ export function WorldRealmExplorer({
                               className="library-card-main"
                               onClick={() => {
                                 setActiveSlug(item.slug);
+                                setSystemOpen(false);
                                 setQuizActive(false);
                                 setModal(null);
                               }}

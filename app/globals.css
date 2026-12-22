@@ -1594,3 +1594,25 @@ button.organ-card-image:focus-visible { outline: 2px solid #8b6fc4; outline-offs
   .world-explorer .info-title-row h1 { font-size: 34px; }
   .world-explorer .viewer-shell:has(.quiz-bar) .three-mount { bottom:65px; }
 }
+
+.viewer-shell.solar-system { color:#fff5e2; background:#060507; isolation:isolate; }
+.solar-system .three-mount { bottom:0; }
+.solar-heading,.solar-controls,.solar-enter,.solar-system>p {position:absolute;z-index:3;}
+.solar-heading {top:25px;left:27px;display:grid;gap:4px;pointer-events:none}
+.solar-heading strong {font: 500 clamp(25px,2.4vw,38px)/1.1 var(--font-serif),serif;letter-spacing:-.03em}
+.solar-heading small {font-size:11px;color:#d7c5b3}
+.solar-controls {top:21px;right:20px;display:flex;gap:7px}
+.solar-controls button,.solar-enter {display:flex;align-items:center;justify-content:center;background:#161211aa;backdrop-filter:blur(14px);border:1px solid #fff3cc50;border-radius:30px;color:inherit;}
+.solar-controls button {width:38px;height:38px}
+.solar-enter {bottom:58px;left:50%;transform:translateX(-50%);padding:9px 20px;gap:15px;white-space:nowrap;font-size:14px}
+.solar-enter span {font-size:20px;color:#ffcf90}
+.solar-system>p {width:100%;text-align:center;bottom:25px;pointer-events:none;font-size:12px;color:#ebdcd1;margin:0}
+.solar-system button:hover,.solar-system button:focus-visible {border-color:#ffde9d;}
+.orbit-target {position:absolute;left:0;top:0;z-index:2;display:block;border-radius:100%;padding:0;border:1px solid transparent;background:none;cursor:pointer}
+.orbit-target span {position:absolute;left:50%;transform:translateX(-50%);top:calc(100% + 7px);border-radius:20px;padding:4px 10px;background:#110e0cce;color:#fff7eb;font-size:12px;white-space:nowrap;pointer-events:none}
+@media (max-width:600px){
+  .solar-heading {top:18px;left:16px}
+  .solar-heading small {font-size:10px}
+  .solar-controls {top:16px;right:12px;gap:4px}
+  .solar-controls button {width:32px;height:32px}
+}

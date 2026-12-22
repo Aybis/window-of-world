@@ -1,0 +1,6359 @@
+{
+  "leaf-section": {
+    "systemCategory": "Organ fotosintesis",
+    "facts": [
+      {
+        "label": "Tebal",
+        "value": "0,2–0,5 mm"
+      },
+      {
+        "label": "Pigmen",
+        "value": "Klorofil a dan b"
+      },
+      {
+        "label": "Pembuluh",
+        "value": "Xilem dan floem"
+      },
+      {
+        "label": "Fungsi",
+        "value": "Fotosintesis dan transpirasi"
+      }
+    ],
+    "hotspots": {
+      "cuticle": {
+        "label": "Kutikula",
+        "detail": "Mengurangi penguapan."
+      },
+      "palisade": {
+        "label": "Jaringan tiang",
+        "detail": "Menyerap cahaya."
+      },
+      "vascular": {
+        "label": "Berkas pembuluh",
+        "detail": "Mengangkut air dan gula."
+      },
+      "stomata": {
+        "label": "Stomata",
+        "detail": "Mengatur pertukaran gas."
+      }
+    },
+    "deepNote": "Sel penjaga membuka dan menutup pori daun."
+  },
+  "angiosperm-flower": {
+    "systemCategory": "Organ reproduksi",
+    "facts": [
+      {
+        "label": "Susunan",
+        "value": "Empat lingkaran"
+      },
+      {
+        "label": "Serbuk sari",
+        "value": "Kepala sari"
+      },
+      {
+        "label": "Bakal biji",
+        "value": "Di dalam ovarium"
+      },
+      {
+        "label": "Daya tarik",
+        "value": "Nektar dan warna"
+      }
+    ],
+    "hotspots": {
+      "petal": {
+        "label": "Mahkota",
+        "detail": "Menarik penyerbuk."
+      },
+      "stamen": {
+        "label": "Benang sari",
+        "detail": "Menghasilkan serbuk sari."
+      },
+      "pistil": {
+        "label": "Putik",
+        "detail": "Menerima serbuk sari."
+      },
+      "sepal": {
+        "label": "Kelopak",
+        "detail": "Melindungi kuncup."
+      }
+    },
+    "deepNote": "Setelah pembuahan, bakal biji berkembang menjadi biji."
+  },
+  "root-system": {
+    "systemCategory": "Penyerapan dan penopang",
+    "facts": [
+      {
+        "label": "Ujung",
+        "value": "Tudung akar"
+      },
+      {
+        "label": "Penyerap",
+        "value": "Rambut akar"
+      },
+      {
+        "label": "Mitra",
+        "value": "Jamur mikoriza"
+      },
+      {
+        "label": "Cadangan",
+        "value": "Air dan makanan"
+      }
+    ],
+    "hotspots": {
+      "collar": {
+        "label": "Pangkal akar",
+        "detail": "Menghubungkan akar dan batang."
+      },
+      "taproot": {
+        "label": "Akar tunggang",
+        "detail": "Menjangkar tanaman."
+      },
+      "lateral": {
+        "label": "Akar lateral",
+        "detail": "Memperluas jangkauan."
+      },
+      "rootcap": {
+        "label": "Tudung akar",
+        "detail": "Melindungi ujung yang tumbuh."
+      }
+    },
+    "deepNote": "Rambut akar memperluas permukaan penyerap air."
+  },
+  "woody-stem": {
+    "systemCategory": "Batang dan pembuluh",
+    "facts": [
+      {
+        "label": "Pertumbuhan",
+        "value": "Kambium"
+      },
+      {
+        "label": "Air",
+        "value": "Xilem"
+      },
+      {
+        "label": "Gula",
+        "value": "Floem"
+      },
+      {
+        "label": "Penopang",
+        "value": "Kayu"
+      }
+    ],
+    "hotspots": {
+      "bark": {
+        "label": "Kulit luar",
+        "detail": "Melindungi batang."
+      },
+      "cambium": {
+        "label": "Kambium",
+        "detail": "Membentuk jaringan baru."
+      },
+      "sapwood": {
+        "label": "Kayu gubal",
+        "detail": "Mengangkut air."
+      },
+      "heartwood": {
+        "label": "Kayu teras",
+        "detail": "Memperkuat batang."
+      }
+    },
+    "deepNote": "Laju pertumbuhan yang berbeda dapat membentuk cincin tahunan."
+  },
+  "plant-cell": {
+    "systemCategory": "Botani sel",
+    "facts": [
+      {
+        "label": "Ukuran",
+        "value": "10–100 μm"
+      },
+      {
+        "label": "Dinding",
+        "value": "Selulosa"
+      },
+      {
+        "label": "Vakuola",
+        "value": "Hingga 90% volume sel"
+      },
+      {
+        "label": "Fotosintesis",
+        "value": "Kloroplas"
+      }
+    ],
+    "hotspots": {
+      "wall": {
+        "label": "Dinding sel",
+        "detail": "Menjaga bentuk."
+      },
+      "vacuole": {
+        "label": "Vakuola",
+        "detail": "Menyimpan air."
+      },
+      "chloroplast": {
+        "label": "Kloroplas",
+        "detail": "Mengubah energi cahaya."
+      },
+      "nucleus": {
+        "label": "Inti sel",
+        "detail": "Menyimpan DNA."
+      }
+    },
+    "deepNote": "Ketika sel kehilangan tekanan air, daun mulai layu."
+  },
+  "fern-frond": {
+    "systemCategory": "Tumbuhan berpembuluh tanpa biji",
+    "facts": [
+      {
+        "label": "Tunas",
+        "value": "Menggulung"
+      },
+      {
+        "label": "Spora",
+        "value": "Di bawah daun"
+      },
+      {
+        "label": "Pembuluh",
+        "value": "Xilem dan floem"
+      },
+      {
+        "label": "Pembuahan",
+        "value": "Memerlukan air"
+      }
+    ],
+    "hotspots": {
+      "fiddlehead": {
+        "label": "Pucuk",
+        "detail": "Membuka perlahan."
+      },
+      "pinnae": {
+        "label": "Anak daun",
+        "detail": "Menangkap cahaya."
+      },
+      "sori": {
+        "label": "Sorus",
+        "detail": "Kumpulan kotak spora."
+      },
+      "rhizome": {
+        "label": "Rimpang",
+        "detail": "Batang yang menjalar."
+      }
+    },
+    "deepNote": "Lapisan air membantu sel sperma mencapai sel telur."
+  },
+  "pine-cone": {
+    "systemCategory": "Tumbuhan berbiji terbuka",
+    "facts": [
+      {
+        "label": "Kelompok",
+        "value": "Biji terbuka"
+      },
+      {
+        "label": "Pematangan",
+        "value": "18–24 bulan"
+      },
+      {
+        "label": "Penyebaran",
+        "value": "Angin"
+      },
+      {
+        "label": "Daun",
+        "value": "Berbentuk jarum"
+      }
+    ],
+    "hotspots": {
+      "scales": {
+        "label": "Sisik",
+        "detail": "Melindungi biji."
+      },
+      "bracts": {
+        "label": "Daun pelindung",
+        "detail": "Menopang sisik."
+      },
+      "apex": {
+        "label": "Ujung",
+        "detail": "Tempat sisik muda."
+      },
+      "needles": {
+        "label": "Daun jarum",
+        "detail": "Lapisan lilin mengurangi penguapan."
+      }
+    },
+    "deepNote": "Sisik dapat membuka saat kering dan menutup saat lembap."
+  },
+  "cushion-moss": {
+    "systemCategory": "Lumut tanpa pembuluh",
+    "facts": [
+      {
+        "label": "Pembuluh",
+        "value": "Tidak ada"
+      },
+      {
+        "label": "Pelekat",
+        "value": "Rizoid"
+      },
+      {
+        "label": "Perkembangbiakan",
+        "value": "Spora"
+      },
+      {
+        "label": "Habitat",
+        "value": "Batuan lembap"
+      }
+    ],
+    "hotspots": {
+      "capsule": {
+        "label": "Kapsul",
+        "detail": "Melepaskan spora."
+      },
+      "cushion": {
+        "label": "Bantalan",
+        "detail": "Menahan air."
+      },
+      "rhizoids": {
+        "label": "Rizoid",
+        "detail": "Melekat pada batu."
+      },
+      "leaves": {
+        "label": "Daun kecil",
+        "detail": "Menyerap air."
+      }
+    },
+    "deepNote": "Lumut dapat tumbuh di batu sebelum banyak tumbuhan lain."
+  },
+  "venus-flytrap": {
+    "systemCategory": "Tumbuhan berbunga karnivor",
+    "facts": [
+      {
+        "label": "Waktu menutup",
+        "value": "Sekitar 0,1 detik"
+      },
+      {
+        "label": "Pemicu",
+        "value": "Dua sentuhan"
+      },
+      {
+        "label": "Nutrisi",
+        "value": "Nitrogen dan fosfor"
+      },
+      {
+        "label": "Asal",
+        "value": "Carolina, AS"
+      }
+    ],
+    "hotspots": {
+      "lobes": {
+        "label": "Cuping",
+        "detail": "Menutup perangkap."
+      },
+      "hairs": {
+        "label": "Rambut pemicu",
+        "detail": "Mendeteksi gerakan."
+      },
+      "cilia": {
+        "label": "Gigi tepi",
+        "detail": "Menahan mangsa."
+      },
+      "petiole": {
+        "label": "Tangkai daun",
+        "detail": "Menangkap cahaya."
+      }
+    },
+    "deepNote": "Dua sentuhan berdekatan membantu membedakan mangsa dari tetesan air."
+  },
+  "the-sun": {
+    "systemCategory": "Bintang katai kuning",
+    "scientificName": "Sol · Bintang deret utama G2V",
+    "facts": [
+      {
+        "label": "Diameter",
+        "value": "1.392.700 km"
+      },
+      {
+        "label": "Suhu inti",
+        "value": "15 juta K"
+      },
+      {
+        "label": "Suhu permukaan",
+        "value": "5.772 K"
+      },
+      {
+        "label": "Cahaya ke Bumi",
+        "value": "8 menit 20 detik"
+      },
+      {
+        "label": "Usia",
+        "value": "4,6 miliar tahun"
+      }
+    ],
+    "hotspots": {
+      "photosphere": {
+        "label": "Fotosfer",
+        "detail": "Lapisan yang tampak terang."
+      },
+      "sunspots": {
+        "label": "Bintik Matahari",
+        "detail": "Daerah yang lebih dingin."
+      },
+      "corona": {
+        "label": "Korona",
+        "detail": "Atmosfer terluar."
+      },
+      "core": {
+        "label": "Inti",
+        "detail": "Fusi hidrogen menghasilkan energi."
+      }
+    },
+    "deepNote": "Cahaya yang sampai ke Bumi telah menempuh perjalanan lebih dari delapan menit."
+  },
+  "mercury": {
+    "systemCategory": "Planet berbatu",
+    "facts": [
+      {
+        "label": "Diameter",
+        "value": "4.879 km"
+      },
+      {
+        "label": "Revolusi",
+        "value": "88 hari Bumi"
+      },
+      {
+        "label": "Hari surya",
+        "value": "176 hari Bumi"
+      },
+      {
+        "label": "Suhu",
+        "value": "−180 hingga 430 °C"
+      },
+      {
+        "label": "Satelit alami",
+        "value": "0"
+      }
+    ],
+    "hotspots": {
+      "caloris": {
+        "label": "Cekungan Caloris",
+        "detail": "Terbentuk akibat tumbukan."
+      },
+      "scarps": {
+        "label": "Tebing",
+        "detail": "Jejak penyusutan planet."
+      },
+      "poles": {
+        "label": "Kutub",
+        "detail": "Es bertahan di kawah gelap."
+      },
+      "exosphere": {
+        "label": "Eksosfer",
+        "detail": "Lapisan gas sangat tipis."
+      }
+    },
+    "deepNote": "Satu hari surya berlangsung selama dua tahun Merkurius."
+  },
+  "venus": {
+    "systemCategory": "Planet berbatu",
+    "facts": [
+      {
+        "label": "Diameter",
+        "value": "12.104 km"
+      },
+      {
+        "label": "Suhu",
+        "value": "465 °C"
+      },
+      {
+        "label": "Tekanan",
+        "value": "92 kali tekanan Bumi"
+      },
+      {
+        "label": "Rotasi",
+        "value": "243 hari Bumi"
+      },
+      {
+        "label": "Satelit alami",
+        "value": "0"
+      }
+    ],
+    "hotspots": {
+      "clouds": {
+        "label": "Awan",
+        "detail": "Mengandung asam sulfat."
+      },
+      "superrot": {
+        "label": "Superrotasi",
+        "detail": "Atmosfer mengitari planet lebih cepat daripada rotasinya."
+      },
+      "maxwell": {
+        "label": "Maxwell Montes",
+        "detail": "Pegunungan tinggi."
+      },
+      "greenhouse": {
+        "label": "Efek rumah kaca",
+        "detail": "Karbon dioksida menahan panas."
+      }
+    },
+    "deepNote": "Venus berputar berlawanan arah dengan kebanyakan planet."
+  },
+  "earth": {
+    "systemCategory": "Planet berbatu",
+    "facts": [
+      {
+        "label": "Diameter",
+        "value": "12.742 km"
+      },
+      {
+        "label": "Rotasi",
+        "value": "23 jam 56 menit"
+      },
+      {
+        "label": "Revolusi",
+        "value": "365,25 hari"
+      },
+      {
+        "label": "Satelit alami",
+        "value": "Bulan"
+      },
+      {
+        "label": "Atmosfer",
+        "value": "78% nitrogen, 21% oksigen"
+      },
+      {
+        "label": "Suhu rata-rata",
+        "value": "15 °C"
+      }
+    ],
+    "hotspots": {
+      "atmosphere": {
+        "label": "Atmosfer",
+        "detail": "Ozon menyerap radiasi ultraviolet."
+      },
+      "oceans": {
+        "label": "Samudra",
+        "detail": "Menyimpan dan memindahkan panas."
+      },
+      "continents": {
+        "label": "Benua",
+        "detail": "Berada di atas lempeng tektonik."
+      },
+      "moon": {
+        "label": "Bulan",
+        "detail": "Gravitasinya memengaruhi pasang surut."
+      }
+    },
+    "deepNote": "Air terus berpindah antara samudra, daratan dan atmosfer."
+  },
+  "mars": {
+    "systemCategory": "Planet berbatu",
+    "facts": [
+      {
+        "label": "Diameter",
+        "value": "6.779 km"
+      },
+      {
+        "label": "Rotasi",
+        "value": "24 jam 37 menit"
+      },
+      {
+        "label": "Revolusi",
+        "value": "687 hari Bumi"
+      },
+      {
+        "label": "Satelit",
+        "value": "Phobos dan Deimos"
+      },
+      {
+        "label": "Suhu rata-rata",
+        "value": "−63 °C"
+      }
+    ],
+    "hotspots": {
+      "polar-cap": {
+        "label": "Tudung kutub",
+        "detail": "Tersusun dari es."
+      },
+      "olympus": {
+        "label": "Olympus Mons",
+        "detail": "Gunung berapi raksasa."
+      },
+      "valles": {
+        "label": "Valles Marineris",
+        "detail": "Ngarai sepanjang ribuan kilometer."
+      },
+      "dust": {
+        "label": "Debu",
+        "detail": "Oksida besi memberi warna merah."
+      }
+    },
+    "deepNote": "Badai dapat menyebarkan debu ke hampir seluruh Mars."
+  },
+  "jupiter": {
+    "systemCategory": "Raksasa gas",
+    "facts": [
+      {
+        "label": "Diameter",
+        "value": "139.820 km"
+      },
+      {
+        "label": "Rotasi",
+        "value": "9 jam 56 menit"
+      },
+      {
+        "label": "Revolusi",
+        "value": "11,86 tahun"
+      },
+      {
+        "label": "Gas utama",
+        "value": "Hidrogen dan helium"
+      }
+    ],
+    "hotspots": {
+      "red-spot": {
+        "label": "Bintik Merah Besar",
+        "detail": "Badai raksasa."
+      },
+      "belts": {
+        "label": "Pita awan",
+        "detail": "Arus angin berlawanan arah."
+      },
+      "magneto": {
+        "label": "Magnetosfer",
+        "detail": "Wilayah pengaruh medan magnet."
+      },
+      "galilean": {
+        "label": "Satelit Galilea",
+        "detail": "Empat bulan besar Jupiter."
+      }
+    },
+    "deepNote": "Rotasinya yang cepat membuat bagian khatulistiwa menggembung."
+  },
+  "saturn": {
+    "systemCategory": "Raksasa gas",
+    "facts": [
+      {
+        "label": "Diameter",
+        "value": "116.460 km"
+      },
+      {
+        "label": "Lebar cincin",
+        "value": "282.000 km"
+      },
+      {
+        "label": "Massa jenis",
+        "value": "0,687 g/cm³"
+      },
+      {
+        "label": "Revolusi",
+        "value": "29,45 tahun"
+      }
+    ],
+    "hotspots": {
+      "rings": {
+        "label": "Cincin",
+        "detail": "Partikel es mengorbit planet."
+      },
+      "cassini": {
+        "label": "Celah Cassini",
+        "detail": "Memisahkan cincin A dan B."
+      },
+      "hexagon": {
+        "label": "Segi enam",
+        "detail": "Pola angin di kutub utara."
+      },
+      "atmosphere": {
+        "label": "Atmosfer",
+        "detail": "Kaya hidrogen dan helium."
+      }
+    },
+    "deepNote": "Partikel cincin bagian dalam mengorbit lebih cepat daripada yang di luar."
+  },
+  "uranus": {
+    "systemCategory": "Raksasa es",
+    "facts": [
+      {
+        "label": "Diameter",
+        "value": "50.724 km"
+      },
+      {
+        "label": "Kemiringan",
+        "value": "97,8°"
+      },
+      {
+        "label": "Revolusi",
+        "value": "84 tahun"
+      },
+      {
+        "label": "Suhu minimum",
+        "value": "−224 °C"
+      },
+      {
+        "label": "Cincin",
+        "value": "13"
+      }
+    ],
+    "hotspots": {
+      "tilt": {
+        "label": "Sumbu rotasi",
+        "detail": "Hampir sejajar bidang orbit."
+      },
+      "rings": {
+        "label": "Cincin",
+        "detail": "Mengelilingi khatulistiwa."
+      },
+      "haze": {
+        "label": "Kabut",
+        "detail": "Metana menyerap cahaya merah."
+      },
+      "mantle": {
+        "label": "Mantel",
+        "detail": "Kaya air dan amonia."
+      }
+    },
+    "deepNote": "Kemiringan sumbu membuat musim di kutub berlangsung sangat lama."
+  },
+  "neptune": {
+    "systemCategory": "Raksasa es",
+    "facts": [
+      {
+        "label": "Diameter",
+        "value": "49.244 km"
+      },
+      {
+        "label": "Angin",
+        "value": "Hingga 2.100 km/jam"
+      },
+      {
+        "label": "Revolusi",
+        "value": "164,8 tahun"
+      },
+      {
+        "label": "Bulan terbesar",
+        "value": "Triton"
+      },
+      {
+        "label": "Suhu",
+        "value": "−201 °C"
+      }
+    ],
+    "hotspots": {
+      "methane": {
+        "label": "Metana",
+        "detail": "Menyerap cahaya merah."
+      },
+      "dark-spot": {
+        "label": "Bintik gelap",
+        "detail": "Pusaran badai."
+      },
+      "cirrus": {
+        "label": "Awan tinggi",
+        "detail": "Mengandung kristal es metana."
+      },
+      "triton": {
+        "label": "Triton",
+        "detail": "Mengorbit berlawanan arah dengan rotasi planet."
+      }
+    },
+    "deepNote": "Angin sangat kencang tetap berembus meski cahaya Matahari di sini redup."
+  },
+  "pluto": {
+    "systemCategory": "Planet katai",
+    "facts": [
+      {
+        "label": "Diameter",
+        "value": "2.377 km"
+      },
+      {
+        "label": "Revolusi",
+        "value": "248 tahun"
+      },
+      {
+        "label": "Satelit",
+        "value": "5"
+      },
+      {
+        "label": "Suhu",
+        "value": "−229 °C"
+      },
+      {
+        "label": "Wahana",
+        "value": "New Horizons, 2015"
+      }
+    ],
+    "hotspots": {
+      "heart": {
+        "label": "Wilayah hati",
+        "detail": "Dataran es nitrogen."
+      },
+      "cthulhu": {
+        "label": "Cthulhu",
+        "detail": "Daerah gelap kemerahan."
+      },
+      "mountains": {
+        "label": "Pegunungan",
+        "detail": "Tersusun dari es air."
+      },
+      "charon": {
+        "label": "Charon",
+        "detail": "Bulan terbesar Pluto."
+      }
+    },
+    "deepNote": "Pluto dan Charon mengelilingi pusat massa di antara keduanya."
+  },
+  "aries": {
+    "systemCategory": "Rasi zodiak",
+    "scientificName": "Domba jantan",
+    "facts": [
+      {
+        "label": "Unsur",
+        "value": "Api"
+      },
+      {
+        "label": "Bintang utama",
+        "value": "Hamal"
+      },
+      {
+        "label": "Jarak Hamal",
+        "value": "66 tahun cahaya"
+      },
+      {
+        "label": "Pengamatan",
+        "value": "Oktober–Januari"
+      }
+    ],
+    "hotspots": {
+      "hamal": {
+        "label": "Hamal",
+        "detail": "Bintang terang di kepala domba."
+      },
+      "sheratan": {
+        "label": "Sheratan",
+        "detail": "Menandai salah satu tanduk."
+      },
+      "mesarthim": {
+        "label": "Mesarthim",
+        "detail": "Pasangan bintang."
+      },
+      "41ari": {
+        "label": "41 Arietis",
+        "detail": "Menandai bagian belakang domba."
+      }
+    },
+    "deepNote": "Titik ekuinoks Maret dahulu berada di Aries."
+  },
+  "leo": {
+    "systemCategory": "Rasi zodiak",
+    "scientificName": "Singa",
+    "facts": [
+      {
+        "label": "Unsur",
+        "value": "Api"
+      },
+      {
+        "label": "Bintang utama",
+        "value": "Regulus, 79 tahun cahaya"
+      },
+      {
+        "label": "Ujung ekor",
+        "value": "Denebola, 36 tahun cahaya"
+      },
+      {
+        "label": "Hujan meteor",
+        "value": "Leonid, November"
+      },
+      {
+        "label": "Galaksi",
+        "value": "Trio Leo"
+      },
+      {
+        "label": "Pengamatan",
+        "value": "Maret–Mei"
+      }
+    ],
+    "hotspots": {
+      "regulus": {
+        "label": "Regulus",
+        "detail": "Bintang utama dalam sistem empat bintang ini berputar sangat cepat hingga bentuknya memipih."
+      },
+      "algieba": {
+        "label": "Algieba",
+        "detail": "Sepasang bintang raksasa keemasan di surai singa."
+      },
+      "zosma": {
+        "label": "Zosma",
+        "detail": "Menandai punggung singa."
+      },
+      "denebola": {
+        "label": "Denebola",
+        "detail": "Bintang putih kebiruan di ujung ekor."
+      }
+    },
+    "deepNote": "Regulus berada dekat jalur semu Matahari sehingga kadang tertutup Bulan.",
+    "description": "Bayangkan seekor singa di antara bintang-bintang Leo. Carilah pola seperti tanda tanya terbalik pada surainya. Di pangkal pola itu, Regulus bersinar putih kebiruan.",
+    "funFact": "Regulus berputar sekali dalam waktu sekitar 16 jam."
+  },
+  "sagittarius": {
+    "systemCategory": "Rasi zodiak",
+    "scientificName": "Pemanah",
+    "facts": [
+      {
+        "label": "Unsur",
+        "value": "Api"
+      },
+      {
+        "label": "Pola",
+        "value": "Teko"
+      },
+      {
+        "label": "Pusat galaksi",
+        "value": "Sagittarius A*"
+      },
+      {
+        "label": "Pengamatan",
+        "value": "Juli–September"
+      }
+    ],
+    "hotspots": {
+      "alnasl": {
+        "label": "Alnasl",
+        "detail": "Ujung anak panah."
+      },
+      "kaus": {
+        "label": "Kaus Australis",
+        "detail": "Bintang terang di busur."
+      },
+      "nunki": {
+        "label": "Nunki",
+        "detail": "Bagian pegangan teko."
+      },
+      "lid": {
+        "label": "Tutup teko",
+        "detail": "Puncak pola bintang."
+      }
+    },
+    "deepNote": "Pusat Bima Sakti tampak searah dengan rasi ini."
+  },
+  "taurus": {
+    "systemCategory": "Rasi zodiak",
+    "scientificName": "Banteng",
+    "facts": [
+      {
+        "label": "Unsur",
+        "value": "Tanah"
+      },
+      {
+        "label": "Bintang",
+        "value": "Aldebaran"
+      },
+      {
+        "label": "Gugus",
+        "value": "Pleiades dan Hyades"
+      },
+      {
+        "label": "Pengamatan",
+        "value": "November–Februari"
+      }
+    ],
+    "hotspots": {
+      "aldebaran": {
+        "label": "Aldebaran",
+        "detail": "Mata banteng yang kemerahan."
+      },
+      "pleiades": {
+        "label": "Pleiades",
+        "detail": "Gugus bintang muda."
+      },
+      "elnath": {
+        "label": "Elnath",
+        "detail": "Ujung tanduk."
+      },
+      "crab": {
+        "label": "Nebula Kepiting",
+        "detail": "Sisa ledakan bintang."
+      }
+    },
+    "deepNote": "Aldebaran tampak di depan gugus Hyades."
+  },
+  "virgo": {
+    "systemCategory": "Rasi zodiak",
+    "scientificName": "Gadis",
+    "facts": [
+      {
+        "label": "Unsur",
+        "value": "Tanah"
+      },
+      {
+        "label": "Bintang",
+        "value": "Spica"
+      },
+      {
+        "label": "Galaksi",
+        "value": "M87"
+      },
+      {
+        "label": "Pengamatan",
+        "value": "April–Juni"
+      }
+    ],
+    "hotspots": {
+      "spica": {
+        "label": "Spica",
+        "detail": "Dua bintang yang berdekatan."
+      },
+      "porrima": {
+        "label": "Porrima",
+        "detail": "Pasangan bintang."
+      },
+      "vindemiatrix": {
+        "label": "Vindemiatrix",
+        "detail": "Penanda musim panen anggur."
+      },
+      "zavijava": {
+        "label": "Zavijava",
+        "detail": "Bintang di sisi barat Virgo."
+      }
+    },
+    "deepNote": "Gugus Virgo berisi lebih dari seribu galaksi."
+  },
+  "capricornus": {
+    "systemCategory": "Rasi zodiak",
+    "scientificName": "Kambing laut",
+    "facts": [
+      {
+        "label": "Unsur",
+        "value": "Tanah"
+      },
+      {
+        "label": "Bintang",
+        "value": "Deneb Algedi"
+      },
+      {
+        "label": "Gugus",
+        "value": "M30"
+      },
+      {
+        "label": "Pengamatan",
+        "value": "Agustus–Oktober"
+      }
+    ],
+    "hotspots": {
+      "deneb": {
+        "label": "Deneb Algedi",
+        "detail": "Bagian ekor kambing laut."
+      },
+      "algedi": {
+        "label": "Algedi",
+        "detail": "Tampak sebagai dua titik cahaya."
+      },
+      "dabih": {
+        "label": "Dabih",
+        "detail": "Sistem beberapa bintang."
+      },
+      "omega": {
+        "label": "Omega Capricorni",
+        "detail": "Bintang di sisi selatan."
+      }
+    },
+    "deepNote": "Neptunus ditemukan pada 1846 di arah rasi ini."
+  },
+  "gemini": {
+    "systemCategory": "Rasi zodiak",
+    "scientificName": "Si kembar",
+    "facts": [
+      {
+        "label": "Unsur",
+        "value": "Udara"
+      },
+      {
+        "label": "Bintang",
+        "value": "Pollux"
+      },
+      {
+        "label": "Hujan meteor",
+        "value": "Geminid, Desember"
+      },
+      {
+        "label": "Pengamatan",
+        "value": "Januari–Maret"
+      }
+    ],
+    "hotspots": {
+      "pollux": {
+        "label": "Pollux",
+        "detail": "Kepala salah satu kembar."
+      },
+      "castor": {
+        "label": "Castor",
+        "detail": "Sistem enam bintang."
+      },
+      "alhena": {
+        "label": "Alhena",
+        "detail": "Menandai kaki Pollux."
+      },
+      "tejat": {
+        "label": "Tejat",
+        "detail": "Menandai kaki Castor."
+      }
+    },
+    "deepNote": "Castor yang terlihat seperti satu titik ternyata terdiri dari enam bintang."
+  },
+  "libra": {
+    "systemCategory": "Rasi zodiak",
+    "scientificName": "Timbangan",
+    "facts": [
+      {
+        "label": "Unsur",
+        "value": "Udara"
+      },
+      {
+        "label": "Bintang",
+        "value": "Zubeneschamali"
+      },
+      {
+        "label": "Sistem planet",
+        "value": "Gliese 581"
+      },
+      {
+        "label": "Pengamatan",
+        "value": "Mei–Juli"
+      }
+    ],
+    "hotspots": {
+      "zubenes": {
+        "label": "Zubeneschamali",
+        "detail": "Sisi utara timbangan."
+      },
+      "zubenel": {
+        "label": "Zubenelgenubi",
+        "detail": "Sisi selatan timbangan."
+      },
+      "brachium": {
+        "label": "Brachium",
+        "detail": "Lengan timbangan."
+      },
+      "upsilon": {
+        "label": "Upsilon Librae",
+        "detail": "Bintang di bagian barat."
+      }
+    },
+    "deepNote": "Bintang Libra dahulu dianggap sebagai capit kalajengking."
+  },
+  "aquarius": {
+    "systemCategory": "Rasi zodiak",
+    "scientificName": "Pembawa air",
+    "facts": [
+      {
+        "label": "Unsur",
+        "value": "Udara"
+      },
+      {
+        "label": "Bintang",
+        "value": "Sadalsuud"
+      },
+      {
+        "label": "Nebula",
+        "value": "Heliks"
+      },
+      {
+        "label": "Pengamatan",
+        "value": "September–November"
+      }
+    ],
+    "hotspots": {
+      "sadalsuud": {
+        "label": "Sadalsuud",
+        "detail": "Bintang terang di bahu."
+      },
+      "sadalmelik": {
+        "label": "Sadalmelik",
+        "detail": "Bintang di bahu lainnya."
+      },
+      "sadachbia": {
+        "label": "Sadachbia",
+        "detail": "Bagian pola tempayan."
+      },
+      "helix": {
+        "label": "Nebula Heliks",
+        "detail": "Selubung gas bintang tua."
+      }
+    },
+    "deepNote": "Sistem TRAPPIST-1 di arah Aquarius memiliki tujuh planet."
+  },
+  "cancer": {
+    "systemCategory": "Rasi zodiak",
+    "scientificName": "Kepiting",
+    "facts": [
+      {
+        "label": "Unsur",
+        "value": "Air"
+      },
+      {
+        "label": "Gugus",
+        "value": "M44"
+      },
+      {
+        "label": "Bintang",
+        "value": "Altarf"
+      },
+      {
+        "label": "Pengamatan",
+        "value": "Februari–April"
+      }
+    ],
+    "hotspots": {
+      "beehive": {
+        "label": "Gugus Sarang Lebah",
+        "detail": "Gugus terbuka M44."
+      },
+      "altarf": {
+        "label": "Altarf",
+        "detail": "Bintang terang di kaki kepiting."
+      },
+      "acubens": {
+        "label": "Acubens",
+        "detail": "Menandai capit."
+      },
+      "iota": {
+        "label": "Iota Cancri",
+        "detail": "Pasangan bintang kontras."
+      }
+    },
+    "deepNote": "Gugus M44 tampak samar dengan mata telanjang di langit gelap."
+  },
+  "scorpius": {
+    "systemCategory": "Rasi zodiak",
+    "scientificName": "Kalajengking",
+    "facts": [
+      {
+        "label": "Unsur",
+        "value": "Air"
+      },
+      {
+        "label": "Bintang",
+        "value": "Antares"
+      },
+      {
+        "label": "Ujung ekor",
+        "value": "Shaula dan Lesath"
+      },
+      {
+        "label": "Pengamatan",
+        "value": "Juni–Agustus"
+      }
+    ],
+    "hotspots": {
+      "antares": {
+        "label": "Antares",
+        "detail": "Jantung merah kalajengking."
+      },
+      "graffias": {
+        "label": "Graffias",
+        "detail": "Bagian kepala."
+      },
+      "sargas": {
+        "label": "Sargas",
+        "detail": "Lekukan ekor."
+      },
+      "shaula": {
+        "label": "Shaula",
+        "detail": "Menandai sengat."
+      }
+    },
+    "deepNote": "Antares adalah bintang maharaksasa merah."
+  },
+  "pisces": {
+    "systemCategory": "Rasi zodiak",
+    "scientificName": "Sepasang ikan",
+    "facts": [
+      {
+        "label": "Unsur",
+        "value": "Air"
+      },
+      {
+        "label": "Bintang",
+        "value": "Alpherg"
+      },
+      {
+        "label": "Galaksi",
+        "value": "M74"
+      },
+      {
+        "label": "Pengamatan",
+        "value": "Oktober–Desember"
+      }
+    ],
+    "hotspots": {
+      "alrescha": {
+        "label": "Alrescha",
+        "detail": "Simpul tali penghubung."
+      },
+      "circlet": {
+        "label": "Lingkaran",
+        "detail": "Pola salah satu ikan."
+      },
+      "alpherg": {
+        "label": "Alpherg",
+        "detail": "Bintang terang di Pisces."
+      },
+      "m74": {
+        "label": "M74",
+        "detail": "Galaksi spiral."
+      }
+    },
+    "deepNote": "Titik ekuinoks Maret kini berada di Pisces."
+  },
+  "orion": {
+    "systemCategory": "Rasi bintang",
+    "scientificName": "Pemburu",
+    "facts": [
+      {
+        "label": "Bintang terang",
+        "value": "Rigel"
+      },
+      {
+        "label": "Bintang merah",
+        "value": "Betelgeuse"
+      },
+      {
+        "label": "Nebula",
+        "value": "M42"
+      },
+      {
+        "label": "Pengamatan",
+        "value": "Desember–Maret"
+      }
+    ],
+    "hotspots": {
+      "betelgeuse": {
+        "label": "Betelgeuse",
+        "detail": "Bahu merah sang pemburu."
+      },
+      "belt": {
+        "label": "Sabuk",
+        "detail": "Tiga bintang hampir segaris."
+      },
+      "m42": {
+        "label": "Nebula Orion",
+        "detail": "Tempat lahir bintang."
+      },
+      "rigel": {
+        "label": "Rigel",
+        "detail": "Kaki pemburu yang biru terang."
+      }
+    },
+    "deepNote": "Alnitak, Alnilam dan Mintaka membentuk sabuk Orion."
+  },
+  "ursa-major": {
+    "systemCategory": "Rasi bintang",
+    "scientificName": "Beruang besar",
+    "facts": [
+      {
+        "label": "Pola",
+        "value": "Biduk"
+      },
+      {
+        "label": "Bintang",
+        "value": "Alioth"
+      },
+      {
+        "label": "Pasangan",
+        "value": "Mizar dan Alcor"
+      },
+      {
+        "label": "Galaksi",
+        "value": "M81 dan M82"
+      }
+    ],
+    "hotspots": {
+      "pointers": {
+        "label": "Bintang penunjuk",
+        "detail": "Menunjukkan arah Polaris."
+      },
+      "alioth": {
+        "label": "Alioth",
+        "detail": "Bintang terang di gagang."
+      },
+      "mizar": {
+        "label": "Mizar",
+        "detail": "Berdekatan dengan Alcor."
+      },
+      "alkaid": {
+        "label": "Alkaid",
+        "detail": "Ujung gagang biduk."
+      }
+    },
+    "deepNote": "Biduk hanya membentuk sebagian dari rasi Beruang Besar."
+  },
+  "cassiopeia": {
+    "systemCategory": "Rasi bintang",
+    "scientificName": "Ratu",
+    "facts": [
+      {
+        "label": "Pola",
+        "value": "W atau M"
+      },
+      {
+        "label": "Bintang",
+        "value": "Schedar"
+      },
+      {
+        "label": "Sisa supernova",
+        "value": "Cassiopeia A"
+      },
+      {
+        "label": "Letak",
+        "value": "Langit utara"
+      }
+    ],
+    "hotspots": {
+      "schedar": {
+        "label": "Schedar",
+        "detail": "Bintang jingga."
+      },
+      "navi": {
+        "label": "Navi",
+        "detail": "Kecerahannya berubah."
+      },
+      "caph": {
+        "label": "Caph",
+        "detail": "Salah satu ujung pola W."
+      },
+      "segin": {
+        "label": "Segin",
+        "detail": "Ujung lain pola W."
+      }
+    },
+    "deepNote": "Pola W tampak berputar mengitari kutub langit utara."
+  },
+  "peregrine-falcon": {
+    "systemCategory": "Burung · Pemangsa udara",
+    "facts": [
+      {
+        "label": "Kecepatan menukik",
+        "value": "320–389 km/jam"
+      },
+      {
+        "label": "Bentang sayap",
+        "value": "95–110 cm"
+      },
+      {
+        "label": "Persebaran",
+        "value": "Kecuali Antarktika"
+      },
+      {
+        "label": "Mangsa",
+        "value": "Burung lain"
+      }
+    ],
+    "hotspots": {
+      "nostrils": {
+        "label": "Lubang hidung",
+        "detail": "Tonjolan kecil mengatur aliran udara."
+      },
+      "eyes": {
+        "label": "Mata",
+        "detail": "Dua area fokus membantu membidik."
+      },
+      "wings": {
+        "label": "Sayap sabit",
+        "detail": "Dilipat saat menukik."
+      },
+      "talons": {
+        "label": "Cakar",
+        "detail": "Mencengkeram mangsa."
+      }
+    },
+    "deepNote": "Sayap terlipat mengurangi hambatan udara saat mengejar mangsa."
+  },
+  "poison-dart-frog": {
+    "systemCategory": "Amfibi · Neotropis",
+    "facts": [
+      {
+        "label": "Panjang",
+        "value": "3,5–5,5 cm"
+      },
+      {
+        "label": "Aktif",
+        "value": "Siang hari"
+      },
+      {
+        "label": "Habitat",
+        "value": "Hutan hujan Guyana"
+      },
+      {
+        "label": "Umur",
+        "value": "8–12 tahun"
+      }
+    ],
+    "hotspots": {
+      "dorsum": {
+        "label": "Kulit cerah",
+        "detail": "Memperingatkan pemangsa."
+      },
+      "eyes": {
+        "label": "Mata",
+        "detail": "Mengukur jarak."
+      },
+      "glands": {
+        "label": "Kelenjar kulit",
+        "detail": "Menyimpan racun."
+      },
+      "toepads": {
+        "label": "Ujung jari",
+        "detail": "Membantu melekat."
+      }
+    },
+    "deepNote": "Induk mengangkut berudu di punggung menuju genangan."
+  },
+  "honeybee": {
+    "systemCategory": "Serangga · Penyerbuk sosial",
+    "facts": [
+      {
+        "label": "Panjang",
+        "value": "12–15 mm"
+      },
+      {
+        "label": "Kepakan",
+        "value": "230 kali/detik"
+      },
+      {
+        "label": "Mata",
+        "value": "2 majemuk dan 3 sederhana"
+      },
+      {
+        "label": "Komunikasi",
+        "value": "Tarian"
+      }
+    ],
+    "hotspots": {
+      "eyes": {
+        "label": "Mata",
+        "detail": "Mendeteksi gerak dan cahaya."
+      },
+      "wings": {
+        "label": "Sayap",
+        "detail": "Sayap depan dan belakang saling mengait."
+      },
+      "corbicula": {
+        "label": "Keranjang serbuk sari",
+        "detail": "Terletak di kaki belakang."
+      },
+      "abdomen": {
+        "label": "Perut",
+        "detail": "Memiliki kelenjar lilin."
+      }
+    },
+    "deepNote": "Arah tarian memberi petunjuk letak makanan terhadap Matahari."
+  },
+  "emperor-penguin": {
+    "systemCategory": "Burung · Penyelam laut",
+    "facts": [
+      {
+        "label": "Tinggi",
+        "value": "110–130 cm"
+      },
+      {
+        "label": "Kedalaman",
+        "value": "Hingga 564 m"
+      },
+      {
+        "label": "Menyelam",
+        "value": "Hingga 27 menit"
+      },
+      {
+        "label": "Habitat",
+        "value": "Antarktika"
+      }
+    ],
+    "hotspots": {
+      "auricular": {
+        "label": "Bercak keemasan",
+        "detail": "Terletak di sisi kepala."
+      },
+      "plumage": {
+        "label": "Bulu",
+        "detail": "Menahan air dan udara dingin."
+      },
+      "flippers": {
+        "label": "Sirip",
+        "detail": "Mendorong tubuh di air."
+      },
+      "brood": {
+        "label": "Kaki",
+        "detail": "Menopang telur di bawah lipatan kulit."
+      }
+    },
+    "deepNote": "Jantan menjaga telur sambil berpuasa selama musim dingin."
+  },
+  "hummingbird": {
+    "systemCategory": "Burung · Pemakan nektar",
+    "facts": [
+      {
+        "label": "Kepakan",
+        "value": "50–80 kali/detik"
+      },
+      {
+        "label": "Berat",
+        "value": "3–3,5 g"
+      },
+      {
+        "label": "Jantung",
+        "value": "Hingga 1.260 denyut/menit"
+      },
+      {
+        "label": "Terbang",
+        "value": "Melayang dan mundur"
+      }
+    ],
+    "hotspots": {
+      "gorget": {
+        "label": "Tenggorokan",
+        "detail": "Memantulkan warna merah berkilau."
+      },
+      "tongue": {
+        "label": "Lidah bercabang",
+        "detail": "Mengambil nektar."
+      },
+      "wings": {
+        "label": "Sayap",
+        "detail": "Bergerak membentuk angka delapan."
+      },
+      "heart": {
+        "label": "Jantung",
+        "detail": "Memasok oksigen untuk terbang."
+      }
+    },
+    "deepNote": "Saat beristirahat, metabolisme dapat melambat untuk menghemat energi."
+  },
+  "axolotl": {
+    "systemCategory": "Amfibi · Salamander",
+    "facts": [
+      {
+        "label": "Panjang",
+        "value": "20–30 cm"
+      },
+      {
+        "label": "Habitat",
+        "value": "Xochimilco, Meksiko"
+      },
+      {
+        "label": "Pernapasan",
+        "value": "Insang, kulit dan paru-paru"
+      },
+      {
+        "label": "Regenerasi",
+        "value": "Termasuk kaki"
+      }
+    ],
+    "hotspots": {
+      "gills": {
+        "label": "Insang luar",
+        "detail": "Menyerap oksigen dari air."
+      },
+      "blastema": {
+        "label": "Blastema",
+        "detail": "Kumpulan sel untuk regenerasi."
+      },
+      "eyes": {
+        "label": "Mata",
+        "detail": "Tanpa kelopak."
+      },
+      "fin": {
+        "label": "Sirip ekor",
+        "detail": "Membantu berenang."
+      }
+    },
+    "deepNote": "Axolotl tetap memiliki insang luar ketika dewasa."
+  },
+  "monarch-butterfly": {
+    "systemCategory": "Serangga · Kupu-kupu migran",
+    "facts": [
+      {
+        "label": "Bentang sayap",
+        "value": "9–10 cm"
+      },
+      {
+        "label": "Migrasi",
+        "value": "Hingga 4.800 km"
+      },
+      {
+        "label": "Pakan ulat",
+        "value": "Asclepias"
+      },
+      {
+        "label": "Umur migran",
+        "value": "8–9 bulan"
+      }
+    ],
+    "hotspots": {
+      "antennae": {
+        "label": "Antena",
+        "detail": "Membantu menentukan arah."
+      },
+      "forewing": {
+        "label": "Sisik sayap",
+        "detail": "Membentuk pola jingga dan hitam."
+      },
+      "proboscis": {
+        "label": "Belalai",
+        "detail": "Mengisap nektar."
+      },
+      "hindwing": {
+        "label": "Sayap belakang",
+        "detail": "Membantu melayang."
+      }
+    },
+    "deepNote": "Kaki memiliki reseptor yang dapat mengenali tumbuhan inang."
+  },
+  "panther-chameleon": {
+    "systemCategory": "Reptil · Bunglon",
+    "facts": [
+      {
+        "label": "Panjang",
+        "value": "35–50 cm"
+      },
+      {
+        "label": "Asal",
+        "value": "Madagaskar"
+      },
+      {
+        "label": "Warna",
+        "value": "Kristal guanin"
+      },
+      {
+        "label": "Ekor",
+        "value": "Dapat mencengkeram"
+      }
+    ],
+    "hotspots": {
+      "eyes": {
+        "label": "Mata",
+        "detail": "Bergerak sendiri-sendiri."
+      },
+      "iridophores": {
+        "label": "Kulit",
+        "detail": "Memantulkan warna berbeda."
+      },
+      "tongue": {
+        "label": "Lidah",
+        "detail": "Melontar untuk menangkap serangga."
+      },
+      "tail": {
+        "label": "Ekor",
+        "detail": "Mencengkeram ranting."
+      }
+    },
+    "deepNote": "Susunan kristal pada kulit mengubah cahaya yang dipantulkan."
+  },
+  "maleo": {
+    "systemCategory": "Burung · Hutan",
+    "facts": [
+      {
+        "label": "Telur",
+        "value": "Beberapa kali ukuran telur ayam"
+      },
+      {
+        "label": "Pengeraman",
+        "value": "2–3 bulan"
+      },
+      {
+        "label": "Perawatan",
+        "value": "Setelah menetas mandiri"
+      },
+      {
+        "label": "Sebaran",
+        "value": "Sulawesi dan Buton"
+      }
+    ],
+    "hotspots": {
+      "maleo-0": {
+        "label": "Tonjolan kepala",
+        "detail": "Berwarna gelap."
+      },
+      "maleo-1": {
+        "label": "Perut",
+        "detail": "Putih kemerahan."
+      },
+      "maleo-2": {
+        "label": "Kaki kuat",
+        "detail": "Menggali lubang sarang."
+      },
+      "maleo-3": {
+        "label": "Ekor gelap",
+        "detail": "Terangkat saat berjalan."
+      }
+    },
+    "deepNote": "Panas pasir atau tanah membantu telur menetas."
+  },
+  "bali-myna": {
+    "systemCategory": "Burung · Hutan",
+    "facts": [
+      {
+        "label": "Panjang",
+        "value": "25 cm"
+      },
+      {
+        "label": "Makanan",
+        "value": "Buah dan serangga"
+      },
+      {
+        "label": "Sarang",
+        "value": "Lubang pohon"
+      },
+      {
+        "label": "Asal",
+        "value": "Bali"
+      }
+    ],
+    "hotspots": {
+      "bali-myna-0": {
+        "label": "Jambul",
+        "detail": "Bisa ditegakkan."
+      },
+      "bali-myna-1": {
+        "label": "Sekitar mata",
+        "detail": "Kulit biru tanpa bulu."
+      },
+      "bali-myna-2": {
+        "label": "Bulu putih",
+        "detail": "Menutupi hampir seluruh tubuh."
+      },
+      "bali-myna-3": {
+        "label": "Ujung hitam",
+        "detail": "Terlihat pada sayap dan ekor."
+      }
+    },
+    "deepNote": "Penangkaran dan pelepasliaran mendukung pemulihan populasi."
+  },
+  "javan-hawk-eagle": {
+    "systemCategory": "Burung · Hutan",
+    "facts": [
+      {
+        "label": "Panjang",
+        "value": "60 cm"
+      },
+      {
+        "label": "Telur",
+        "value": "Biasanya satu"
+      },
+      {
+        "label": "Berbiak",
+        "value": "Sekitar dua tahun sekali"
+      },
+      {
+        "label": "Asal",
+        "value": "Jawa"
+      }
+    ],
+    "hotspots": {
+      "javan-hawk-eagle-0": {
+        "label": "Jambul tinggi",
+        "detail": "Berujung putih."
+      },
+      "javan-hawk-eagle-1": {
+        "label": "Perut belang",
+        "detail": "Pola cokelat dan putih."
+      },
+      "javan-hawk-eagle-2": {
+        "label": "Kaki",
+        "detail": "Bulu mencapai jari."
+      },
+      "javan-hawk-eagle-3": {
+        "label": "Ekor",
+        "detail": "Pita lebar terlihat saat terbang."
+      }
+    },
+    "deepNote": "Laju perkembangbiakan yang lambat membuat populasinya sulit pulih."
+  },
+  "indian-peafowl": {
+    "systemCategory": "Burung · Hutan",
+    "facts": [
+      {
+        "label": "Panjang jantan",
+        "value": "Hingga 2 m"
+      },
+      {
+        "label": "Makanan",
+        "value": "Biji dan serangga"
+      },
+      {
+        "label": "Tidur",
+        "value": "Di atas pohon"
+      },
+      {
+        "label": "Asal",
+        "value": "Asia Selatan"
+      }
+    ],
+    "hotspots": {
+      "indian-peafowl-0": {
+        "label": "Jambul",
+        "detail": "Berbentuk kipas kecil."
+      },
+      "indian-peafowl-1": {
+        "label": "Leher biru",
+        "detail": "Memantulkan cahaya."
+      },
+      "indian-peafowl-2": {
+        "label": "Bulu bermotif mata",
+        "detail": "Mengembang menjadi kipas."
+      },
+      "indian-peafowl-3": {
+        "label": "Kaki kuat",
+        "detail": "Membantu berlari."
+      }
+    },
+    "deepNote": "Bulu panjang jantan luruh dan tumbuh lagi setiap tahun."
+  },
+  "common-ostrich": {
+    "systemCategory": "Burung · Padang rumput",
+    "facts": [
+      {
+        "label": "Berat",
+        "value": "90–130 kg"
+      },
+      {
+        "label": "Kecepatan",
+        "value": "Hingga 70 km/jam"
+      },
+      {
+        "label": "Berat telur",
+        "value": "1,4 kg"
+      },
+      {
+        "label": "Jari kaki",
+        "value": "Dua"
+      }
+    ],
+    "hotspots": {
+      "common-ostrich-0": {
+        "label": "Mata besar",
+        "detail": "Lebarnya sekitar 5 cm."
+      },
+      "common-ostrich-1": {
+        "label": "Sayap",
+        "detail": "Membantu keseimbangan."
+      },
+      "common-ostrich-2": {
+        "label": "Bulu lembut",
+        "detail": "Tidak saling mengunci rapat."
+      },
+      "common-ostrich-3": {
+        "label": "Kaki berjari dua",
+        "detail": "Kuat untuk berlari."
+      }
+    },
+    "deepNote": "Beberapa betina dapat bertelur dalam satu sarang."
+  },
+  "greater-flamingo": {
+    "systemCategory": "Burung · Lahan basah",
+    "facts": [
+      {
+        "label": "Tinggi",
+        "value": "Hingga 1,5 m"
+      },
+      {
+        "label": "Makanan",
+        "value": "Udang, alga dan serangga"
+      },
+      {
+        "label": "Telur",
+        "value": "Satu butir"
+      },
+      {
+        "label": "Koloni",
+        "value": "Bisa mencapai ribuan ekor"
+      }
+    ],
+    "hotspots": {
+      "greater-flamingo-0": {
+        "label": "Paruh melengkung",
+        "detail": "Flamingo membalik kepalanya saat menyaring makanan dari air."
+      },
+      "greater-flamingo-1": {
+        "label": "Bulu merah muda",
+        "detail": "Warnanya berasal dari pigmen dalam makanan."
+      },
+      "greater-flamingo-2": {
+        "label": "Bulu terbang hitam",
+        "detail": "Terlihat saat sayap terbuka."
+      },
+      "greater-flamingo-3": {
+        "label": "Kaki panjang",
+        "detail": "Sendi yang tampak menekuk ke belakang adalah pergelangan kaki."
+      }
+    },
+    "deepNote": "Kedua induk menghasilkan cairan merah kaya nutrisi di saluran pencernaan untuk memberi makan anaknya.",
+    "description": "Flamingo besar mengarungi danau asin dan laguna. Sambil membalik kepala, ia menyaring udang kecil dan alga dengan paruh melengkung.",
+    "funFact": "Anak flamingo menetas dengan bulu abu-abu. Warna merah muda muncul perlahan dari makanan mereka."
+  },
+  "white-stork": {
+    "systemCategory": "Burung · Lahan basah",
+    "facts": [
+      {
+        "label": "Bentang sayap",
+        "value": "2 m"
+      },
+      {
+        "label": "Migrasi",
+        "value": "Ribuan kilometer"
+      },
+      {
+        "label": "Sarang",
+        "value": "Tumpukan ranting"
+      },
+      {
+        "label": "Komunikasi",
+        "value": "Ketukan paruh"
+      }
+    ],
+    "hotspots": {
+      "white-stork-0": {
+        "label": "Paruh merah",
+        "detail": "Diketukkan untuk berkomunikasi."
+      },
+      "white-stork-1": {
+        "label": "Bulu terbang",
+        "detail": "Berwarna hitam."
+      },
+      "white-stork-2": {
+        "label": "Tubuh putih",
+        "detail": "Kontras dengan ujung sayap."
+      },
+      "white-stork-3": {
+        "label": "Kaki merah",
+        "detail": "Memudahkan berjalan di air dangkal."
+      }
+    },
+    "deepNote": "Sarang besar dari ranting dapat digunakan berulang kali."
+  },
+  "atlantic-puffin": {
+    "systemCategory": "Burung · Pesisir",
+    "facts": [
+      {
+        "label": "Berat",
+        "value": "400 g"
+      },
+      {
+        "label": "Menyelam",
+        "value": "Puluhan meter"
+      },
+      {
+        "label": "Telur",
+        "value": "Satu"
+      },
+      {
+        "label": "Terbang",
+        "value": "Kepakan cepat"
+      }
+    ],
+    "hotspots": {
+      "atlantic-puffin-0": {
+        "label": "Paruh belang",
+        "detail": "Dapat membawa beberapa ikan."
+      },
+      "atlantic-puffin-1": {
+        "label": "Sayap",
+        "detail": "Mendayung di air."
+      },
+      "atlantic-puffin-2": {
+        "label": "Bulu kedap air",
+        "detail": "Menjaga tubuh tetap hangat."
+      },
+      "atlantic-puffin-3": {
+        "label": "Kaki jingga",
+        "detail": "Berselaput untuk berenang."
+      }
+    },
+    "deepNote": "Sayap pendek dipakai untuk terbang sekaligus menyelam."
+  },
+  "bald-eagle": {
+    "systemCategory": "Burung · Lahan basah",
+    "facts": [
+      {
+        "label": "Bentang sayap",
+        "value": "1,8–2,3 m"
+      },
+      {
+        "label": "Sarang",
+        "value": "Diperbesar tiap tahun"
+      },
+      {
+        "label": "Kepala putih",
+        "value": "Sekitar usia 5 tahun"
+      },
+      {
+        "label": "Telur",
+        "value": "1–3"
+      }
+    ],
+    "hotspots": {
+      "bald-eagle-0": {
+        "label": "Paruh kuning",
+        "detail": "Melengkung untuk merobek makanan."
+      },
+      "bald-eagle-1": {
+        "label": "Sayap lebar",
+        "detail": "Membantu melayang."
+      },
+      "bald-eagle-2": {
+        "label": "Cakar kuat",
+        "detail": "Mencengkeram ikan."
+      },
+      "bald-eagle-3": {
+        "label": "Ekor putih",
+        "detail": "Terlihat jelas pada elang dewasa."
+      }
+    },
+    "deepNote": "Sarang bertambah besar karena pasangan elang menambahkan ranting setiap tahun."
+  },
+  "toco-toucan": {
+    "systemCategory": "Burung · Hutan",
+    "facts": [
+      {
+        "label": "Panjang",
+        "value": "55–65 cm"
+      },
+      {
+        "label": "Paruh",
+        "value": "Hingga 20 cm"
+      },
+      {
+        "label": "Sarang",
+        "value": "Lubang pohon"
+      },
+      {
+        "label": "Jari",
+        "value": "Dua ke depan dan dua ke belakang"
+      }
+    ],
+    "hotspots": {
+      "toco-toucan-0": {
+        "label": "Paruh ringan",
+        "detail": "Membantu menjangkau buah."
+      },
+      "toco-toucan-1": {
+        "label": "Sayap pendek",
+        "detail": "Untuk terbang antarpohon."
+      },
+      "toco-toucan-2": {
+        "label": "Bulu",
+        "detail": "Dada putih dan punggung hitam."
+      },
+      "toco-toucan-3": {
+        "label": "Jari kaki",
+        "detail": "Mencengkeram cabang."
+      }
+    },
+    "deepNote": "Susunan jari memudahkan burung berpijak di ranting."
+  },
+  "scarlet-macaw": {
+    "systemCategory": "Burung · Hutan",
+    "facts": [
+      {
+        "label": "Panjang",
+        "value": "80–95 cm"
+      },
+      {
+        "label": "Umur",
+        "value": "Puluhan tahun"
+      },
+      {
+        "label": "Pasangan",
+        "value": "Jangka panjang"
+      },
+      {
+        "label": "Telur",
+        "value": "2–4"
+      }
+    ],
+    "hotspots": {
+      "scarlet-macaw-0": {
+        "label": "Paruh kuat",
+        "detail": "Memecah biji."
+      },
+      "scarlet-macaw-1": {
+        "label": "Sayap",
+        "detail": "Merah, kuning dan biru."
+      },
+      "scarlet-macaw-2": {
+        "label": "Jari kaki",
+        "detail": "Berpasangan dalam dua arah."
+      },
+      "scarlet-macaw-3": {
+        "label": "Ekor panjang",
+        "detail": "Membantu mengarahkan terbang."
+      }
+    },
+    "deepNote": "Kakinya bisa memegang makanan saat paruh membuka kulit biji."
+  },
+  "andean-condor": {
+    "systemCategory": "Burung · Pegunungan",
+    "facts": [
+      {
+        "label": "Bentang sayap",
+        "value": "Hingga 3,3 m"
+      },
+      {
+        "label": "Berat",
+        "value": "8–15 kg"
+      },
+      {
+        "label": "Telur",
+        "value": "Satu tiap 1–2 tahun"
+      },
+      {
+        "label": "Umur",
+        "value": "Puluhan tahun"
+      }
+    ],
+    "hotspots": {
+      "andean-condor-0": {
+        "label": "Kepala botak",
+        "detail": "Mudah dibersihkan."
+      },
+      "andean-condor-1": {
+        "label": "Bulu ujung sayap",
+        "detail": "Membuka seperti jari."
+      },
+      "andean-condor-2": {
+        "label": "Kerah putih",
+        "detail": "Melingkari leher."
+      },
+      "andean-condor-3": {
+        "label": "Kaki",
+        "detail": "Cocok untuk berjalan."
+      }
+    },
+    "deepNote": "Sayap lebar memanfaatkan udara yang naik di pegunungan."
+  },
+  "electric-eel": {
+    "systemCategory": "Ikan · Air tawar",
+    "facts": [
+      {
+        "label": "Panjang",
+        "value": "Hingga 2 m"
+      },
+      {
+        "label": "Bernapas",
+        "value": "Menghirup udara"
+      },
+      {
+        "label": "Organ listrik",
+        "value": "Sebagian besar tubuh"
+      },
+      {
+        "label": "Tegangan",
+        "value": "Ratusan volt"
+      }
+    ],
+    "hotspots": {
+      "electric-eel-0": {
+        "label": "Mulut",
+        "detail": "Mengambil udara di permukaan."
+      },
+      "electric-eel-1": {
+        "label": "Organ listrik",
+        "detail": "Menghasilkan sengatan."
+      },
+      "electric-eel-2": {
+        "label": "Sirip bawah",
+        "detail": "Bergerak bergelombang."
+      },
+      "electric-eel-3": {
+        "label": "Denyut lemah",
+        "detail": "Membantu navigasi."
+      }
+    },
+    "deepNote": "Denyut listrik lemah membantu menemukan benda di air keruh."
+  },
+  "greater-bird-of-paradise": {
+    "systemCategory": "Burung · Hutan",
+    "facts": [
+      {
+        "label": "Panjang",
+        "value": "43 cm tanpa hiasan ekor"
+      },
+      {
+        "label": "Makanan",
+        "value": "Buah dan serangga"
+      },
+      {
+        "label": "Peragaan",
+        "value": "Berkelompok"
+      },
+      {
+        "label": "Sebaran",
+        "value": "Papua dan Aru"
+      }
+    ],
+    "hotspots": {
+      "greater-bird-of-paradise-0": {
+        "label": "Tenggorokan",
+        "detail": "Berkilau hijau."
+      },
+      "greater-bird-of-paradise-1": {
+        "label": "Sayap",
+        "detail": "Diangkat saat menari."
+      },
+      "greater-bird-of-paradise-2": {
+        "label": "Bulu emas",
+        "detail": "Mengembang saat peragaan."
+      },
+      "greater-bird-of-paradise-3": {
+        "label": "Kaki",
+        "detail": "Mencengkeram dahan."
+      }
+    },
+    "deepNote": "Burung jantan memamerkan bulunya bersama di pepohonan."
+  },
+  "north-island-brown-kiwi": {
+    "systemCategory": "Burung · Hutan",
+    "facts": [
+      {
+        "label": "Berat",
+        "value": "2–3 kg"
+      },
+      {
+        "label": "Telur",
+        "value": "Hingga 20% berat betina"
+      },
+      {
+        "label": "Pengeraman",
+        "value": "Terutama jantan"
+      },
+      {
+        "label": "Aktif",
+        "value": "Malam"
+      }
+    ],
+    "hotspots": {
+      "north-island-brown-kiwi-0": {
+        "label": "Lubang hidung",
+        "detail": "Berada di ujung paruh."
+      },
+      "north-island-brown-kiwi-1": {
+        "label": "Sayap kecil",
+        "detail": "Tersembunyi di balik bulu."
+      },
+      "north-island-brown-kiwi-2": {
+        "label": "Bulu",
+        "detail": "Menyerupai rambut."
+      },
+      "north-island-brown-kiwi-3": {
+        "label": "Kaki kuat",
+        "detail": "Mengais tanah."
+      }
+    },
+    "deepNote": "Lubang hidung dekat ujung paruh membantu mencari makanan dalam tanah."
+  },
+  "southern-cassowary": {
+    "systemCategory": "Burung · Hutan",
+    "facts": [
+      {
+        "label": "Tinggi",
+        "value": "Hingga 1,8 m"
+      },
+      {
+        "label": "Berat",
+        "value": "Hingga 70 kg"
+      },
+      {
+        "label": "Cakar",
+        "value": "12 cm"
+      },
+      {
+        "label": "Pengasuh",
+        "value": "Jantan"
+      }
+    ],
+    "hotspots": {
+      "southern-cassowary-0": {
+        "label": "Ketopong",
+        "detail": "Tonjolan keras di kepala."
+      },
+      "southern-cassowary-1": {
+        "label": "Gelambir",
+        "detail": "Merah di leher."
+      },
+      "southern-cassowary-2": {
+        "label": "Bulu kasar",
+        "detail": "Mirip rambut."
+      },
+      "southern-cassowary-3": {
+        "label": "Cakar tajam",
+        "detail": "Terletak di jari dalam."
+      }
+    },
+    "deepNote": "Jantan mengerami telur dan menjaga anaknya."
+  },
+  "adelie-penguin": {
+    "systemCategory": "Burung · Kutub",
+    "facts": [
+      {
+        "label": "Tinggi",
+        "value": "70 cm"
+      },
+      {
+        "label": "Makanan",
+        "value": "Kril dan ikan"
+      },
+      {
+        "label": "Telur",
+        "value": "Biasanya dua"
+      },
+      {
+        "label": "Sarang",
+        "value": "Kerikil"
+      }
+    ],
+    "hotspots": {
+      "adelie-penguin-0": {
+        "label": "Lingkar mata",
+        "detail": "Berwarna putih."
+      },
+      "adelie-penguin-1": {
+        "label": "Sirip",
+        "detail": "Mendorong tubuh saat menyelam."
+      },
+      "adelie-penguin-2": {
+        "label": "Bulu rapat",
+        "detail": "Menahan panas."
+      },
+      "adelie-penguin-3": {
+        "label": "Kaki pendek",
+        "detail": "Menopang tubuh di darat."
+      }
+    },
+    "deepNote": "Kerikil mengangkat telur dari permukaan tanah basah."
+  },
+  "african-elephant": {
+    "systemCategory": "Megafauna darat",
+    "facts": [
+      {
+        "label": "Berat",
+        "value": "4.000–6.000 kg"
+      },
+      {
+        "label": "Belalai",
+        "value": "Sekitar 40.000 berkas otot"
+      },
+      {
+        "label": "Kehamilan",
+        "value": "22 bulan"
+      },
+      {
+        "label": "Suara rendah",
+        "value": "14–35 Hz"
+      }
+    ],
+    "hotspots": {
+      "ears": {
+        "label": "Telinga",
+        "detail": "Aliran darah membantu melepas panas."
+      },
+      "trunk": {
+        "label": "Belalai",
+        "detail": "Mencium, mengambil air dan meraih benda."
+      },
+      "tusks": {
+        "label": "Gading",
+        "detail": "Gigi seri yang membesar."
+      },
+      "feet": {
+        "label": "Bantalan kaki",
+        "detail": "Menyebarkan beban tubuh."
+      }
+    },
+    "deepNote": "Getaran tanah dapat diterima melalui kaki."
+  },
+  "bengal-tiger": {
+    "systemCategory": "Karnivor · Felidae",
+    "facts": [
+      {
+        "label": "Berat",
+        "value": "140–260 kg"
+      },
+      {
+        "label": "Lompatan",
+        "value": "Hingga 10 m"
+      },
+      {
+        "label": "Belang",
+        "value": "Unik tiap individu"
+      },
+      {
+        "label": "Wilayah",
+        "value": "20–100 km²"
+      }
+    ],
+    "hotspots": {
+      "ears": {
+        "label": "Bercak telinga",
+        "detail": "Menyerupai mata."
+      },
+      "stripes": {
+        "label": "Belang",
+        "detail": "Menyamarkan tubuh di rerumputan."
+      },
+      "paws": {
+        "label": "Cakar",
+        "detail": "Dapat ditarik masuk."
+      },
+      "tail": {
+        "label": "Ekor",
+        "detail": "Menyeimbangkan tubuh."
+      }
+    },
+    "deepNote": "Pola belang juga terlihat pada kulit di bawah bulu."
+  },
+  "komodo-dragon": {
+    "systemCategory": "Reptil · Varanidae",
+    "facts": [
+      {
+        "label": "Panjang",
+        "value": "2,3–3 m"
+      },
+      {
+        "label": "Berat",
+        "value": "70–90 kg"
+      },
+      {
+        "label": "Kecepatan",
+        "value": "Hingga 20 km/jam"
+      },
+      {
+        "label": "Sebaran",
+        "value": "Komodo dan Flores"
+      }
+    ],
+    "hotspots": {
+      "tongue": {
+        "label": "Lidah bercabang",
+        "detail": "Mengumpulkan partikel bau."
+      },
+      "venom": {
+        "label": "Rahang bawah",
+        "detail": "Mengandung kelenjar bisa."
+      },
+      "armor": {
+        "label": "Kulit",
+        "detail": "Lempeng tulang memberi perlindungan."
+      },
+      "tail": {
+        "label": "Ekor berotot",
+        "detail": "Membantu pertahanan."
+      }
+    },
+    "deepNote": "Dua ujung lidah membantu membedakan arah asal bau."
+  },
+  "sunda-pangolin": {
+    "systemCategory": "Mamalia · Pholidota",
+    "facts": [
+      {
+        "label": "Sisik",
+        "value": "900–1.000"
+      },
+      {
+        "label": "Lidah",
+        "value": "Hingga 40 cm"
+      },
+      {
+        "label": "Gigi",
+        "value": "Tidak ada"
+      },
+      {
+        "label": "Makanan",
+        "value": "Semut dan rayap"
+      }
+    ],
+    "hotspots": {
+      "scales": {
+        "label": "Sisik keratin",
+        "detail": "Melindungi tubuh."
+      },
+      "tongue": {
+        "label": "Lidah panjang",
+        "detail": "Menjangkau serangga dalam sarang."
+      },
+      "claws": {
+        "label": "Cakar depan",
+        "detail": "Membongkar sarang."
+      },
+      "tail": {
+        "label": "Ekor",
+        "detail": "Mencengkeram dahan."
+      }
+    },
+    "deepNote": "Saat terancam, trenggiling menggulung tubuh menjadi bola bersisik."
+  },
+  "reticulated-giraffe": {
+    "systemCategory": "Herbivor · Giraffidae",
+    "facts": [
+      {
+        "label": "Tinggi",
+        "value": "4,8–5,8 m"
+      },
+      {
+        "label": "Ruas leher",
+        "value": "Tujuh"
+      },
+      {
+        "label": "Lidah",
+        "value": "45–50 cm"
+      },
+      {
+        "label": "Kecepatan",
+        "value": "Hingga 55 km/jam"
+      }
+    ],
+    "hotspots": {
+      "tongue": {
+        "label": "Lidah ungu",
+        "detail": "Meraih daun akasia."
+      },
+      "neck": {
+        "label": "Ruas leher",
+        "detail": "Masing-masing sangat panjang."
+      },
+      "coat": {
+        "label": "Bercak kulit",
+        "detail": "Membentuk pola poligon."
+      },
+      "legs": {
+        "label": "Kulit kaki",
+        "detail": "Menahan tekanan cairan."
+      }
+    },
+    "deepNote": "Meski sangat panjang, leher jerapah memiliki tujuh ruas seperti manusia."
+  },
+  "cheetah": {
+    "systemCategory": "Karnivor · Felidae",
+    "facts": [
+      {
+        "label": "Kecepatan",
+        "value": "100–115 km/jam"
+      },
+      {
+        "label": "Langkah",
+        "value": "Hingga 7 m"
+      },
+      {
+        "label": "Cakar",
+        "value": "Sebagian dapat ditarik"
+      },
+      {
+        "label": "Suara",
+        "value": "Kicauan dan dengkuran"
+      }
+    ],
+    "hotspots": {
+      "tear-marks": {
+        "label": "Garis mata",
+        "detail": "Berwarna hitam."
+      },
+      "spine": {
+        "label": "Tulang belakang",
+        "detail": "Lentur saat berlari."
+      },
+      "claws": {
+        "label": "Cakar",
+        "detail": "Memberi cengkeraman."
+      },
+      "tail": {
+        "label": "Ekor",
+        "detail": "Membantu berbelok."
+      }
+    },
+    "deepNote": "Punggung yang lentur memperpanjang langkah saat berlari cepat."
+  },
+  "red-kangaroo": {
+    "systemCategory": "Mamalia berkantung",
+    "facts": [
+      {
+        "label": "Lompatan",
+        "value": "Hingga 9 m"
+      },
+      {
+        "label": "Kecepatan",
+        "value": "25–56 km/jam"
+      },
+      {
+        "label": "Bayi",
+        "value": "Kurang dari 1 g"
+      },
+      {
+        "label": "Habitat",
+        "value": "Semak kering Australia"
+      }
+    ],
+    "hotspots": {
+      "tendons": {
+        "label": "Tendon Achilles",
+        "detail": "Menyimpan energi saat mendarat."
+      },
+      "tail": {
+        "label": "Ekor",
+        "detail": "Menopang tubuh."
+      },
+      "pouch": {
+        "label": "Kantung",
+        "detail": "Tempat anak tumbuh."
+      },
+      "forearms": {
+        "label": "Lengan",
+        "detail": "Dijilat untuk mendinginkan tubuh."
+      }
+    },
+    "deepNote": "Ekor ikut mendorong tubuh saat kanguru bergerak perlahan."
+  },
+  "star-nosed-mole": {
+    "systemCategory": "Penggali semiakuatik",
+    "facts": [
+      {
+        "label": "Hidung",
+        "value": "22 tonjolan"
+      },
+      {
+        "label": "Reseptor",
+        "value": "Sekitar 25.000 organ Eimer"
+      },
+      {
+        "label": "Bulu",
+        "value": "Menolak air"
+      },
+      {
+        "label": "Habitat",
+        "value": "Rawa"
+      }
+    ],
+    "hotspots": {
+      "star": {
+        "label": "Hidung bintang",
+        "detail": "Meraba mangsa."
+      },
+      "paws": {
+        "label": "Kaki depan",
+        "detail": "Menggali tanah."
+      },
+      "coat": {
+        "label": "Bulu halus",
+        "detail": "Memudahkan gerak dalam terowongan."
+      },
+      "tail": {
+        "label": "Ekor",
+        "detail": "Menyimpan lemak."
+      }
+    },
+    "deepNote": "Gelembung udara membantu mengenali bau di bawah air."
+  },
+  "sumatran-orangutan": {
+    "systemCategory": "Mamalia · Hutan",
+    "facts": [
+      {
+        "label": "Jantan",
+        "value": "70–90 kg"
+      },
+      {
+        "label": "Makanan",
+        "value": "Terutama buah"
+      },
+      {
+        "label": "Bersama induk",
+        "value": "7–9 tahun"
+      },
+      {
+        "label": "Habitat",
+        "value": "Tajuk hutan hujan"
+      }
+    ],
+    "hotspots": {
+      "sumatran-orangutan-0": {
+        "label": "Kepala",
+        "detail": "Otak mengingat lokasi buah."
+      },
+      "sumatran-orangutan-1": {
+        "label": "Lengan panjang",
+        "detail": "Menjangkau dahan."
+      },
+      "sumatran-orangutan-2": {
+        "label": "Kaki",
+        "detail": "Ibu jari mencengkeram."
+      },
+      "sumatran-orangutan-3": {
+        "label": "Rambut jingga",
+        "detail": "Melindungi dari hujan."
+      }
+    },
+    "deepNote": "Sebagian orangutan menggunakan ranting untuk mengambil biji dari buah berduri."
+  },
+  "bornean-orangutan": {
+    "systemCategory": "Mamalia · Hutan",
+    "facts": [
+      {
+        "label": "Jantan",
+        "value": "50–100 kg"
+      },
+      {
+        "label": "Makanan",
+        "value": "Buah, daun dan kulit kayu"
+      },
+      {
+        "label": "Sarang",
+        "value": "Hampir tiap malam baru"
+      },
+      {
+        "label": "Habitat",
+        "value": "Hutan rawa dan dataran rendah"
+      }
+    ],
+    "hotspots": {
+      "bornean-orangutan-0": {
+        "label": "Bantalan pipi",
+        "detail": "Melebar pada sebagian jantan."
+      },
+      "bornean-orangutan-1": {
+        "label": "Kantung tenggorokan",
+        "detail": "Memperkuat panggilan."
+      },
+      "bornean-orangutan-2": {
+        "label": "Lengan kuat",
+        "detail": "Menahan berat tubuh."
+      },
+      "bornean-orangutan-3": {
+        "label": "Kaki",
+        "detail": "Mengait dahan."
+      }
+    },
+    "deepNote": "Panggilan panjang jantan dapat terdengar lebih dari satu kilometer."
+  },
+  "asian-elephant": {
+    "systemCategory": "Mamalia · Hutan",
+    "facts": [
+      {
+        "label": "Berat",
+        "value": "2.000–5.000 kg"
+      },
+      {
+        "label": "Kehamilan",
+        "value": "18–22 bulan"
+      },
+      {
+        "label": "Makanan",
+        "value": "Rumput, kulit kayu dan buah"
+      },
+      {
+        "label": "Ujung belalai",
+        "value": "Satu tonjolan"
+      }
+    ],
+    "hotspots": {
+      "asian-elephant-0": {
+        "label": "Dahi",
+        "detail": "Membentuk dua kubah."
+      },
+      "asian-elephant-1": {
+        "label": "Belalai",
+        "detail": "Gabungan hidung dan bibir atas."
+      },
+      "asian-elephant-2": {
+        "label": "Telinga",
+        "detail": "Lebih kecil dari telinga gajah Afrika."
+      },
+      "asian-elephant-3": {
+        "label": "Telapak kaki",
+        "detail": "Bantalan menyebarkan beban."
+      }
+    },
+    "deepNote": "Banyak gajah Asia betina tidak memiliki gading yang terlihat."
+  },
+  "javan-rhinoceros": {
+    "systemCategory": "Mamalia · Hutan",
+    "facts": [
+      {
+        "label": "Cula",
+        "value": "Biasanya satu"
+      },
+      {
+        "label": "Habitat",
+        "value": "Ujung Kulon"
+      },
+      {
+        "label": "Makanan",
+        "value": "Daun, tunas dan buah jatuh"
+      },
+      {
+        "label": "Populasi",
+        "value": "Kurang dari 100"
+      }
+    ],
+    "hotspots": {
+      "javan-rhinoceros-0": {
+        "label": "Cula tunggal",
+        "detail": "Sangat kecil pada betina."
+      },
+      "javan-rhinoceros-1": {
+        "label": "Bibir atas",
+        "detail": "Mengait ranting."
+      },
+      "javan-rhinoceros-2": {
+        "label": "Kulit berlipat",
+        "detail": "Menyerupai zirah."
+      },
+      "javan-rhinoceros-3": {
+        "label": "Kaki",
+        "detail": "Tiga jari pada tiap kaki."
+      }
+    },
+    "deepNote": "Satu bencana bisa berdampak besar karena seluruh populasi liar tinggal di satu wilayah."
+  },
+  "giant-panda": {
+    "systemCategory": "Mamalia · Pegunungan",
+    "facts": [
+      {
+        "label": "Berat",
+        "value": "70–120 kg"
+      },
+      {
+        "label": "Makanan",
+        "value": "Bambu"
+      },
+      {
+        "label": "Bayi",
+        "value": "Sekitar 100 g"
+      },
+      {
+        "label": "Makan",
+        "value": "Berjam-jam sehari"
+      }
+    ],
+    "hotspots": {
+      "giant-panda-0": {
+        "label": "Rahang kuat",
+        "detail": "Meremukkan batang."
+      },
+      "giant-panda-1": {
+        "label": "Ibu jari semu",
+        "detail": "Tulang pergelangan menjepit bambu."
+      },
+      "giant-panda-2": {
+        "label": "Bulu",
+        "detail": "Dua warna yang kontras."
+      },
+      "giant-panda-3": {
+        "label": "Cakar",
+        "detail": "Membantu memanjat."
+      }
+    },
+    "deepNote": "Panda harus makan banyak karena hanya menyerap sedikit energi dari bambu."
+  },
+  "snow-leopard": {
+    "systemCategory": "Mamalia · Pegunungan",
+    "facts": [
+      {
+        "label": "Berat",
+        "value": "25–55 kg"
+      },
+      {
+        "label": "Ketinggian",
+        "value": "3.000–4.500 m"
+      },
+      {
+        "label": "Mangsa",
+        "value": "Domba dan kambing liar"
+      },
+      {
+        "label": "Ekor",
+        "value": "Hampir sepanjang tubuh"
+      }
+    ],
+    "hotspots": {
+      "snow-leopard-0": {
+        "label": "Rongga hidung",
+        "detail": "Menghangatkan udara."
+      },
+      "snow-leopard-1": {
+        "label": "Bulu berbintik",
+        "detail": "Menyatu dengan batu."
+      },
+      "snow-leopard-2": {
+        "label": "Telapak lebar",
+        "detail": "Menopang tubuh di salju."
+      },
+      "snow-leopard-3": {
+        "label": "Ekor tebal",
+        "detail": "Menghangatkan wajah."
+      }
+    },
+    "deepNote": "Ekor membantu menjaga keseimbangan saat melompati celah tebing."
+  },
+  "proboscis-monkey": {
+    "systemCategory": "Mamalia · Lahan basah",
+    "facts": [
+      {
+        "label": "Jantan",
+        "value": "16–24 kg"
+      },
+      {
+        "label": "Makanan",
+        "value": "Daun, biji dan buah muda"
+      },
+      {
+        "label": "Habitat",
+        "value": "Hutan bakau dan tepi sungai"
+      },
+      {
+        "label": "Asal",
+        "value": "Kalimantan"
+      }
+    ],
+    "hotspots": {
+      "proboscis-monkey-0": {
+        "label": "Hidung besar",
+        "detail": "Memperkuat suara."
+      },
+      "proboscis-monkey-1": {
+        "label": "Perut buncit",
+        "detail": "Lambung beruang banyak mencerna daun."
+      },
+      "proboscis-monkey-2": {
+        "label": "Jari berselaput",
+        "detail": "Membantu berenang."
+      },
+      "proboscis-monkey-3": {
+        "label": "Ekor panjang",
+        "detail": "Menjaga keseimbangan."
+      }
+    },
+    "deepNote": "Mikroba dalam lambung membantu menguraikan bagian daun yang keras."
+  },
+  "lowland-anoa": {
+    "systemCategory": "Mamalia · Hutan",
+    "facts": [
+      {
+        "label": "Tinggi bahu",
+        "value": "Di bawah 1 m"
+      },
+      {
+        "label": "Makanan",
+        "value": "Daun, rumput dan buah"
+      },
+      {
+        "label": "Anak",
+        "value": "Biasanya satu"
+      },
+      {
+        "label": "Asal",
+        "value": "Sulawesi dan Buton"
+      }
+    ],
+    "hotspots": {
+      "lowland-anoa-0": {
+        "label": "Tanduk lurus",
+        "detail": "Mengarah ke belakang."
+      },
+      "lowland-anoa-1": {
+        "label": "Bulu gelap",
+        "detail": "Menyamarkan tubuh."
+      },
+      "lowland-anoa-2": {
+        "label": "Kaki pendek",
+        "detail": "Memudahkan gerak dalam semak."
+      },
+      "lowland-anoa-3": {
+        "label": "Ekor pendek",
+        "detail": "Sesuai ukuran tubuh."
+      }
+    },
+    "deepNote": "Anoa dataran rendah dan anoa pegunungan sulit dibedakan di hutan."
+  },
+  "sulawesi-babirusa": {
+    "systemCategory": "Mamalia · Hutan",
+    "facts": [
+      {
+        "label": "Berat",
+        "value": "Hingga 100 kg"
+      },
+      {
+        "label": "Makanan",
+        "value": "Buah, daun dan akar"
+      },
+      {
+        "label": "Anak",
+        "value": "1–2"
+      },
+      {
+        "label": "Sebaran",
+        "value": "Sulawesi dan sekitarnya"
+      }
+    ],
+    "hotspots": {
+      "sulawesi-babirusa-0": {
+        "label": "Taring melengkung",
+        "detail": "Menembus kulit moncong."
+      },
+      "sulawesi-babirusa-1": {
+        "label": "Taring bawah",
+        "detail": "Tumbuh panjang."
+      },
+      "sulawesi-babirusa-2": {
+        "label": "Kulit kelabu",
+        "detail": "Berkerut dan jarang berambut."
+      },
+      "sulawesi-babirusa-3": {
+        "label": "Kaki",
+        "detail": "Ramping dibanding babi lain."
+      }
+    },
+    "deepNote": "Taring atas jantan tumbuh ke arah atas lalu melengkung ke belakang."
+  },
+  "bactrian-camel": {
+    "systemCategory": "Mamalia · Gurun",
+    "facts": [
+      {
+        "label": "Berat",
+        "value": "300–700 kg"
+      },
+      {
+        "label": "Punuk",
+        "value": "Dua"
+      },
+      {
+        "label": "Iklim",
+        "value": "Panas hingga sangat dingin"
+      },
+      {
+        "label": "Manfaat",
+        "value": "Angkutan, wol dan susu"
+      }
+    ],
+    "hotspots": {
+      "bactrian-camel-0": {
+        "label": "Lubang hidung",
+        "detail": "Dapat menutup saat berpasir."
+      },
+      "bactrian-camel-1": {
+        "label": "Punuk",
+        "detail": "Menyimpan lemak."
+      },
+      "bactrian-camel-2": {
+        "label": "Bulu tebal",
+        "detail": "Luruh pada musim panas."
+      },
+      "bactrian-camel-3": {
+        "label": "Telapak lebar",
+        "detail": "Menapak di pasir dan batu."
+      }
+    },
+    "deepNote": "Lemak di dalam punuk menjadi cadangan energi saat makanan langka."
+  },
+  "red-panda": {
+    "systemCategory": "Mamalia · Pegunungan",
+    "facts": [
+      {
+        "label": "Berat",
+        "value": "3–6 kg"
+      },
+      {
+        "label": "Makanan",
+        "value": "Bambu"
+      },
+      {
+        "label": "Aktif",
+        "value": "Fajar dan senja"
+      },
+      {
+        "label": "Sebaran",
+        "value": "Himalaya hingga Tiongkok"
+      }
+    ],
+    "hotspots": {
+      "red-panda-0": {
+        "label": "Wajah",
+        "detail": "Pola putih khas tiap individu."
+      },
+      "red-panda-1": {
+        "label": "Ibu jari semu",
+        "detail": "Menjepit batang."
+      },
+      "red-panda-2": {
+        "label": "Bulu merah",
+        "detail": "Membaur dengan dahan berlumut."
+      },
+      "red-panda-3": {
+        "label": "Ekor bercincin",
+        "detail": "Menjaga keseimbangan."
+      }
+    },
+    "deepNote": "Panda merah dapat turun dari pohon dengan kepala lebih dulu."
+  },
+  "reticulated-python": {
+    "systemCategory": "Reptil · Hutan",
+    "facts": [
+      {
+        "label": "Panjang",
+        "value": "3–6 m"
+      },
+      {
+        "label": "Telur",
+        "value": "Puluhan"
+      },
+      {
+        "label": "Makanan",
+        "value": "Mamalia dan burung"
+      },
+      {
+        "label": "Habitat",
+        "value": "Hutan dan sungai"
+      }
+    ],
+    "hotspots": {
+      "reticulated-python-0": {
+        "label": "Lubang sensor",
+        "detail": "Mendeteksi panas."
+      },
+      "reticulated-python-1": {
+        "label": "Pola jala",
+        "detail": "Menyamarkan tubuh."
+      },
+      "reticulated-python-2": {
+        "label": "Lidah bercabang",
+        "detail": "Mengumpulkan partikel bau."
+      },
+      "reticulated-python-3": {
+        "label": "Ekor",
+        "detail": "Mengait dahan."
+      }
+    },
+    "deepNote": "Betina melingkari telurnya dan dapat menggerakkan otot untuk menghasilkan panas."
+  },
+  "silvery-gibbon": {
+    "systemCategory": "Mamalia · Hutan",
+    "facts": [
+      {
+        "label": "Berat",
+        "value": "5–9 kg"
+      },
+      {
+        "label": "Keluarga",
+        "value": "Pasangan dan anak"
+      },
+      {
+        "label": "Makanan",
+        "value": "Buah dan daun"
+      },
+      {
+        "label": "Asal",
+        "value": "Jawa bagian barat dan tengah"
+      }
+    ],
+    "hotspots": {
+      "silvery-gibbon-0": {
+        "label": "Wajah hitam",
+        "detail": "Dikelilingi bulu pucat."
+      },
+      "silvery-gibbon-1": {
+        "label": "Lengan panjang",
+        "detail": "Berayun antardahan."
+      },
+      "silvery-gibbon-2": {
+        "label": "Bulu abu-abu",
+        "detail": "Halus dan rapat."
+      },
+      "silvery-gibbon-3": {
+        "label": "Punggung bawah",
+        "detail": "Tidak memiliki ekor."
+      }
+    },
+    "deepNote": "Panggilan panjang betina menandai wilayah keluarga."
+  },
+  "lion": {
+    "systemCategory": "Mamalia · Padang rumput",
+    "facts": [
+      {
+        "label": "Jantan",
+        "value": "150–225 kg"
+      },
+      {
+        "label": "Jangkauan auman",
+        "value": "Hingga 8 km"
+      },
+      {
+        "label": "Istirahat",
+        "value": "Hingga 20 jam sehari"
+      },
+      {
+        "label": "Habitat",
+        "value": "Sabana dan hutan kering"
+      }
+    ],
+    "hotspots": {
+      "lion-0": {
+        "label": "Surai",
+        "detail": "Menandakan kedewasaan jantan."
+      },
+      "lion-1": {
+        "label": "Cakar",
+        "detail": "Ditarik masuk agar tetap tajam."
+      },
+      "lion-2": {
+        "label": "Bulu cokelat muda",
+        "detail": "Menyatu dengan rumput kering."
+      },
+      "lion-3": {
+        "label": "Ujung ekor",
+        "detail": "Jumbai gelap dapat menjadi isyarat."
+      }
+    },
+    "deepNote": "Anak singa lahir dengan bintik yang memudar saat dewasa.",
+    "description": "Singa hidup dalam kawanan yang terdiri dari beberapa betina berkerabat, anak-anaknya, dan satu atau beberapa jantan. Mereka sering bekerja sama memburu hewan pemakan rumput.",
+    "funFact": "Lidah singa ditutupi tonjolan kasar yang membantu mengikis daging dari tulang."
+  },
+  "hippopotamus": {
+    "systemCategory": "Mamalia · Air tawar",
+    "facts": [
+      {
+        "label": "Berat",
+        "value": "1.300–1.800 kg atau lebih"
+      },
+      {
+        "label": "Merumput",
+        "value": "Malam hari"
+      },
+      {
+        "label": "Kecepatan",
+        "value": "Hingga 30 km/jam"
+      },
+      {
+        "label": "Kehamilan",
+        "value": "8 bulan"
+      }
+    ],
+    "hotspots": {
+      "hippopotamus-0": {
+        "label": "Mata dan hidung",
+        "detail": "Tetap di atas air saat berendam."
+      },
+      "hippopotamus-1": {
+        "label": "Taring besar",
+        "detail": "Digunakan saat bertarung."
+      },
+      "hippopotamus-2": {
+        "label": "Cairan kulit",
+        "detail": "Melindungi dari sinar matahari."
+      },
+      "hippopotamus-3": {
+        "label": "Kaki kokoh",
+        "detail": "Menapak di dasar sungai."
+      }
+    },
+    "deepNote": "Saat tidur di air, kuda nil dapat naik ke permukaan untuk bernapas."
+  },
+  "eastern-gorilla": {
+    "systemCategory": "Mamalia · Pegunungan",
+    "facts": [
+      {
+        "label": "Jantan",
+        "value": "160–200 kg"
+      },
+      {
+        "label": "Makanan",
+        "value": "Tumbuhan"
+      },
+      {
+        "label": "Sarang",
+        "value": "Baru tiap malam"
+      },
+      {
+        "label": "Sebaran",
+        "value": "RD Kongo, Uganda, Rwanda"
+      }
+    ],
+    "hotspots": {
+      "eastern-gorilla-0": {
+        "label": "Puncak kepala",
+        "detail": "Tempat melekat otot rahang."
+      },
+      "eastern-gorilla-1": {
+        "label": "Punggung perak",
+        "detail": "Tanda jantan dewasa."
+      },
+      "eastern-gorilla-2": {
+        "label": "Buku jari",
+        "detail": "Menopang tubuh saat berjalan."
+      },
+      "eastern-gorilla-3": {
+        "label": "Perut besar",
+        "detail": "Mencerna banyak serat."
+      }
+    },
+    "deepNote": "Perlindungan habitat membantu populasi gorila gunung pulih."
+  },
+  "chimpanzee": {
+    "systemCategory": "Mamalia · Hutan",
+    "facts": [
+      {
+        "label": "Berat",
+        "value": "30–60 kg"
+      },
+      {
+        "label": "Komunitas",
+        "value": "20–150 ekor"
+      },
+      {
+        "label": "Makanan",
+        "value": "Buah, daun, serangga dan daging"
+      },
+      {
+        "label": "Kehamilan",
+        "value": "8 bulan"
+      }
+    ],
+    "hotspots": {
+      "chimpanzee-0": {
+        "label": "Wajah",
+        "detail": "Ekspresi menyampaikan perasaan."
+      },
+      "chimpanzee-1": {
+        "label": "Tangan",
+        "detail": "Membentuk alat dari ranting."
+      },
+      "chimpanzee-2": {
+        "label": "Rambut hitam",
+        "detail": "Wajah relatif tidak berambut."
+      },
+      "chimpanzee-3": {
+        "label": "Kaki",
+        "detail": "Mencengkeram dahan."
+      }
+    },
+    "deepNote": "Kebiasaan memecah kacang dengan batu dipelajari dari anggota kelompok."
+  },
+  "plains-zebra": {
+    "systemCategory": "Mamalia · Padang rumput",
+    "facts": [
+      {
+        "label": "Berat",
+        "value": "175–385 kg"
+      },
+      {
+        "label": "Kecepatan",
+        "value": "Hingga 60 km/jam"
+      },
+      {
+        "label": "Kehamilan",
+        "value": "12–13 bulan"
+      },
+      {
+        "label": "Anak",
+        "value": "Berjalan dalam satu jam"
+      }
+    ],
+    "hotspots": {
+      "plains-zebra-0": {
+        "label": "Telinga",
+        "detail": "Berputar mengikuti suara."
+      },
+      "plains-zebra-1": {
+        "label": "Surai tegak",
+        "detail": "Pola belang berlanjut ke surai."
+      },
+      "plains-zebra-2": {
+        "label": "Belang",
+        "detail": "Unik pada setiap zebra."
+      },
+      "plains-zebra-3": {
+        "label": "Kuku tunggal",
+        "detail": "Satu jari menahan beban tiap kaki."
+      }
+    },
+    "deepNote": "Pola belang menyulitkan sebagian lalat penggigit untuk hinggap."
+  },
+  "black-rhinoceros": {
+    "systemCategory": "Mamalia · Padang rumput",
+    "facts": [
+      {
+        "label": "Berat",
+        "value": "800–1.400 kg"
+      },
+      {
+        "label": "Cula",
+        "value": "Dua"
+      },
+      {
+        "label": "Kecepatan",
+        "value": "Hingga 50 km/jam"
+      },
+      {
+        "label": "Kehamilan",
+        "value": "15–16 bulan"
+      }
+    ],
+    "hotspots": {
+      "black-rhinoceros-0": {
+        "label": "Cula",
+        "detail": "Tersusun dari keratin."
+      },
+      "black-rhinoceros-1": {
+        "label": "Bibir berkait",
+        "detail": "Memetik daun."
+      },
+      "black-rhinoceros-2": {
+        "label": "Kulit tebal",
+        "detail": "Lumpur membantu melindunginya."
+      },
+      "black-rhinoceros-3": {
+        "label": "Kaki",
+        "detail": "Memiliki tiga jari."
+      }
+    },
+    "deepNote": "Cula tersusun dari protein yang juga membentuk kuku dan rambut."
+  },
+  "nile-crocodile": {
+    "systemCategory": "Reptil · Air tawar",
+    "facts": [
+      {
+        "label": "Panjang",
+        "value": "3–5 m"
+      },
+      {
+        "label": "Telur",
+        "value": "25–80"
+      },
+      {
+        "label": "Jenis kelamin",
+        "value": "Dipengaruhi suhu sarang"
+      },
+      {
+        "label": "Mangsa",
+        "value": "Ikan, mamalia dan burung"
+      }
+    ],
+    "hotspots": {
+      "nile-crocodile-0": {
+        "label": "Rahang",
+        "detail": "Peka terhadap riak air."
+      },
+      "nile-crocodile-1": {
+        "label": "Gigi kerucut",
+        "detail": "Menahan mangsa."
+      },
+      "nile-crocodile-2": {
+        "label": "Sisik keras",
+        "detail": "Melindungi punggung."
+      },
+      "nile-crocodile-3": {
+        "label": "Ekor kuat",
+        "detail": "Mendorong tubuh di air."
+      }
+    },
+    "deepNote": "Anak buaya memanggil induknya dari dalam telur menjelang menetas."
+  },
+  "ring-tailed-lemur": {
+    "systemCategory": "Mamalia · Hutan",
+    "facts": [
+      {
+        "label": "Berat",
+        "value": "2–3 kg"
+      },
+      {
+        "label": "Kelompok",
+        "value": "10–25 ekor"
+      },
+      {
+        "label": "Makanan",
+        "value": "Buah dan daun"
+      },
+      {
+        "label": "Asal",
+        "value": "Madagaskar selatan"
+      }
+    ],
+    "hotspots": {
+      "ring-tailed-lemur-0": {
+        "label": "Hidung basah",
+        "detail": "Peka terhadap bau."
+      },
+      "ring-tailed-lemur-1": {
+        "label": "Kelenjar bau",
+        "detail": "Menghasilkan penanda aroma."
+      },
+      "ring-tailed-lemur-2": {
+        "label": "Bulu abu-abu",
+        "detail": "Menutupi punggung."
+      },
+      "ring-tailed-lemur-3": {
+        "label": "Ekor belang",
+        "detail": "Ditegakkan agar mudah diikuti."
+      }
+    },
+    "deepNote": "Jantan mengibaskan ekor beraroma untuk menantang pesaing."
+  },
+  "meerkat": {
+    "systemCategory": "Mamalia · Gurun",
+    "facts": [
+      {
+        "label": "Berat",
+        "value": "0,6–1 kg"
+      },
+      {
+        "label": "Kelompok",
+        "value": "Hingga 30 ekor"
+      },
+      {
+        "label": "Makanan",
+        "value": "Serangga dan kalajengking"
+      },
+      {
+        "label": "Habitat",
+        "value": "Afrika bagian selatan"
+      }
+    ],
+    "hotspots": {
+      "meerkat-0": {
+        "label": "Sekitar mata",
+        "detail": "Warna gelap mengurangi silau."
+      },
+      "meerkat-1": {
+        "label": "Cakar",
+        "detail": "Menggali liang."
+      },
+      "meerkat-2": {
+        "label": "Bulu perut",
+        "detail": "Tipis agar mudah menyerap panas."
+      },
+      "meerkat-3": {
+        "label": "Ekor",
+        "detail": "Menopang saat berdiri."
+      }
+    },
+    "deepNote": "Suara peringatan berbeda untuk bahaya dari udara dan darat."
+  },
+  "okapi": {
+    "systemCategory": "Mamalia · Hutan",
+    "facts": [
+      {
+        "label": "Berat",
+        "value": "200–350 kg"
+      },
+      {
+        "label": "Lidah",
+        "value": "35–45 cm"
+      },
+      {
+        "label": "Makanan",
+        "value": "Daun, tunas dan jamur"
+      },
+      {
+        "label": "Asal",
+        "value": "RD Kongo"
+      }
+    ],
+    "hotspots": {
+      "okapi-0": {
+        "label": "Lidah gelap",
+        "detail": "Menjangkau daun."
+      },
+      "okapi-1": {
+        "label": "Tanduk kecil",
+        "detail": "Tertutup kulit."
+      },
+      "okapi-2": {
+        "label": "Bulu halus",
+        "detail": "Membaur dengan hutan."
+      },
+      "okapi-3": {
+        "label": "Kaki belang",
+        "detail": "Menyamarkan bentuk kaki."
+      }
+    },
+    "deepNote": "Lidah panjang membantu okapi memetik daun dari ranting."
+  },
+  "brown-bear": {
+    "systemCategory": "Mamalia · Hutan",
+    "facts": [
+      {
+        "label": "Berat",
+        "value": "80–600 kg"
+      },
+      {
+        "label": "Makanan",
+        "value": "Beri, ikan, akar dan daging"
+      },
+      {
+        "label": "Musim dingin",
+        "value": "Berbulan-bulan tanpa makan"
+      },
+      {
+        "label": "Anak",
+        "value": "1–3"
+      }
+    ],
+    "hotspots": {
+      "brown-bear-0": {
+        "label": "Hidung",
+        "detail": "Penciuman tajam."
+      },
+      "brown-bear-1": {
+        "label": "Bahu",
+        "detail": "Otot besar untuk menggali."
+      },
+      "brown-bear-2": {
+        "label": "Cakar panjang",
+        "detail": "Membongkar tanah."
+      },
+      "brown-bear-3": {
+        "label": "Bulu dan lemak",
+        "detail": "Menahan panas."
+      }
+    },
+    "deepNote": "Cadangan lemak menjadi sumber energi saat beruang lama beristirahat."
+  },
+  "grey-wolf": {
+    "systemCategory": "Mamalia · Hutan",
+    "facts": [
+      {
+        "label": "Berat",
+        "value": "25–60 kg"
+      },
+      {
+        "label": "Kawanan",
+        "value": "Pasangan dan anak"
+      },
+      {
+        "label": "Anak",
+        "value": "4–6"
+      },
+      {
+        "label": "Komunikasi",
+        "value": "Lolongan, sikap dan bau"
+      }
+    ],
+    "hotspots": {
+      "grey-wolf-0": {
+        "label": "Telinga dan hidung",
+        "detail": "Melacak mangsa."
+      },
+      "grey-wolf-1": {
+        "label": "Rahang kuat",
+        "detail": "Mencengkeram makanan."
+      },
+      "grey-wolf-2": {
+        "label": "Bulu ganda",
+        "detail": "Melindungi dari dingin."
+      },
+      "grey-wolf-3": {
+        "label": "Kaki panjang",
+        "detail": "Menempuh jarak jauh."
+      }
+    },
+    "deepNote": "Lolongan membantu kawanan saling menemukan."
+  },
+  "iberian-lynx": {
+    "systemCategory": "Mamalia · Hutan",
+    "facts": [
+      {
+        "label": "Berat",
+        "value": "8–15 kg"
+      },
+      {
+        "label": "Mangsa",
+        "value": "Kelinci"
+      },
+      {
+        "label": "Anak",
+        "value": "2–3"
+      },
+      {
+        "label": "Asal",
+        "value": "Semenanjung Iberia"
+      }
+    ],
+    "hotspots": {
+      "iberian-lynx-0": {
+        "label": "Jumbai telinga",
+        "detail": "Berwarna hitam."
+      },
+      "iberian-lynx-1": {
+        "label": "Janggut",
+        "detail": "Bulu panjang di pipi."
+      },
+      "iberian-lynx-2": {
+        "label": "Bulu tutul",
+        "detail": "Kamuflase di semak."
+      },
+      "iberian-lynx-3": {
+        "label": "Ekor pendek",
+        "detail": "Ujungnya hitam."
+      }
+    },
+    "deepNote": "Jumlah kelinci sangat memengaruhi ketersediaan makanan bagi lynx."
+  },
+  "european-bison": {
+    "systemCategory": "Mamalia · Hutan",
+    "facts": [
+      {
+        "label": "Berat",
+        "value": "400–900 kg"
+      },
+      {
+        "label": "Makanan",
+        "value": "Rumput, daun dan kulit kayu"
+      },
+      {
+        "label": "Anak",
+        "value": "Biasanya satu"
+      },
+      {
+        "label": "Pelepasliaran",
+        "value": "Sejak 1950-an"
+      }
+    ],
+    "hotspots": {
+      "european-bison-0": {
+        "label": "Tanduk pendek",
+        "detail": "Melengkung ke dalam."
+      },
+      "european-bison-1": {
+        "label": "Bahu tinggi",
+        "detail": "Menopang kepala."
+      },
+      "european-bison-2": {
+        "label": "Bulu tebal",
+        "detail": "Melindungi dari dingin."
+      },
+      "european-bison-3": {
+        "label": "Kaki kuat",
+        "detail": "Menopang tubuh besar."
+      }
+    },
+    "deepNote": "Penangkaran memungkinkan bison Eropa kembali hidup di alam."
+  },
+  "european-hedgehog": {
+    "systemCategory": "Mamalia · Padang rumput",
+    "facts": [
+      {
+        "label": "Duri",
+        "value": "5.000–7.000"
+      },
+      {
+        "label": "Jelajah malam",
+        "value": "1–2 km"
+      },
+      {
+        "label": "Musim dingin",
+        "value": "Hibernasi"
+      },
+      {
+        "label": "Bayi",
+        "value": "Duri masih lunak"
+      }
+    ],
+    "hotspots": {
+      "european-hedgehog-0": {
+        "label": "Moncong",
+        "detail": "Mencium makanan."
+      },
+      "european-hedgehog-1": {
+        "label": "Duri",
+        "detail": "Menghalangi pemangsa."
+      },
+      "european-hedgehog-2": {
+        "label": "Otot kulit",
+        "detail": "Menggulung tubuh."
+      },
+      "european-hedgehog-3": {
+        "label": "Kaki pendek",
+        "detail": "Menyusuri semak."
+      }
+    },
+    "deepNote": "Duri yang lunak saat lahir kemudian mengeras."
+  },
+  "red-fox": {
+    "systemCategory": "Mamalia · Hutan",
+    "facts": [
+      {
+        "label": "Berat",
+        "value": "3–8 kg"
+      },
+      {
+        "label": "Makanan",
+        "value": "Hewan kecil, buah dan sisa makanan"
+      },
+      {
+        "label": "Anak",
+        "value": "4–6"
+      },
+      {
+        "label": "Sebaran",
+        "value": "Belahan Bumi utara"
+      }
+    ],
+    "hotspots": {
+      "red-fox-0": {
+        "label": "Telinga",
+        "detail": "Mendengar gerak mangsa."
+      },
+      "red-fox-1": {
+        "label": "Kaki ramping",
+        "detail": "Melangkah pelan."
+      },
+      "red-fox-2": {
+        "label": "Bulu merah",
+        "detail": "Menutupi punggung."
+      },
+      "red-fox-3": {
+        "label": "Ekor lebat",
+        "detail": "Menghangatkan tubuh."
+      }
+    },
+    "deepNote": "Pendengaran tajam membantu rubah menemukan hewan kecil yang bersembunyi."
+  },
+  "alpine-ibex": {
+    "systemCategory": "Mamalia · Pegunungan",
+    "facts": [
+      {
+        "label": "Jantan",
+        "value": "70–120 kg"
+      },
+      {
+        "label": "Tanduk",
+        "value": "Hingga 1 m"
+      },
+      {
+        "label": "Ketinggian",
+        "value": "1.800–3.300 m"
+      },
+      {
+        "label": "Anak",
+        "value": "Biasanya satu"
+      }
+    ],
+    "hotspots": {
+      "alpine-ibex-0": {
+        "label": "Tanduk",
+        "detail": "Permukaannya beralur."
+      },
+      "alpine-ibex-1": {
+        "label": "Dada kuat",
+        "detail": "Mendukung pendakian."
+      },
+      "alpine-ibex-2": {
+        "label": "Bulu musim dingin",
+        "detail": "Menahan panas."
+      },
+      "alpine-ibex-3": {
+        "label": "Kuku",
+        "detail": "Menapak di batu terjal."
+      }
+    },
+    "deepNote": "Tepi kuku dan bantalan telapak membantu ibeks berpijak di lereng."
+  },
+  "eurasian-otter": {
+    "systemCategory": "Mamalia · Air tawar",
+    "facts": [
+      {
+        "label": "Berat",
+        "value": "5–12 kg"
+      },
+      {
+        "label": "Menyelam",
+        "value": "Biasanya kurang dari semenit"
+      },
+      {
+        "label": "Anak",
+        "value": "2–3"
+      },
+      {
+        "label": "Bulu",
+        "value": "Sangat rapat"
+      }
+    ],
+    "hotspots": {
+      "eurasian-otter-0": {
+        "label": "Kumis",
+        "detail": "Merasakan gerak air."
+      },
+      "eurasian-otter-1": {
+        "label": "Kaki berselaput",
+        "detail": "Mendayung."
+      },
+      "eurasian-otter-2": {
+        "label": "Bulu rapat",
+        "detail": "Memerangkap udara."
+      },
+      "eurasian-otter-3": {
+        "label": "Ekor tebal",
+        "detail": "Mengarahkan tubuh."
+      }
+    },
+    "deepNote": "Kumis membantu melacak ikan di air keruh."
+  },
+  "american-bison": {
+    "systemCategory": "Mamalia · Padang rumput",
+    "facts": [
+      {
+        "label": "Jantan",
+        "value": "700–1.000 kg"
+      },
+      {
+        "label": "Kecepatan",
+        "value": "Hingga 55 km/jam"
+      },
+      {
+        "label": "Anak",
+        "value": "Cokelat kemerahan"
+      },
+      {
+        "label": "Habitat",
+        "value": "Padang rumput"
+      }
+    ],
+    "hotspots": {
+      "american-bison-0": {
+        "label": "Kepala besar",
+        "detail": "Menyibak salju."
+      },
+      "american-bison-1": {
+        "label": "Punuk bahu",
+        "detail": "Berisi otot kuat."
+      },
+      "american-bison-2": {
+        "label": "Bulu tebal",
+        "detail": "Melindungi dari dingin."
+      },
+      "american-bison-3": {
+        "label": "Ekor",
+        "detail": "Posisi ekor memberi isyarat."
+      }
+    },
+    "deepNote": "Otot bahu yang kuat membantu bison mencari rumput di bawah salju."
+  },
+  "moose": {
+    "systemCategory": "Mamalia · Hutan",
+    "facts": [
+      {
+        "label": "Berat",
+        "value": "300–700 kg"
+      },
+      {
+        "label": "Bentang tanduk",
+        "value": "Hingga 2 m"
+      },
+      {
+        "label": "Makanan",
+        "value": "Ranting dan tumbuhan air"
+      },
+      {
+        "label": "Anak",
+        "value": "1–2"
+      }
+    ],
+    "hotspots": {
+      "moose-0": {
+        "label": "Tanduk lebar",
+        "detail": "Tumbuh pada jantan."
+      },
+      "moose-1": {
+        "label": "Gelambir",
+        "detail": "Menggantung di leher."
+      },
+      "moose-2": {
+        "label": "Rambut berongga",
+        "detail": "Menahan udara."
+      },
+      "moose-3": {
+        "label": "Kaki panjang",
+        "detail": "Melangkah di rawa."
+      }
+    },
+    "deepNote": "Rambut berongga membantu menjaga panas tubuh."
+  },
+  "raccoon": {
+    "systemCategory": "Mamalia · Hutan",
+    "facts": [
+      {
+        "label": "Berat",
+        "value": "4–9 kg"
+      },
+      {
+        "label": "Makanan",
+        "value": "Beragam"
+      },
+      {
+        "label": "Anak",
+        "value": "2–5"
+      },
+      {
+        "label": "Indra peraba",
+        "value": "Sangat peka"
+      }
+    ],
+    "hotspots": {
+      "raccoon-0": {
+        "label": "Topeng hitam",
+        "detail": "Melingkari mata."
+      },
+      "raccoon-1": {
+        "label": "Jari depan",
+        "detail": "Meraba benda kecil."
+      },
+      "raccoon-2": {
+        "label": "Bulu abu-abu",
+        "detail": "Menahan panas."
+      },
+      "raccoon-3": {
+        "label": "Ekor bercincin",
+        "detail": "Memiliki pita gelap."
+      }
+    },
+    "deepNote": "Jari depan yang peka membantu mengenali makanan di air."
+  },
+  "north-american-beaver": {
+    "systemCategory": "Mamalia · Air tawar",
+    "facts": [
+      {
+        "label": "Berat",
+        "value": "15–30 kg"
+      },
+      {
+        "label": "Menyelam",
+        "value": "Hingga 15 menit"
+      },
+      {
+        "label": "Gigi seri",
+        "value": "Terus tumbuh"
+      },
+      {
+        "label": "Keluarga",
+        "value": "Induk dan anak"
+      }
+    ],
+    "hotspots": {
+      "north-american-beaver-0": {
+        "label": "Gigi jingga",
+        "detail": "Mengerat kayu."
+      },
+      "north-american-beaver-1": {
+        "label": "Kaki depan",
+        "detail": "Memegang ranting."
+      },
+      "north-american-beaver-2": {
+        "label": "Kaki belakang",
+        "detail": "Berselaput untuk berenang."
+      },
+      "north-american-beaver-3": {
+        "label": "Ekor pipih",
+        "detail": "Menepuk air sebagai peringatan."
+      }
+    },
+    "deepNote": "Bendungan memperlambat aliran air dan membentuk kolam."
+  },
+  "puma": {
+    "systemCategory": "Mamalia · Pegunungan",
+    "facts": [
+      {
+        "label": "Berat",
+        "value": "30–100 kg"
+      },
+      {
+        "label": "Lompatan",
+        "value": "Beberapa meter"
+      },
+      {
+        "label": "Anak",
+        "value": "Lahir berbintik"
+      },
+      {
+        "label": "Nama lain",
+        "value": "Singa gunung"
+      }
+    ],
+    "hotspots": {
+      "puma-0": {
+        "label": "Kepala bulat",
+        "detail": "Telinga membulat."
+      },
+      "puma-1": {
+        "label": "Telapak besar",
+        "detail": "Membantu mencengkeram."
+      },
+      "puma-2": {
+        "label": "Kaki belakang",
+        "detail": "Mendorong lompatan."
+      },
+      "puma-3": {
+        "label": "Ekor panjang",
+        "detail": "Menjaga keseimbangan."
+      }
+    },
+    "deepNote": "Bintik anak puma memudar saat tumbuh dewasa."
+  },
+  "american-alligator": {
+    "systemCategory": "Reptil · Lahan basah",
+    "facts": [
+      {
+        "label": "Panjang",
+        "value": "3–4 m"
+      },
+      {
+        "label": "Telur",
+        "value": "35–50"
+      },
+      {
+        "label": "Gigi",
+        "value": "Berganti berkali-kali"
+      },
+      {
+        "label": "Perlindungan",
+        "value": "Sejak 1967"
+      }
+    ],
+    "hotspots": {
+      "american-alligator-0": {
+        "label": "Moncong lebar",
+        "detail": "Berbentuk U."
+      },
+      "american-alligator-1": {
+        "label": "Gigi",
+        "detail": "Menjepit mangsa."
+      },
+      "american-alligator-2": {
+        "label": "Punggung",
+        "detail": "Lempeng keras melindungi tubuh."
+      },
+      "american-alligator-3": {
+        "label": "Ekor",
+        "detail": "Memberi daya dorong."
+      }
+    },
+    "deepNote": "Gigi baru tumbuh menggantikan gigi yang hilang."
+  },
+  "gila-monster": {
+    "systemCategory": "Reptil · Gurun",
+    "facts": [
+      {
+        "label": "Panjang",
+        "value": "Hingga 55 cm"
+      },
+      {
+        "label": "Pola makan",
+        "value": "Jarang makan besar"
+      },
+      {
+        "label": "Bisa",
+        "value": "Dari rahang bawah"
+      },
+      {
+        "label": "Asal",
+        "value": "AS barat daya dan Meksiko"
+      }
+    ],
+    "hotspots": {
+      "gila-monster-0": {
+        "label": "Alur gigi",
+        "detail": "Menyalurkan bisa."
+      },
+      "gila-monster-1": {
+        "label": "Kulit",
+        "detail": "Sisik seperti manik-manik."
+      },
+      "gila-monster-2": {
+        "label": "Cakar",
+        "detail": "Menggali liang."
+      },
+      "gila-monster-3": {
+        "label": "Ekor tebal",
+        "detail": "Menyimpan lemak."
+      }
+    },
+    "deepNote": "Lemak di ekor menjadi cadangan ketika makanan sulit ditemukan."
+  },
+  "jaguar": {
+    "systemCategory": "Mamalia · Hutan",
+    "facts": [
+      {
+        "label": "Berat",
+        "value": "55–100 kg"
+      },
+      {
+        "label": "Gigitan",
+        "value": "Sangat kuat"
+      },
+      {
+        "label": "Anak",
+        "value": "1–4"
+      },
+      {
+        "label": "Sebaran",
+        "value": "Meksiko hingga Argentina"
+      }
+    ],
+    "hotspots": {
+      "jaguar-0": {
+        "label": "Kepala besar",
+        "detail": "Menopang rahang kuat."
+      },
+      "jaguar-1": {
+        "label": "Corak roset",
+        "detail": "Menyamarkan tubuh."
+      },
+      "jaguar-2": {
+        "label": "Kaki kekar",
+        "detail": "Menahan mangsa."
+      },
+      "jaguar-3": {
+        "label": "Ekor",
+        "detail": "Relatif pendek."
+      }
+    },
+    "deepNote": "Motif gelap di tengah roset membantu membedakan jaguar dari macan tutul."
+  },
+  "brown-throated-sloth": {
+    "systemCategory": "Mamalia · Hutan",
+    "facts": [
+      {
+        "label": "Berat",
+        "value": "3,5–5 kg"
+      },
+      {
+        "label": "Cakar",
+        "value": "Tiga tiap kaki"
+      },
+      {
+        "label": "Pencernaan",
+        "value": "Hingga berminggu-minggu"
+      },
+      {
+        "label": "Turun ke tanah",
+        "value": "Sekitar sekali seminggu"
+      }
+    ],
+    "hotspots": {
+      "brown-throated-sloth-0": {
+        "label": "Leher",
+        "detail": "Bergerak leluasa."
+      },
+      "brown-throated-sloth-1": {
+        "label": "Cakar kait",
+        "detail": "Menggantung di dahan."
+      },
+      "brown-throated-sloth-2": {
+        "label": "Bulu",
+        "detail": "Tempat tumbuh alga."
+      },
+      "brown-throated-sloth-3": {
+        "label": "Kaki belakang",
+        "detail": "Kurang kuat di tanah."
+      }
+    },
+    "deepNote": "Alga pada bulu memberi warna kehijauan yang menyatu dengan daun."
+  },
+  "llama": {
+    "systemCategory": "Mamalia · Pegunungan",
+    "facts": [
+      {
+        "label": "Berat",
+        "value": "130–200 kg"
+      },
+      {
+        "label": "Beban",
+        "value": "25–35 kg"
+      },
+      {
+        "label": "Punuk",
+        "value": "Tidak ada"
+      },
+      {
+        "label": "Domestikasi",
+        "value": "Ribuan tahun lalu"
+      }
+    ],
+    "hotspots": {
+      "llama-0": {
+        "label": "Telinga",
+        "detail": "Melengkung seperti pisang."
+      },
+      "llama-1": {
+        "label": "Wol",
+        "detail": "Menjaga kehangatan."
+      },
+      "llama-2": {
+        "label": "Telapak",
+        "detail": "Bantalan lunak."
+      },
+      "llama-3": {
+        "label": "Ekor",
+        "detail": "Pendek."
+      }
+    },
+    "deepNote": "Bantalan kaki membantu llama melintasi jalur berbatu."
+  },
+  "capybara": {
+    "systemCategory": "Mamalia · Lahan basah",
+    "facts": [
+      {
+        "label": "Berat",
+        "value": "35–65 kg"
+      },
+      {
+        "label": "Makanan",
+        "value": "Rumput dan tumbuhan air"
+      },
+      {
+        "label": "Kelompok",
+        "value": "10–20 ekor"
+      },
+      {
+        "label": "Menyelam",
+        "value": "Beberapa menit"
+      }
+    ],
+    "hotspots": {
+      "capybara-0": {
+        "label": "Mata dan hidung",
+        "detail": "Tinggi di kepala."
+      },
+      "capybara-1": {
+        "label": "Gigi seri",
+        "detail": "Terus tumbuh."
+      },
+      "capybara-2": {
+        "label": "Bulu",
+        "detail": "Kasar dan jarang."
+      },
+      "capybara-3": {
+        "label": "Jari kaki",
+        "detail": "Sebagian berselaput."
+      }
+    },
+    "deepNote": "Kapybara dapat melihat dan bernapas saat hampir seluruh tubuh terendam."
+  },
+  "green-anaconda": {
+    "systemCategory": "Reptil · Lahan basah",
+    "facts": [
+      {
+        "label": "Berat",
+        "value": "Bisa lebih dari 90 kg"
+      },
+      {
+        "label": "Betina",
+        "value": "Lebih besar dari jantan"
+      },
+      {
+        "label": "Anak",
+        "value": "Dilahirkan hidup"
+      },
+      {
+        "label": "Bisa",
+        "value": "Tidak ada"
+      }
+    ],
+    "hotspots": {
+      "green-anaconda-0": {
+        "label": "Mata",
+        "detail": "Terletak di atas kepala."
+      },
+      "green-anaconda-1": {
+        "label": "Rahang",
+        "detail": "Lentur saat menelan."
+      },
+      "green-anaconda-2": {
+        "label": "Bercak lonjong",
+        "detail": "Kamuflase di air."
+      },
+      "green-anaconda-3": {
+        "label": "Ekor kuat",
+        "detail": "Membantu berenang."
+      }
+    },
+    "deepNote": "Posisi mata membantu mengintai dari bawah permukaan air."
+  },
+  "giant-anteater": {
+    "systemCategory": "Mamalia · Padang rumput",
+    "facts": [
+      {
+        "label": "Berat",
+        "value": "30–45 kg"
+      },
+      {
+        "label": "Lidah",
+        "value": "60 cm"
+      },
+      {
+        "label": "Juluran lidah",
+        "value": "Hingga 150 kali/menit"
+      },
+      {
+        "label": "Anak",
+        "value": "Menumpang di punggung induk"
+      }
+    ],
+    "hotspots": {
+      "giant-anteater-0": {
+        "label": "Moncong panjang",
+        "detail": "Menjangkau celah sarang."
+      },
+      "giant-anteater-1": {
+        "label": "Cakar besar",
+        "detail": "Membuka sarang."
+      },
+      "giant-anteater-2": {
+        "label": "Garis bahu",
+        "detail": "Pita hitam bertepi putih."
+      },
+      "giant-anteater-3": {
+        "label": "Ekor lebat",
+        "detail": "Menyelimuti tubuh saat tidur."
+      }
+    },
+    "deepNote": "Lidah lengket menangkap serangga dengan cepat."
+  },
+  "galapagos-tortoise": {
+    "systemCategory": "Reptil · Padang rumput",
+    "facts": [
+      {
+        "label": "Berat",
+        "value": "Sekitar 250 kg atau lebih"
+      },
+      {
+        "label": "Umur",
+        "value": "Lebih dari 100 tahun"
+      },
+      {
+        "label": "Tanpa minum",
+        "value": "Berbulan-bulan"
+      },
+      {
+        "label": "Tempurung",
+        "value": "Kubah atau pelana"
+      }
+    ],
+    "hotspots": {
+      "galapagos-tortoise-0": {
+        "label": "Leher panjang",
+        "detail": "Meraih tumbuhan."
+      },
+      "galapagos-tortoise-1": {
+        "label": "Tempurung",
+        "detail": "Melindungi tubuh."
+      },
+      "galapagos-tortoise-2": {
+        "label": "Kaki besar",
+        "detail": "Menahan beban."
+      },
+      "galapagos-tortoise-3": {
+        "label": "Cadangan air",
+        "detail": "Membantu saat kering."
+      }
+    },
+    "deepNote": "Bentuk tempurung memengaruhi seberapa tinggi leher dapat terangkat."
+  },
+  "koala": {
+    "systemCategory": "Mamalia · Hutan",
+    "facts": [
+      {
+        "label": "Berat",
+        "value": "4–14 kg"
+      },
+      {
+        "label": "Istirahat",
+        "value": "Hingga 20 jam sehari"
+      },
+      {
+        "label": "Dalam kantung",
+        "value": "6 bulan"
+      },
+      {
+        "label": "Makanan",
+        "value": "Daun eukaliptus"
+      }
+    ],
+    "hotspots": {
+      "koala-0": {
+        "label": "Hidung besar",
+        "detail": "Memilih daun lewat bau."
+      },
+      "koala-1": {
+        "label": "Jari berlawanan",
+        "detail": "Menjepit dahan."
+      },
+      "koala-2": {
+        "label": "Bulu tebal",
+        "detail": "Melindungi dari cuaca."
+      },
+      "koala-3": {
+        "label": "Cakar kuat",
+        "detail": "Mencengkeram kulit pohon."
+      }
+    },
+    "deepNote": "Daun yang rendah energi membuat koala banyak beristirahat."
+  },
+  "platypus": {
+    "systemCategory": "Mamalia · Air tawar",
+    "facts": [
+      {
+        "label": "Berat",
+        "value": "0,7–2,4 kg"
+      },
+      {
+        "label": "Telur",
+        "value": "Biasanya dua"
+      },
+      {
+        "label": "Susu",
+        "value": "Keluar melalui kulit"
+      },
+      {
+        "label": "Asal",
+        "value": "Australia timur"
+      }
+    ],
+    "hotspots": {
+      "platypus-0": {
+        "label": "Paruh",
+        "detail": "Mendeteksi sinyal listrik."
+      },
+      "platypus-1": {
+        "label": "Kaki berselaput",
+        "detail": "Mendayung."
+      },
+      "platypus-2": {
+        "label": "Taji jantan",
+        "detail": "Terletak di pergelangan kaki."
+      },
+      "platypus-3": {
+        "label": "Ekor pipih",
+        "detail": "Menyimpan lemak."
+      }
+    },
+    "deepNote": "Paruh membantu menemukan mangsa ketika mata tertutup di dalam air."
+  },
+  "tasmanian-devil": {
+    "systemCategory": "Mamalia · Hutan",
+    "facts": [
+      {
+        "label": "Berat",
+        "value": "6–14 kg"
+      },
+      {
+        "label": "Makanan",
+        "value": "Bangkai dan hewan kecil"
+      },
+      {
+        "label": "Anak",
+        "value": "Hingga empat dalam kantung"
+      },
+      {
+        "label": "Asal",
+        "value": "Tasmania"
+      }
+    ],
+    "hotspots": {
+      "tasmanian-devil-0": {
+        "label": "Rahang kuat",
+        "detail": "Meremukkan tulang."
+      },
+      "tasmanian-devil-1": {
+        "label": "Dada",
+        "detail": "Memiliki bercak putih."
+      },
+      "tasmanian-devil-2": {
+        "label": "Bulu hitam",
+        "detail": "Menyamarkan tubuh saat gelap."
+      },
+      "tasmanian-devil-3": {
+        "label": "Ekor",
+        "detail": "Menyimpan lemak."
+      }
+    },
+    "deepNote": "Sebagai pemakan bangkai, hewan ini membantu membersihkan sisa hewan mati."
+  },
+  "goodfellows-tree-kangaroo": {
+    "systemCategory": "Mamalia · Hutan",
+    "facts": [
+      {
+        "label": "Berat",
+        "value": "7–9 kg"
+      },
+      {
+        "label": "Makanan",
+        "value": "Daun dan buah"
+      },
+      {
+        "label": "Anak",
+        "value": "Satu dalam kantung"
+      },
+      {
+        "label": "Asal",
+        "value": "Papua"
+      }
+    ],
+    "hotspots": {
+      "goodfellows-tree-kangaroo-0": {
+        "label": "Telinga",
+        "detail": "Membulat di sisi wajah."
+      },
+      "goodfellows-tree-kangaroo-1": {
+        "label": "Lengan kuat",
+        "detail": "Menarik tubuh ke dahan."
+      },
+      "goodfellows-tree-kangaroo-2": {
+        "label": "Punggung",
+        "detail": "Bergaris terang."
+      },
+      "goodfellows-tree-kangaroo-3": {
+        "label": "Ekor panjang",
+        "detail": "Menjaga keseimbangan."
+      }
+    },
+    "deepNote": "Lengan kuat dan ekor panjang membantu kanguru berpindah antardahan."
+  },
+  "polar-bear": {
+    "systemCategory": "Mamalia · Kutub",
+    "facts": [
+      {
+        "label": "Jantan",
+        "value": "350–700 kg"
+      },
+      {
+        "label": "Mangsa",
+        "value": "Anjing laut"
+      },
+      {
+        "label": "Penciuman",
+        "value": "Menembus lapisan salju"
+      },
+      {
+        "label": "Anak",
+        "value": "Biasanya dua"
+      }
+    ],
+    "hotspots": {
+      "polar-bear-0": {
+        "label": "Hidung",
+        "detail": "Melacak anjing laut."
+      },
+      "polar-bear-1": {
+        "label": "Telapak besar",
+        "detail": "Menyebarkan beban di es."
+      },
+      "polar-bear-2": {
+        "label": "Rambut berongga",
+        "detail": "Menahan panas."
+      },
+      "polar-bear-3": {
+        "label": "Bantalan kasar",
+        "detail": "Mencengkeram es."
+      }
+    },
+    "deepNote": "Telapak yang lebar juga membantu mendayung saat berenang."
+  },
+  "blue-whale": {
+    "systemCategory": "Mamalia laut · Cetacea",
+    "facts": [
+      {
+        "label": "Panjang",
+        "value": "24–30 m"
+      },
+      {
+        "label": "Berat",
+        "value": "130–180 ton"
+      },
+      {
+        "label": "Detak jantung",
+        "value": "2–33 kali/menit"
+      },
+      {
+        "label": "Intensitas suara",
+        "value": "Hingga 188 dB di air"
+      },
+      {
+        "label": "Konsumsi kril",
+        "value": "Hingga 4 ton/hari"
+      },
+      {
+        "label": "Umur",
+        "value": "80–90 tahun atau lebih"
+      }
+    ],
+    "hotspots": {
+      "blowhole": {
+        "label": "Dua lubang sembur",
+        "detail": "Paus mengembuskan udara lembap sebelum menarik napas di permukaan."
+      },
+      "baleen": {
+        "label": "Lempeng balin",
+        "detail": "Serabut seperti sisir di rahang atas menahan kril saat air laut keluar."
+      },
+      "pleats": {
+        "label": "Lipatan tenggorokan",
+        "detail": "Lipatan ini meregang sehingga mulut dapat menampung banyak air dan kril sekaligus."
+      },
+      "fluke": {
+        "label": "Sirip ekor",
+        "detail": "Gerakan naik turun mendorong tubuh paus melintasi lautan."
+      }
+    },
+    "deepNote": "Saat menyelam dalam, jantung paus biru dapat melambat hingga dua denyut per menit untuk menghemat oksigen.",
+    "description": "Paus biru membuka mulut lebar-lebar dan menelan air yang penuh kril. Saat air didorong keluar, kril tersangkut di lembaran balin yang menyerupai sisir.",
+    "funFact": "Anak paus biru yang baru lahir bisa berbobot sekitar 2,5 ton. Beratnya bertambah sekitar 90 kg per hari berkat susu induknya."
+  },
+  "great-white-shark": {
+    "systemCategory": "Ikan bertulang rawan · Lamnidae",
+    "facts": [
+      {
+        "label": "Panjang",
+        "value": "4,5–6 m"
+      },
+      {
+        "label": "Kerangka",
+        "value": "Tulang rawan"
+      },
+      {
+        "label": "Sensor listrik",
+        "value": "Ampula Lorenzini"
+      },
+      {
+        "label": "Kecepatan",
+        "value": "Hingga 56 km/jam"
+      }
+    ],
+    "hotspots": {
+      "ampullae": {
+        "label": "Ampula Lorenzini",
+        "detail": "Mendeteksi listrik lemah dari mangsa."
+      },
+      "gills": {
+        "label": "Lima celah insang",
+        "detail": "Mengalirkan air untuk bernapas."
+      },
+      "dorsal": {
+        "label": "Sirip punggung",
+        "detail": "Menstabilkan tubuh."
+      },
+      "denticles": {
+        "label": "Sisik kecil",
+        "detail": "Mengurangi hambatan air."
+      }
+    },
+    "deepNote": "Sebagian tubuh hiu putih dapat tetap lebih hangat daripada air di sekitarnya."
+  },
+  "giant-pacific-octopus": {
+    "systemCategory": "Sefalopoda · Moluska",
+    "facts": [
+      {
+        "label": "Rentang lengan",
+        "value": "4–5 m"
+      },
+      {
+        "label": "Jantung",
+        "value": "Tiga"
+      },
+      {
+        "label": "Darah",
+        "value": "Biru karena hemosianin"
+      },
+      {
+        "label": "Neuron",
+        "value": "Sekitar 500 juta"
+      }
+    ],
+    "hotspots": {
+      "mantle": {
+        "label": "Mantel",
+        "detail": "Melindungi organ termasuk tiga jantung."
+      },
+      "chromatophores": {
+        "label": "Sel pigmen",
+        "detail": "Mengubah warna kulit."
+      },
+      "siphon": {
+        "label": "Sifon",
+        "detail": "Menyemburkan air agar tubuh melesat."
+      },
+      "arms": {
+        "label": "Alat pengisap",
+        "detail": "Meraba sekaligus mengecap."
+      }
+    },
+    "deepNote": "Dua jantung memompa darah ke insang dan satu ke seluruh tubuh."
+  },
+  "manta-ray": {
+    "systemCategory": "Ikan bertulang rawan · Mobulidae",
+    "facts": [
+      {
+        "label": "Lebar",
+        "value": "5,5–7 m"
+      },
+      {
+        "label": "Berat",
+        "value": "1.300–2.000 kg"
+      },
+      {
+        "label": "Makanan",
+        "value": "Plankton"
+      },
+      {
+        "label": "Sengat",
+        "value": "Tidak ada"
+      }
+    ],
+    "hotspots": {
+      "cephalic": {
+        "label": "Sirip kepala",
+        "detail": "Mengarahkan makanan ke mulut."
+      },
+      "pectorals": {
+        "label": "Sirip dada",
+        "detail": "Mengepak seperti sayap."
+      },
+      "belly": {
+        "label": "Bercak perut",
+        "detail": "Unik untuk setiap individu."
+      },
+      "tail": {
+        "label": "Ekor panjang",
+        "detail": "Tidak memiliki duri penyengat."
+      }
+    },
+    "deepNote": "Pola bintik di perut membantu peneliti mengenali individu."
+  },
+  "orca": {
+    "systemCategory": "Mamalia laut · Delphinidae",
+    "facts": [
+      {
+        "label": "Panjang",
+        "value": "6–9 m"
+      },
+      {
+        "label": "Sirip jantan",
+        "value": "Hingga 1,8 m"
+      },
+      {
+        "label": "Kecepatan",
+        "value": "Hingga 56 km/jam"
+      },
+      {
+        "label": "Sebaran",
+        "value": "Semua samudra"
+      }
+    ],
+    "hotspots": {
+      "melon": {
+        "label": "Melon",
+        "detail": "Memusatkan suara ekolokasi."
+      },
+      "eyepatch": {
+        "label": "Bercak mata",
+        "detail": "Terletak di belakang mata asli."
+      },
+      "dorsal": {
+        "label": "Sirip punggung",
+        "detail": "Menjaga kestabilan."
+      },
+      "fluke": {
+        "label": "Sirip ekor",
+        "detail": "Menggerakkan tubuh."
+      }
+    },
+    "deepNote": "Kelompok keluarga dapat mewariskan pola panggilan yang khas."
+  },
+  "green-sea-turtle": {
+    "systemCategory": "Reptil laut · Cheloniidae",
+    "facts": [
+      {
+        "label": "Panjang",
+        "value": "100–120 cm"
+      },
+      {
+        "label": "Berat",
+        "value": "110–190 kg"
+      },
+      {
+        "label": "Menyelam saat istirahat",
+        "value": "4–7 jam"
+      },
+      {
+        "label": "Pakan dewasa",
+        "value": "Lamun dan alga"
+      }
+    ],
+    "hotspots": {
+      "carapace": {
+        "label": "Tempurung",
+        "detail": "Bentuknya mengurangi hambatan air."
+      },
+      "flippers": {
+        "label": "Sirip depan",
+        "detail": "Mengepak saat berenang."
+      },
+      "salt-gland": {
+        "label": "Kelenjar garam",
+        "detail": "Membuang kelebihan garam dekat mata."
+      },
+      "beak": {
+        "label": "Paruh bergerigi",
+        "detail": "Memotong lamun."
+      }
+    },
+    "deepNote": "Petunjuk medan magnet membantu penyu bernavigasi."
+  },
+  "leafy-seadragon": {
+    "systemCategory": "Ikan karang · Syngnathidae",
+    "facts": [
+      {
+        "label": "Panjang",
+        "value": "20–35 cm"
+      },
+      {
+        "label": "Sirip",
+        "value": "Transparan"
+      },
+      {
+        "label": "Pengeram",
+        "value": "Jantan"
+      },
+      {
+        "label": "Asal",
+        "value": "Australia selatan dan barat"
+      }
+    ],
+    "hotspots": {
+      "appendages": {
+        "label": "Lobus daun",
+        "detail": "Menyerupai alga."
+      },
+      "fins": {
+        "label": "Sirip bening",
+        "detail": "Mendorong tubuh perlahan."
+      },
+      "snout": {
+        "label": "Moncong",
+        "detail": "Menyedot mangsa kecil."
+      },
+      "brood": {
+        "label": "Ekor jantan",
+        "detail": "Tempat telur melekat."
+      }
+    },
+    "deepNote": "Bagian mirip daun menyamarkan tubuh sementara sirip bening menggerakkannya."
+  },
+  "anglerfish": {
+    "systemCategory": "Ikan laut dalam",
+    "facts": [
+      {
+        "label": "Kedalaman",
+        "value": "1.000–3.000 m"
+      },
+      {
+        "label": "Betina",
+        "value": "15–20 cm"
+      },
+      {
+        "label": "Jantan",
+        "value": "2–3 cm"
+      },
+      {
+        "label": "Cahaya",
+        "value": "Bakteri simbion"
+      }
+    ],
+    "hotspots": {
+      "esca": {
+        "label": "Umpan bercahaya",
+        "detail": "Menarik perhatian mangsa."
+      },
+      "fangs": {
+        "label": "Taring",
+        "detail": "Melengkung ke dalam."
+      },
+      "stomach": {
+        "label": "Lambung",
+        "detail": "Mengembang setelah makan."
+      },
+      "lateral": {
+        "label": "Sensor tekanan",
+        "detail": "Merasakan pergerakan air."
+      }
+    },
+    "deepNote": "Bakteri yang hidup di dalam umpan menghasilkan cahaya di laut gelap."
+  },
+  "weddell-seal": {
+    "systemCategory": "Mamalia · Kutub",
+    "facts": [
+      {
+        "label": "Berat",
+        "value": "400–500 kg"
+      },
+      {
+        "label": "Kedalaman",
+        "value": "Hingga 600 m"
+      },
+      {
+        "label": "Menyelam",
+        "value": "Bisa lebih dari satu jam"
+      },
+      {
+        "label": "Kelahiran",
+        "value": "Di atas es"
+      }
+    ],
+    "hotspots": {
+      "weddell-seal-0": {
+        "label": "Gigi",
+        "detail": "Mengikis es di lubang napas."
+      },
+      "weddell-seal-1": {
+        "label": "Sirip",
+        "detail": "Mengarahkan tubuh."
+      },
+      "weddell-seal-2": {
+        "label": "Lemak",
+        "detail": "Menahan panas."
+      },
+      "weddell-seal-3": {
+        "label": "Sirip belakang",
+        "detail": "Mendorong tubuh di air."
+      }
+    },
+    "deepNote": "Lubang pada es memberi akses ke udara saat hewan kembali dari menyelam."
+  },
+  "humpback-whale": {
+    "systemCategory": "Mamalia · Samudra",
+    "facts": [
+      {
+        "label": "Panjang",
+        "value": "12–16 m"
+      },
+      {
+        "label": "Berat",
+        "value": "25–30 ton"
+      },
+      {
+        "label": "Migrasi",
+        "value": "Ribuan kilometer"
+      },
+      {
+        "label": "Makanan",
+        "value": "Kril dan ikan kecil"
+      }
+    ],
+    "hotspots": {
+      "humpback-whale-0": {
+        "label": "Tonjolan kepala",
+        "detail": "Memiliki rambut sensorik."
+      },
+      "humpback-whale-1": {
+        "label": "Sirip panjang",
+        "detail": "Membantu berbelok."
+      },
+      "humpback-whale-2": {
+        "label": "Lipatan tenggorokan",
+        "detail": "Meregang saat makan."
+      },
+      "humpback-whale-3": {
+        "label": "Sirip ekor",
+        "detail": "Menggerakkan tubuh."
+      }
+    },
+    "deepNote": "Pola di bawah ekor membantu membedakan individu."
+  },
+  "bottlenose-dolphin": {
+    "systemCategory": "Mamalia · Samudra",
+    "facts": [
+      {
+        "label": "Panjang",
+        "value": "2–4 m"
+      },
+      {
+        "label": "Umur",
+        "value": "40 tahun atau lebih"
+      },
+      {
+        "label": "Tidur",
+        "value": "Satu belahan otak bergantian"
+      },
+      {
+        "label": "Anak",
+        "value": "Bertahun-tahun bersama induk"
+      }
+    ],
+    "hotspots": {
+      "bottlenose-dolphin-0": {
+        "label": "Melon",
+        "detail": "Memusatkan bunyi klik."
+      },
+      "bottlenose-dolphin-1": {
+        "label": "Lubang sembur",
+        "detail": "Untuk bernapas."
+      },
+      "bottlenose-dolphin-2": {
+        "label": "Sirip dada",
+        "detail": "Mengatur arah."
+      },
+      "bottlenose-dolphin-3": {
+        "label": "Ekor",
+        "detail": "Mendorong tubuh naik turun."
+      }
+    },
+    "deepNote": "Gema bunyi klik membantu menentukan jarak benda di dalam air."
+  },
+  "whale-shark": {
+    "systemCategory": "Ikan · Samudra",
+    "facts": [
+      {
+        "label": "Panjang",
+        "value": "Umumnya hingga 12 m"
+      },
+      {
+        "label": "Makanan",
+        "value": "Plankton, telur dan ikan kecil"
+      },
+      {
+        "label": "Anak",
+        "value": "Dilahirkan hidup"
+      },
+      {
+        "label": "Bintik",
+        "value": "Unik tiap individu"
+      }
+    ],
+    "hotspots": {
+      "whale-shark-0": {
+        "label": "Mulut lebar",
+        "detail": "Menampung banyak air."
+      },
+      "whale-shark-1": {
+        "label": "Penyaring insang",
+        "detail": "Menahan makanan kecil."
+      },
+      "whale-shark-2": {
+        "label": "Bintik putih",
+        "detail": "Penanda individu."
+      },
+      "whale-shark-3": {
+        "label": "Ekor tinggi",
+        "detail": "Mendorong tubuh."
+      }
+    },
+    "deepNote": "Peneliti mencocokkan foto pola bintik untuk melacak perjalanan hiu."
+  },
+  "leatherback-turtle": {
+    "systemCategory": "Reptil · Samudra",
+    "facts": [
+      {
+        "label": "Panjang",
+        "value": "Hingga 2 m"
+      },
+      {
+        "label": "Berat",
+        "value": "250–700 kg"
+      },
+      {
+        "label": "Kedalaman",
+        "value": "Lebih dari 1.000 m"
+      },
+      {
+        "label": "Telur",
+        "value": "80–100 per sarang"
+      }
+    ],
+    "hotspots": {
+      "leatherback-turtle-0": {
+        "label": "Tenggorokan",
+        "detail": "Tonjolan membantu menahan mangsa licin."
+      },
+      "leatherback-turtle-1": {
+        "label": "Sirip panjang",
+        "detail": "Untuk perjalanan jauh."
+      },
+      "leatherback-turtle-2": {
+        "label": "Punggung",
+        "detail": "Tertutup kulit lentur."
+      },
+      "leatherback-turtle-3": {
+        "label": "Tubuh besar",
+        "detail": "Membantu mempertahankan panas."
+      }
+    },
+    "deepNote": "Tonjolan di tenggorokan mengarah ke dalam sehingga ubur-ubur sulit lepas."
+  },
+  "clown-anemonefish": {
+    "systemCategory": "Ikan · Terumbu karang",
+    "facts": [
+      {
+        "label": "Panjang",
+        "value": "8–11 cm"
+      },
+      {
+        "label": "Inang",
+        "value": "Anemon laut"
+      },
+      {
+        "label": "Penjaga telur",
+        "value": "Jantan"
+      },
+      {
+        "label": "Sebaran",
+        "value": "Indo-Pasifik"
+      }
+    ],
+    "hotspots": {
+      "clown-anemonefish-0": {
+        "label": "Mulut kecil",
+        "detail": "Mengambil makanan kecil."
+      },
+      "clown-anemonefish-1": {
+        "label": "Pita putih",
+        "detail": "Melintang di tubuh."
+      },
+      "clown-anemonefish-2": {
+        "label": "Lendir",
+        "detail": "Mengurangi risiko tersengat."
+      },
+      "clown-anemonefish-3": {
+        "label": "Ekor membulat",
+        "detail": "Membantu bermanuver."
+      }
+    },
+    "deepNote": "Jantan menjaga telur dan mengipasinya agar mendapat aliran air."
+  },
+  "indonesian-coelacanth": {
+    "systemCategory": "Ikan · Samudra",
+    "facts": [
+      {
+        "label": "Panjang",
+        "value": "1,4 m"
+      },
+      {
+        "label": "Kedalaman",
+        "value": "150–200 m atau lebih"
+      },
+      {
+        "label": "Anak",
+        "value": "Dilahirkan hidup"
+      },
+      {
+        "label": "Deskripsi ilmiah",
+        "value": "1999"
+      }
+    ],
+    "hotspots": {
+      "indonesian-coelacanth-0": {
+        "label": "Sendi tengkorak",
+        "detail": "Membantu membuka mulut."
+      },
+      "indonesian-coelacanth-1": {
+        "label": "Sirip berlobus",
+        "detail": "Bergerak bergantian."
+      },
+      "indonesian-coelacanth-2": {
+        "label": "Sisik tebal",
+        "detail": "Melindungi kulit."
+      },
+      "indonesian-coelacanth-3": {
+        "label": "Ekor",
+        "detail": "Memiliki tiga lobus."
+      }
+    },
+    "deepNote": "Sirip berdaging ditopang tulang di dalamnya."
+  },
+  "walrus": {
+    "systemCategory": "Mamalia · Kutub",
+    "facts": [
+      {
+        "label": "Berat",
+        "value": "600–1.500 kg"
+      },
+      {
+        "label": "Gading",
+        "value": "Hingga 1 m"
+      },
+      {
+        "label": "Makanan",
+        "value": "Terutama kerang"
+      },
+      {
+        "label": "Anak",
+        "value": "Biasanya satu"
+      }
+    ],
+    "hotspots": {
+      "walrus-0": {
+        "label": "Gading",
+        "detail": "Membantu naik ke es."
+      },
+      "walrus-1": {
+        "label": "Kumis",
+        "detail": "Meraba makanan."
+      },
+      "walrus-2": {
+        "label": "Kulit dan lemak",
+        "detail": "Melindungi dari dingin."
+      },
+      "walrus-3": {
+        "label": "Sirip belakang",
+        "detail": "Membantu berenang."
+      }
+    },
+    "deepNote": "Kumis sangat peka sehingga bisa menemukan kerang di dasar laut."
+  },
+  "narwhal": {
+    "systemCategory": "Mamalia · Kutub",
+    "facts": [
+      {
+        "label": "Panjang tubuh",
+        "value": "4–5,5 m"
+      },
+      {
+        "label": "Gading",
+        "value": "Hingga 3 m"
+      },
+      {
+        "label": "Kedalaman",
+        "value": "Lebih dari 1.500 m"
+      },
+      {
+        "label": "Makanan",
+        "value": "Ikan, cumi dan udang"
+      }
+    ],
+    "hotspots": {
+      "narwhal-0": {
+        "label": "Gading spiral",
+        "detail": "Gigi panjang yang tumbuh keluar."
+      },
+      "narwhal-1": {
+        "label": "Kulit berbintik",
+        "detail": "Pola berubah seiring usia."
+      },
+      "narwhal-2": {
+        "label": "Sirip pendek",
+        "detail": "Mengatur arah."
+      },
+      "narwhal-3": {
+        "label": "Ekor",
+        "detail": "Mendorong tubuh."
+      }
+    },
+    "deepNote": "Gading memiliki banyak serabut saraf dan peka terhadap lingkungan."
+  },
+  "coral-reef": {
+    "systemCategory": "Ekosistem terumbu karang",
+    "facts": [
+      {
+        "label": "Cakupan",
+        "value": "Kurang dari 1% dasar laut"
+      },
+      {
+        "label": "Penghuni",
+        "value": "Sekitar 25% kehidupan laut"
+      },
+      {
+        "label": "Mitra",
+        "value": "Zooxanthellae"
+      },
+      {
+        "label": "Kerangka",
+        "value": "Kalsium karbonat"
+      }
+    ],
+    "hotspots": {
+      "tips": {
+        "label": "Ujung cabang",
+        "detail": "Tempat pertumbuhan."
+      },
+      "polyps": {
+        "label": "Polip",
+        "detail": "Bersimbiosis dengan alga."
+      },
+      "skeleton": {
+        "label": "Kerangka",
+        "detail": "Tempat berlindung ikan."
+      },
+      "base": {
+        "label": "Dasar karang",
+        "detail": "Meredam gelombang."
+      }
+    },
+    "deepNote": "Alga yang hidup di dalam jaringan karang menyediakan makanan melalui fotosintesis."
+  },
+  "giant-kelp": {
+    "systemCategory": "Ekosistem makroalga",
+    "facts": [
+      {
+        "label": "Pertumbuhan",
+        "value": "Hingga 60 cm/hari"
+      },
+      {
+        "label": "Panjang",
+        "value": "45–60 m"
+      },
+      {
+        "label": "Pelekat",
+        "value": "Penahan mirip akar"
+      },
+      {
+        "label": "Suhu air",
+        "value": "5–18 °C"
+      }
+    ],
+    "hotspots": {
+      "canopy": {
+        "label": "Kanopi",
+        "detail": "Menangkap cahaya permukaan."
+      },
+      "bladders": {
+        "label": "Gelembung gas",
+        "detail": "Menopang helaian."
+      },
+      "blades": {
+        "label": "Helaian",
+        "detail": "Menyerap cahaya."
+      },
+      "holdfast": {
+        "label": "Pelekat",
+        "detail": "Menambatkan kelp ke batu."
+      }
+    },
+    "deepNote": "Berang-berang laut membantu menjaga hutan kelp dengan memangsa bulu babi."
+  },
+  "chambered-nautilus": {
+    "systemCategory": "Sefalopoda · Fosil hidup",
+    "facts": [
+      {
+        "label": "Diameter",
+        "value": "15–23 cm"
+      },
+      {
+        "label": "Tentakel",
+        "value": "Hingga 90"
+      },
+      {
+        "label": "Mata",
+        "value": "Tanpa lensa"
+      },
+      {
+        "label": "Kedalaman",
+        "value": "100–700 m"
+      }
+    ],
+    "hotspots": {
+      "spiral": {
+        "label": "Cangkang spiral",
+        "detail": "Terbagi menjadi bilik."
+      },
+      "siphuncle": {
+        "label": "Sifunkel",
+        "detail": "Mengatur cairan dalam bilik."
+      },
+      "eye": {
+        "label": "Mata lubang jarum",
+        "detail": "Cahaya masuk melalui celah kecil."
+      },
+      "tentacles": {
+        "label": "Tentakel",
+        "detail": "Melekat tanpa alat pengisap."
+      }
+    },
+    "deepNote": "Perubahan jumlah cairan dalam bilik membantu mengatur daya apung."
+  },
+  "hydrothermal-vent": {
+    "systemCategory": "Ekosistem laut dalam",
+    "scientificName": "Oasis Riftia pachyptila",
+    "facts": [
+      {
+        "label": "Kedalaman",
+        "value": "2.000–4.000 m"
+      },
+      {
+        "label": "Suhu semburan",
+        "value": "350–400 °C"
+      },
+      {
+        "label": "Energi",
+        "value": "Hidrogen sulfida"
+      },
+      {
+        "label": "Cahaya matahari",
+        "value": "Tidak ada"
+      }
+    ],
+    "hotspots": {
+      "plume": {
+        "label": "Semburan hitam",
+        "detail": "Mengandung butiran mineral."
+      },
+      "chimney": {
+        "label": "Cerobong",
+        "detail": "Terbentuk dari endapan mineral."
+      },
+      "gills": {
+        "label": "Insang merah",
+        "detail": "Menyerap zat terlarut."
+      },
+      "tubes": {
+        "label": "Tabung",
+        "detail": "Melindungi tubuh cacing."
+      }
+    },
+    "deepNote": "Bakteri memanfaatkan energi kimia untuk menghasilkan makanan di laut gelap."
+  },
+  "mangrove-roots": {
+    "systemCategory": "Ekosistem muara",
+    "facts": [
+      {
+        "label": "Penyaring garam",
+        "value": "Akar"
+      },
+      {
+        "label": "Pernapasan",
+        "value": "Lentisel"
+      },
+      {
+        "label": "Bibit",
+        "value": "Propagul"
+      },
+      {
+        "label": "Penghuni",
+        "value": "Ikan muda"
+      }
+    ],
+    "hotspots": {
+      "lenticels": {
+        "label": "Lentisel",
+        "detail": "Memungkinkan pertukaran gas."
+      },
+      "prop-roots": {
+        "label": "Akar tunjang",
+        "detail": "Menopang batang."
+      },
+      "nursery": {
+        "label": "Akar terendam",
+        "detail": "Melindungi ikan kecil."
+      },
+      "propagules": {
+        "label": "Propagul",
+        "detail": "Berkecambah saat masih menempel."
+      }
+    },
+    "deepNote": "Jaringan akar memperlambat arus dan menangkap sedimen."
+  },
+  "moon-jellyfish": {
+    "systemCategory": "Cnidaria · Scyphozoa",
+    "facts": [
+      {
+        "label": "Diameter",
+        "value": "25–40 cm"
+      },
+      {
+        "label": "Air",
+        "value": "Sekitar 95%"
+      },
+      {
+        "label": "Saraf",
+        "value": "Berbentuk jaringan"
+      },
+      {
+        "label": "Organ tepi",
+        "value": "Delapan"
+      }
+    ],
+    "hotspots": {
+      "bell": {
+        "label": "Kubah elastis",
+        "detail": "Berdenyut saat berenang."
+      },
+      "gonads": {
+        "label": "Gonad",
+        "detail": "Empat bentuk tapal kuda."
+      },
+      "rhopalia": {
+        "label": "Ropalia",
+        "detail": "Membantu orientasi."
+      },
+      "oral-arms": {
+        "label": "Lengan mulut",
+        "detail": "Membawa makanan ke mulut."
+      }
+    },
+    "deepNote": "Jaringan saraf mengoordinasikan gerakan kubah tanpa otak pusat."
+  },
+  "glass-sponge": {
+    "systemCategory": "Spons kaca",
+    "facts": [
+      {
+        "label": "Tinggi",
+        "value": "25–40 cm"
+      },
+      {
+        "label": "Kerangka",
+        "value": "Silika"
+      },
+      {
+        "label": "Kedalaman",
+        "value": "100–1.000 m"
+      },
+      {
+        "label": "Penghuni",
+        "value": "Sepasang udang"
+      }
+    ],
+    "hotspots": {
+      "lattice": {
+        "label": "Kisi diagonal",
+        "detail": "Memperkuat kerangka."
+      },
+      "ridges": {
+        "label": "Rusuk spiral",
+        "detail": "Memengaruhi aliran air."
+      },
+      "shrimp": {
+        "label": "Ruang dalam",
+        "detail": "Tempat hidup udang."
+      },
+      "spicules": {
+        "label": "Jarum silika",
+        "detail": "Menambatkan spons."
+      }
+    },
+    "deepNote": "Susunan diagonal memperkuat kerangka yang ringan dan berongga."
+  },
+  "sea-anemone": {
+    "systemCategory": "Cnidaria · Anthozoa",
+    "facts": [
+      {
+        "label": "Senjata",
+        "value": "Sel penyengat"
+      },
+      {
+        "label": "Bentuk",
+        "value": "Polip radial"
+      },
+      {
+        "label": "Mitra",
+        "value": "Ikan badut"
+      },
+      {
+        "label": "Makanan",
+        "value": "Ikan kecil dan plankton"
+      }
+    ],
+    "hotspots": {
+      "tentacles": {
+        "label": "Tentakel",
+        "detail": "Menangkap mangsa."
+      },
+      "mouth": {
+        "label": "Cakram mulut",
+        "detail": "Menerima makanan."
+      },
+      "mucus": {
+        "label": "Lendir ikan badut",
+        "detail": "Mengurangi sengatan."
+      },
+      "pedal": {
+        "label": "Cakram kaki",
+        "detail": "Melekat pada dasar."
+      }
+    },
+    "deepNote": "Sebagian anemon dapat membelah diri menjadi dua individu."
+  },
+  "barn-owl": {
+    "systemCategory": "Burung pemangsa malam",
+    "facts": [
+      {
+        "label": "Bentang sayap",
+        "value": "80–95 cm"
+      },
+      {
+        "label": "Telinga",
+        "value": "Tidak sejajar"
+      },
+      {
+        "label": "Putaran kepala",
+        "value": "Hingga 270°"
+      },
+      {
+        "label": "Mangsa",
+        "value": "Tikus dan celurut"
+      }
+    ],
+    "hotspots": {
+      "disc": {
+        "label": "Wajah hati",
+        "detail": "Mengarahkan bunyi ke telinga."
+      },
+      "ears": {
+        "label": "Telinga",
+        "detail": "Perbedaan tinggi membantu menentukan arah."
+      },
+      "feathers": {
+        "label": "Tepi bulu",
+        "detail": "Meredam bunyi terbang."
+      },
+      "talons": {
+        "label": "Cakar",
+        "detail": "Mencengkeram mangsa."
+      }
+    },
+    "deepNote": "Selisih waktu dan kerasnya bunyi di kedua telinga membantu menemukan mangsa."
+  },
+  "horseshoe-bat": {
+    "systemCategory": "Kelelawar",
+    "facts": [
+      {
+        "label": "Sonar",
+        "value": "82–83 kHz"
+      },
+      {
+        "label": "Bentang sayap",
+        "value": "35–40 cm"
+      },
+      {
+        "label": "Hidung",
+        "value": "Berbentuk tapal kuda"
+      },
+      {
+        "label": "Umur",
+        "value": "Hingga 30 tahun"
+      }
+    ],
+    "hotspots": {
+      "noseleaf": {
+        "label": "Daun hidung",
+        "detail": "Mengarahkan gelombang suara."
+      },
+      "ears": {
+        "label": "Telinga",
+        "detail": "Bergerak terpisah."
+      },
+      "patagium": {
+        "label": "Sayap",
+        "detail": "Ditopang jari panjang."
+      },
+      "feet": {
+        "label": "Cakar",
+        "detail": "Mengunci saat bergantung."
+      }
+    },
+    "deepNote": "Pantulan suara membantu kelelawar mengikuti gerak serangga."
+  },
+  "philippine-tarsier": {
+    "systemCategory": "Primata malam",
+    "facts": [
+      {
+        "label": "Panjang",
+        "value": "10–15 cm"
+      },
+      {
+        "label": "Diameter mata",
+        "value": "16 mm"
+      },
+      {
+        "label": "Lompatan",
+        "value": "Hingga 5 m"
+      },
+      {
+        "label": "Suara",
+        "value": "Ultrasonik"
+      }
+    ],
+    "hotspots": {
+      "eyes": {
+        "label": "Mata besar",
+        "detail": "Menangkap cahaya redup."
+      },
+      "ears": {
+        "label": "Telinga",
+        "detail": "Berputar mengikuti suara."
+      },
+      "tarsals": {
+        "label": "Pergelangan kaki",
+        "detail": "Tulang panjang memperkuat lompatan."
+      },
+      "pads": {
+        "label": "Ujung jari",
+        "detail": "Melekat di dahan."
+      }
+    },
+    "deepNote": "Tarsius memutar kepala untuk mengalihkan pandangan karena matanya sulit bergerak."
+  },
+  "fennec-fox": {
+    "systemCategory": "Rubah gurun",
+    "facts": [
+      {
+        "label": "Berat",
+        "value": "0,8–1,5 kg"
+      },
+      {
+        "label": "Telinga",
+        "value": "10–15 cm"
+      },
+      {
+        "label": "Habitat",
+        "value": "Sahara dan Sinai"
+      },
+      {
+        "label": "Terowongan",
+        "value": "Hingga 10 m"
+      }
+    ],
+    "hotspots": {
+      "ears": {
+        "label": "Telinga besar",
+        "detail": "Melepaskan panas."
+      },
+      "coat": {
+        "label": "Bulu krem",
+        "detail": "Memantulkan cahaya."
+      },
+      "paws": {
+        "label": "Telapak berbulu",
+        "detail": "Melindungi dari pasir panas."
+      },
+      "tail": {
+        "label": "Ekor lebat",
+        "detail": "Menjaga kehangatan malam."
+      }
+    },
+    "deepNote": "Sebagian besar kebutuhan airnya dapat dipenuhi lewat makanan."
+  },
+  "aye-aye": {
+    "systemCategory": "Lemur · Madagaskar",
+    "facts": [
+      {
+        "label": "Ketukan",
+        "value": "Hingga 8 kali/detik"
+      },
+      {
+        "label": "Jari tengah",
+        "value": "Sangat lentur"
+      },
+      {
+        "label": "Gigi seri",
+        "value": "Terus tumbuh"
+      },
+      {
+        "label": "Asal",
+        "value": "Madagaskar"
+      }
+    ],
+    "hotspots": {
+      "finger": {
+        "label": "Jari panjang",
+        "detail": "Mengetuk dan mengambil larva."
+      },
+      "ears": {
+        "label": "Telinga",
+        "detail": "Menangkap perubahan gema."
+      },
+      "incisors": {
+        "label": "Gigi seri",
+        "detail": "Mengerat kayu."
+      },
+      "tail": {
+        "label": "Ekor tebal",
+        "detail": "Menyeimbangkan tubuh."
+      }
+    },
+    "deepNote": "Perbedaan bunyi ketukan menandakan adanya rongga di dalam kayu."
+  },
+  "clouded-leopard": {
+    "systemCategory": "Kucing besar · Asia Tenggara",
+    "facts": [
+      {
+        "label": "Berat",
+        "value": "11–23 kg"
+      },
+      {
+        "label": "Taring",
+        "value": "Hingga 5 cm"
+      },
+      {
+        "label": "Pergelangan kaki",
+        "value": "Dapat memutar ke belakang"
+      },
+      {
+        "label": "Ekor",
+        "value": "Hampir sepanjang tubuh"
+      }
+    ],
+    "hotspots": {
+      "canines": {
+        "label": "Taring panjang",
+        "detail": "Mencengkeram mangsa."
+      },
+      "ankles": {
+        "label": "Pergelangan kaki",
+        "detail": "Membantu turun kepala dahulu."
+      },
+      "clouds": {
+        "label": "Corak awan",
+        "detail": "Menyamarkan tubuh."
+      },
+      "tail": {
+        "label": "Ekor panjang",
+        "detail": "Menjaga keseimbangan."
+      }
+    },
+    "deepNote": "Sendi kaki yang lentur membantunya bergerak di dahan terjal."
+  },
+  "green-tree-python": {
+    "systemCategory": "Reptil · Pythonidae",
+    "facts": [
+      {
+        "label": "Panjang",
+        "value": "1,5–2 m"
+      },
+      {
+        "label": "Sensor panas",
+        "value": "Sekitar bibir"
+      },
+      {
+        "label": "Warna anak",
+        "value": "Kuning atau merah bata"
+      },
+      {
+        "label": "Sebaran",
+        "value": "Papua dan Cape York"
+      }
+    ],
+    "hotspots": {
+      "pits": {
+        "label": "Lubang sensor",
+        "detail": "Mendeteksi panas mangsa."
+      },
+      "coils": {
+        "label": "Lilitan",
+        "detail": "Menopang tubuh di cabang."
+      },
+      "stripes": {
+        "label": "Bintik punggung",
+        "detail": "Putih atau kuning."
+      },
+      "tail": {
+        "label": "Ujung ekor",
+        "detail": "Bergerak untuk memikat mangsa."
+      }
+    },
+    "deepNote": "Anak ular berubah warna menjadi hijau seiring pertumbuhan."
+  },
+  "luna-moth": {
+    "systemCategory": "Serangga · Saturniidae",
+    "facts": [
+      {
+        "label": "Bentang sayap",
+        "value": "10–14 cm"
+      },
+      {
+        "label": "Umur dewasa",
+        "value": "Sekitar seminggu"
+      },
+      {
+        "label": "Penciuman",
+        "value": "Peka terhadap feromon"
+      },
+      {
+        "label": "Habitat",
+        "value": "Hutan Amerika Utara"
+      }
+    ],
+    "hotspots": {
+      "antennae": {
+        "label": "Antena berbulu",
+        "detail": "Menangkap feromon."
+      },
+      "eyespots": {
+        "label": "Bercak mata",
+        "detail": "Menyerupai mata pemangsa."
+      },
+      "tails": {
+        "label": "Ekor sayap",
+        "detail": "Mengecoh sonar kelelawar."
+      },
+      "thorax": {
+        "label": "Cadangan energi",
+        "detail": "Dikumpulkan saat menjadi ulat."
+      }
+    },
+    "deepNote": "Ngengat dewasa bertahan hidup dari energi yang disimpan semasa ulat."
+  },
+  "bioluminescent-bay": {
+    "systemCategory": "Bioluminesensi laut",
+    "facts": [
+      {
+        "label": "Cahaya",
+        "value": "Biru kehijauan"
+      },
+      {
+        "label": "Pemicu",
+        "value": "Gerakan air"
+      },
+      {
+        "label": "Reaksi",
+        "value": "Lusiferin dan lusiferase"
+      },
+      {
+        "label": "Ukuran sel",
+        "value": "40–50 μm"
+      }
+    ],
+    "hotspots": {
+      "glow": {
+        "label": "Pendar",
+        "detail": "Terlihat saat air bergerak."
+      },
+      "scintillon": {
+        "label": "Organel cahaya",
+        "detail": "Tempat reaksi kimia."
+      },
+      "clock": {
+        "label": "Jam biologis",
+        "detail": "Mengatur kilatan malam."
+      },
+      "alarm": {
+        "label": "Sinyal bahaya",
+        "detail": "Dapat menarik pemangsa lain."
+      }
+    },
+    "deepNote": "Tekanan air yang berubah saat ombak pecah memicu kilatan cahaya."
+  },
+  "queen-of-night": {
+    "systemCategory": "Tumbuhan malam",
+    "facts": [
+      {
+        "label": "Mekar",
+        "value": "Satu malam"
+      },
+      {
+        "label": "Diameter",
+        "value": "25–30 cm"
+      },
+      {
+        "label": "Penyerbuk",
+        "value": "Ngengat dan kelelawar"
+      },
+      {
+        "label": "Habitat",
+        "value": "Pohon hutan tropis"
+      }
+    ],
+    "hotspots": {
+      "petals": {
+        "label": "Mahkota putih",
+        "detail": "Terlihat dalam gelap."
+      },
+      "tube": {
+        "label": "Tabung bunga",
+        "detail": "Menyimpan nektar."
+      },
+      "cladode": {
+        "label": "Batang pipih",
+        "detail": "Berfotosintesis."
+      },
+      "stamens": {
+        "label": "Benang sari",
+        "detail": "Menghasilkan serbuk sari."
+      }
+    },
+    "deepNote": "Aroma bunga membantu penyerbuk menemukannya pada malam hari."
+  },
+  "firefly-grove": {
+    "systemCategory": "Serangga bercahaya",
+    "facts": [
+      {
+        "label": "Warna",
+        "value": "Kuning kehijauan"
+      },
+      {
+        "label": "Pola",
+        "value": "5–8 kilatan"
+      },
+      {
+        "label": "Letak cahaya",
+        "value": "Perut"
+      },
+      {
+        "label": "Fungsi",
+        "value": "Mencari pasangan"
+      }
+    ],
+    "hotspots": {
+      "lantern": {
+        "label": "Organ cahaya",
+        "detail": "Terletak di perut."
+      },
+      "no-valve": {
+        "label": "Pengatur oksigen",
+        "detail": "Mengendalikan reaksi."
+      },
+      "canopy": {
+        "label": "Kelompok jantan",
+        "detail": "Menyelaraskan kilatan."
+      },
+      "female": {
+        "label": "Betina",
+        "detail": "Menjawab saat jeda."
+      }
+    },
+    "deepNote": "Jeda antarserangkaian kilatan memberi kesempatan betina membalas."
+  },
+  "ghost-fungus": {
+    "systemCategory": "Jamur bercahaya",
+    "facts": [
+      {
+        "label": "Cahaya",
+        "value": "Hijau"
+      },
+      {
+        "label": "Bagian bercahaya",
+        "value": "Bilah dan miselium"
+      },
+      {
+        "label": "Habitat",
+        "value": "Kayu mati"
+      },
+      {
+        "label": "Peran",
+        "value": "Pengurai"
+      }
+    ],
+    "hotspots": {
+      "gills": {
+        "label": "Bilah",
+        "detail": "Memancarkan cahaya hijau."
+      },
+      "cap": {
+        "label": "Tudung",
+        "detail": "Melindungi bilah."
+      },
+      "mycelium": {
+        "label": "Miselium",
+        "detail": "Menguraikan kayu."
+      },
+      "insects": {
+        "label": "Serangga",
+        "detail": "Dapat tertarik oleh cahaya."
+      }
+    },
+    "deepNote": "Jaringan benang jamur menyerap zat hasil penguraian kayu."
+  },
+  "glowworm-cave": {
+    "systemCategory": "Bioluminesensi gua",
+    "facts": [
+      {
+        "label": "Cahaya",
+        "value": "Biru kehijauan"
+      },
+      {
+        "label": "Benang",
+        "value": "Hingga 40 cm"
+      },
+      {
+        "label": "Perangkap",
+        "value": "Lendir lengket"
+      },
+      {
+        "label": "Habitat",
+        "value": "Gua Selandia Baru"
+      }
+    ],
+    "hotspots": {
+      "larva": {
+        "label": "Larva",
+        "detail": "Menghasilkan cahaya."
+      },
+      "snare": {
+        "label": "Benang",
+        "detail": "Menangkap serangga."
+      },
+      "starve": {
+        "label": "Rasa lapar",
+        "detail": "Memengaruhi terang cahaya."
+      },
+      "silence": {
+        "label": "Lingkungan tenang",
+        "detail": "Menjaga benang tidak kusut."
+      }
+    },
+    "deepNote": "Serangga yang mendekati cahaya bisa tersangkut di benang berlendir."
+  },
+  "night-water-lily": {
+    "systemCategory": "Bunga malam",
+    "facts": [
+      {
+        "label": "Mekar",
+        "value": "Dua malam"
+      },
+      {
+        "label": "Kehangatan",
+        "value": "5–10 °C di atas sekitar"
+      },
+      {
+        "label": "Penyerbuk",
+        "value": "Kumbang"
+      },
+      {
+        "label": "Habitat",
+        "value": "Perairan Amazon"
+      }
+    ],
+    "hotspots": {
+      "petals": {
+        "label": "Mahkota",
+        "detail": "Membuka saat senja."
+      },
+      "chamber": {
+        "label": "Ruang bunga",
+        "detail": "Menahan kumbang sementara."
+      },
+      "stamens": {
+        "label": "Benang sari",
+        "detail": "Menaburkan serbuk sari."
+      },
+      "pad": {
+        "label": "Daun lebar",
+        "detail": "Mengapung di permukaan."
+      }
+    },
+    "deepNote": "Kumbang membawa serbuk sari saat terbang ke bunga berikutnya."
+  },
+  "aurora-borealis": {
+    "systemCategory": "Fenomena langit malam",
+    "facts": [
+      {
+        "label": "Ketinggian",
+        "value": "90–400 km"
+      },
+      {
+        "label": "Hijau",
+        "value": "Oksigen"
+      },
+      {
+        "label": "Ungu",
+        "value": "Nitrogen"
+      },
+      {
+        "label": "Pemicu",
+        "value": "Partikel dari Matahari"
+      }
+    ],
+    "hotspots": {
+      "green-band": {
+        "label": "Pita hijau",
+        "detail": "Oksigen memancarkan cahaya."
+      },
+      "violet-rim": {
+        "label": "Tepi ungu",
+        "detail": "Nitrogen ikut bercahaya."
+      },
+      "field-lines": {
+        "label": "Medan magnet",
+        "detail": "Mengarahkan partikel ke kutub."
+      },
+      "nightside": {
+        "label": "Sisi malam",
+        "detail": "Cahaya lebih mudah terlihat."
+      }
+    },
+    "deepNote": "Tumbukan partikel bermuatan dengan gas atmosfer menghasilkan beragam warna."
+  }
+}

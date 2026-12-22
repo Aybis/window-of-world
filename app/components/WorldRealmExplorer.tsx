@@ -113,6 +113,7 @@ export function WorldRealmExplorer({
     ? localizeSpecimenSubtitle(specimen.slug, specimen.subtitle, lang)
     : "";
 
+
   // Hydrate bookmarks & notes from PostgreSQL (with localStorage fallback)
   useEffect(() => {
     let active = true;
@@ -177,7 +178,7 @@ export function WorldRealmExplorer({
       if (!q) return true;
       const idName = SPECIMEN_ID[item.slug]?.name ?? "";
       const idSub = SUBGROUP_ID[item.subGroup] ?? "";
-      return `${item.name} ${idName} ${item.scientificName} ${item.systemCategory} ${item.subGroup} ${idSub}`
+      return `${item.slug.replaceAll("-", " ")} ${item.name} ${idName} ${item.scientificName} ${item.systemCategory} ${item.subGroup} ${idSub}`
         .toLowerCase()
         .includes(q);
     });
@@ -226,10 +227,10 @@ export function WorldRealmExplorer({
   if (!specimen) return null;
 
   return (
-    <main className="app-shell">
+    <main className="app-shell world-explorer">
       <header className="topbar">
         <div className="topbar-left">
-          <Link href={`/${locale.code}`} className="hub-back-pill" title={ui.allWorlds}>
+          <Link href={`/${locale.code}`} className="hub-back-pill" aria-label={ui.allWorlds} title={ui.allWorlds}>
             <ArrowLeft size={14} aria-hidden />
             <span>{ui.allWorlds}</span>
           </Link>
@@ -241,7 +242,7 @@ export function WorldRealmExplorer({
           </span>
         </div>
 
-        <nav className="main-nav" aria-label="Realm navigation">
+        <nav className="main-nav" aria-label={lang === "id" ? "Navigasi dunia" : "Realm navigation"}>
           <button
             type="button"
             className={modal === null ? "active" : ""}
@@ -294,7 +295,7 @@ export function WorldRealmExplorer({
           <span className="language-current">{locRealm.title}</span>
           <ChevronDown size={14} aria-hidden />
           <select
-            aria-label="Switch world"
+            aria-label={lang === "id" ? "Ganti dunia" : "Switch world"}
             value={realm.slug}
             onChange={(e) => {
               const chosen = allRealms.find((r) => r.slug === e.target.value);
@@ -309,11 +310,11 @@ export function WorldRealmExplorer({
           </select>
         </div>
 
-        <div className="lang-toggle" role="group" aria-label="Language">
-          <Link href={`/en/world/${realm.slug}`} className={lang === "en" ? "active" : ""}>
+        <div className="lang-toggle" role="group" aria-label={lang === "id" ? "Bahasa" : "Language"}>
+          <Link href={`/en/world/${realm.slug}?specimen=${specimen.slug}`} className={lang === "en" ? "active" : ""}>
             EN
           </Link>
-          <Link href={`/id/world/${realm.slug}`} className={lang === "id" ? "active" : ""}>
+          <Link href={`/id/world/${realm.slug}?specimen=${specimen.slug}`} className={lang === "id" ? "active" : ""}>
             ID
           </Link>
         </div>
@@ -335,7 +336,7 @@ export function WorldRealmExplorer({
               className={`saved-toggle ${savedOnly ? "active" : ""}`}
               onClick={() => setSavedOnly((v) => !v)}
               aria-pressed={savedOnly}
-              title="Bookmark"
+              title={lang === "id" ? "Penanda" : "Bookmark"}
             >
               <Bookmark size={17} fill={savedOnly ? "currentColor" : "none"} />
             </button>
@@ -431,6 +432,7 @@ export function WorldRealmExplorer({
         </aside>
 
         <RealmThreeViewer
+          key={`${specimen.slug}-${quizActive}`}
           specimen={specimen}
           autoRotate={autoRotate}
           onAutoRotate={setAutoRotate}
@@ -439,7 +441,7 @@ export function WorldRealmExplorer({
           localeCode={locale.code}
         />
 
-        <aside className="info-panel">
+        <aside className="info-panel" key={specimen.slug}>
           <div className="info-kicker">
             <span className="info-kicker-label">
               <RealmIcon size={13} /> {specimen.systemCategory}
@@ -449,7 +451,7 @@ export function WorldRealmExplorer({
               className={`save-organ-button ${savedSlugs.includes(specimen.slug) ? "saved" : ""}`}
               onClick={() => void toggleSaved(specimen.slug)}
               aria-pressed={savedSlugs.includes(specimen.slug)}
-              title="Bookmark specimen"
+              title={lang === "id" ? "Tandai spesimen" : "Bookmark specimen"}
             >
               <Bookmark size={15} fill={savedSlugs.includes(specimen.slug) ? "currentColor" : "none"} />
             </button>
@@ -509,7 +511,7 @@ export function WorldRealmExplorer({
         </aside>
       </div>
 
-      <section className="learning-cards" aria-label={`${specimenDisplayName} highlights`}>
+      <section className="learning-cards" aria-label={lang === "id" ? `Ciri ${specimenDisplayName}` : `${specimenDisplayName} highlights`}>
         <article className="curiosity-card">
           <span>✦</span>
           <p>{specimenDisplaySubtitle}</p>
@@ -613,6 +615,7 @@ export function WorldRealmExplorer({
                               className="library-card-main"
                               onClick={() => {
                                 setActiveSlug(item.slug);
+                                setQuizActive(false);
                                 setModal(null);
                               }}
                             >

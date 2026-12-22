@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { WorldRealmExplorer } from "../../../components/WorldRealmExplorer";
 import { getLocale, isLocale } from "../../../i18n/config";
+import { indonesianSpecimen } from "../../../i18n/specimens";
 import { getWorldUi, localizeRealm } from "../../../i18n/worlds";
 import { getRealmsOverview, getRealmWithSpecimens } from "@/db/queries";
 
@@ -47,7 +48,7 @@ export default async function WorldRealmPage({
     <WorldRealmExplorer
       locale={getLocale(locale)}
       realm={data.realm}
-      specimens={data.specimens}
+      specimens={locale === "id" ? data.specimens.map(indonesianSpecimen) : data.specimens}
       allRealms={overview.realms.map((r) => ({
         slug: r.slug,
         title: r.title,

@@ -5,6 +5,8 @@ import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { Check, Layers3, RotateCcw, Search, Sparkles, X } from "lucide-react";
 import type { ModelConfig, SpecimenHotspot, SpecimenRow } from "@/db/schema";
+import { AnimalBook } from "./AnimalBook";
+import { animalModel, isAnimal } from "../lib/three/animalModels";
 import { getWorldUi } from "../i18n/worlds";
 
 type Props = {
@@ -664,8 +666,8 @@ function buildProceduralSpecimen(specimen: SpecimenRow): THREE.Group {
 
 function disposeGroup(group: THREE.Object3D) {
   group.traverse((child) => {
-    if (child instanceof THREE.Mesh || child instanceof THREE.LineSegments || child instanceof THREE.Points) {
-      child.geometry?.dispose();
+    if (child instanceof THREE.Mesh || child instanceof THREE.LineSegments || child instanceof THREE.Points || child instanceof THREE.Sprite) {
+      if (!(child instanceof THREE.Sprite)) child.geometry?.dispose();
       const mats = Array.isArray(child.material) ? child.material : [child.material];
       for (const m of mats) {
         if (!m) continue;
@@ -705,35 +707,33 @@ export function RealmThreeViewer({ specimen, autoRotate, onAutoRotate, quizActiv
   const [selected, setSelected] = useState<SpecimenHotspot | null>(null);
   const [wireframe, setWireframe] = useState(false);
 
-  // Interactive 3D-perspective museum stage for Nano Banana 3D renders
-  // Keep orbital controls and constellation hotspots interactive.
-  const imageUrl = specimen.archetype === "planet" || specimen.archetype === "constellation"
-    ? undefined
-    : specimen.modelConfig.imageUrl;
+  const id = localeCode === "id";
+  const sky = specimen.archetype === "planet" || specimen.archetype === "constellation";
+  const animal = isAnimal(specimen);
+  const [art, setArt] = useState(sky);
+  const [fallback, setFallback] = useState(false);
+  const [loading, setLoading] = useState(animal);
+  const imageUrl = fallback || (art && !quizActive) || (!sky && !animal) ? specimen.modelConfig.imageUrl : undefined;
+
   const [tilt, setTilt] = useState({ rx: 0, ry: 0, zoom: 1 });
   const dragRef = useRef<{ active: boolean; x: number; y: number; rx: number; ry: number } | null>(null);
 
   // Quiz state
+  const advance = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(advance.current), [quizActive]);
   const [quizSeed, setQuizSeed] = useState(0);
   const [quizStep, setQuizStep] = useState(0);
   const [quizScore, setQuizScore] = useState(0);
   const [quizAnswer, setQuizAnswer] = useState<{ correct: boolean; picked: string; target: string } | null>(null);
 
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  const quizOrder = useMemo(() => shuffle(specimen.hotspots), [specimen.slug, quizSeed]);
+  const quizOrder = useMemo(() => shuffle(specimen.hotspots), [specimen.hotspots, quizSeed]);
   const quizTarget = quizOrder[quizStep];
   const quizDone = quizActive && quizStep >= quizOrder.length;
 
   useEffect(() => {
     quizActiveRef.current = quizActive;
-    if (quizActive) {
-      setSelected(null);
-      selectedRef.current = null;
-      setQuizStep(0);
-      setQuizScore(0);
-      setQuizAnswer(null);
-    }
-  }, [quizActive, specimen.slug]);
+  }, [quizActive]);
 
   useEffect(() => {
     autoRotateRef.current = autoRotate;
@@ -746,21 +746,16 @@ export function RealmThreeViewer({ specimen, autoRotate, onAutoRotate, quizActiv
       const correct = hotspot.id === quizTarget.id;
       if (correct) setQuizScore((v) => v + 1);
       setQuizAnswer({ correct, picked: hotspot.label, target: quizTarget.label });
-      window.setTimeout(() => {
+      advance.current = window.setTimeout(() => {
         setQuizAnswer(null);
         setQuizStep((v) => v + 1);
       }, correct ? 1100 : 2100);
     };
   });
 
-  useEffect(() => {
-    setTilt({ rx: 0, ry: 0, zoom: 1 });
-    setSelected(null);
-    selectedRef.current = null;
-  }, [specimen.slug]);
 
   useEffect(() => {
-    if (!imageUrl || !autoRotate || quizActive) return;
+    if (sky || animal || !imageUrl || !autoRotate || quizActive) return;
     let raf = 0;
     const start = performance.now();
     const loop = (now: number) => {
@@ -775,14 +770,20 @@ export function RealmThreeViewer({ specimen, autoRotate, onAutoRotate, quizActiv
     };
     raf = window.requestAnimationFrame(loop);
     return () => window.cancelAnimationFrame(raf);
-  }, [imageUrl, autoRotate, quizActive]);
+  }, [imageUrl, autoRotate, quizActive, sky, animal]);
 
   useEffect(() => {
     if (imageUrl) return;
     const container = mountRef.current;
     if (!container) return;
 
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "low-power" });
+    let renderer: THREE.WebGLRenderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "low-power" });
+    } catch {
+      const frame = requestAnimationFrame(() => setFallback(true));
+      return () => cancelAnimationFrame(frame);
+    }
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -803,7 +804,8 @@ export function RealmThreeViewer({ specimen, autoRotate, onAutoRotate, quizActiv
     controls.minDistance = 3.2;
     controls.maxDistance = 11;
     controls.autoRotate = autoRotateRef.current && !quizActiveRef.current;
-    controls.autoRotateSpeed = 0.85;
+    controls.autoRotateSpeed = animal ? 0.48 : 0.85;
+    if (animal) controls.maxPolarAngle = Math.PI * .83;
     controlsRef.current = controls;
 
     scene.add(new THREE.AmbientLight(0xffffff, 0.65));
@@ -823,7 +825,7 @@ export function RealmThreeViewer({ specimen, autoRotate, onAutoRotate, quizActiv
     plinthRef.current = plinth;
     scene.add(plinth);
 
-    const starPos = new Float32Array(120 * 3);
+    const starPos = new Float32Array(animal ? 0 : 120 * 3);
     for (let i = 0; i < starPos.length; i += 3) {
       starPos[i] = (Math.random() - 0.5) * 14;
       starPos[i + 1] = (Math.random() - 0.5) * 9;
@@ -831,12 +833,13 @@ export function RealmThreeViewer({ specimen, autoRotate, onAutoRotate, quizActiv
     }
     const starGeo = new THREE.BufferGeometry();
     starGeo.setAttribute("position", new THREE.BufferAttribute(starPos, 3));
-    scene.add(new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xd4dcff, size: 0.035, transparent: true, opacity: 0.45 })));
+    if (!animal) scene.add(new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xd4dcff, size: 0.035, transparent: true, opacity: 0.45 })));
 
     const resize = () => {
       const w = Math.max(1, container.clientWidth);
       const h = Math.max(1, container.clientHeight);
       camera.aspect = w / h;
+      camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(Math.PI / 10) / Math.min(1, camera.aspect * .94)));
       camera.updateProjectionMatrix();
       renderer.setSize(w, h, false);
     };
@@ -890,6 +893,8 @@ export function RealmThreeViewer({ specimen, autoRotate, onAutoRotate, quizActiv
         return;
       }
       raf = window.requestAnimationFrame(tick);
+      if (container.parentElement?.querySelector("dialog[open]")) return;
+      controls.autoRotate = autoRotateRef.current && !quizActiveRef.current && !selectedRef.current;
       controls.update();
       renderer.render(scene, camera);
 
@@ -903,7 +908,7 @@ export function RealmThreeViewer({ specimen, autoRotate, onAutoRotate, quizActiv
           const x = (projected.x * 0.5 + 0.5) * container.clientWidth;
           const y = (-projected.y * 0.5 + 0.5) * container.clientHeight;
           callout.style.transform = `translate3d(${Math.round(x)}px, ${Math.round(y)}px, 0)`;
-          callout.dataset.side = projected.x > 0.15 ? "left" : "right";
+          callout.dataset.side = projected.x > 0 ? "left" : "right";
         }
       }
     };
@@ -930,7 +935,7 @@ export function RealmThreeViewer({ specimen, autoRotate, onAutoRotate, quizActiv
       specimenGroupRef.current = null;
       plinthRef.current = null;
     };
-  }, [imageUrl]);
+  }, [imageUrl, animal]);
 
   // Swap procedural specimen whenever specimen changes
   useEffect(() => {
@@ -945,41 +950,47 @@ export function RealmThreeViewer({ specimen, autoRotate, onAutoRotate, quizActiv
     }
     markersRef.current = [];
     selectedRef.current = null;
-    setSelected(null);
-    setWireframe(false);
 
-    const group = buildProceduralSpecimen(specimen);
-    specimenGroupRef.current = group;
-    scene.add(group);
-
-    if (plinthRef.current) {
-      plinthRef.current.visible = !specimen.modelConfig.darkStage;
-    }
-
-    for (const hotspot of specimen.hotspots) {
-      const sprite = new THREE.Sprite(
-        new THREE.SpriteMaterial({
-          map: dotTexture(hotspot.color),
-          transparent: true,
-          depthWrite: false,
-          depthTest: false,
-          sizeAttenuation: false,
-        }),
-      );
-      sprite.position.set(hotspot.position[0], hotspot.position[1], hotspot.position[2]);
-      sprite.scale.setScalar(0.052);
-      sprite.renderOrder = 20;
-      group.add(sprite);
-      markersRef.current.push({ hotspot, sprite });
-    }
-  }, [specimen, imageUrl]);
+    let cancelled = false;
+    const model = animal ? animalModel(specimen) : Promise.resolve({group: buildProceduralSpecimen(specimen), spots: []});
+    model.then(({group, spots}) => {
+      if (cancelled) {
+        disposeGroup(group);
+        return;
+      }
+      setLoading(false);
+      setWireframe(false);
+      specimenGroupRef.current = group;
+      scene.add(group);
+      if (plinthRef.current) plinthRef.current.visible = !specimen.modelConfig.darkStage;
+      specimen.hotspots.forEach((hotspot, index) => {
+        const sprite = new THREE.Sprite(
+          new THREE.SpriteMaterial({
+            map: dotTexture(hotspot.color),
+            transparent: true,
+            depthWrite: false,
+            depthTest: false,
+            sizeAttenuation: false,
+          }),
+        );
+        sprite.position.set(...(spots[index] ?? hotspot.position));
+        sprite.scale.setScalar(.051);
+        sprite.renderOrder = 20;
+        group.add(sprite);
+        markersRef.current.push({ hotspot, sprite });
+      });
+    }).catch(() => {
+      if (!cancelled) setFallback(true);
+    });
+    return () => { cancelled = true; };
+  }, [specimen, imageUrl, animal]);
 
   useEffect(() => {
     specimenGroupRef.current?.traverse((child) => {
       if (child instanceof THREE.Mesh) {
         const mats = Array.isArray(child.material) ? child.material : [child.material];
         for (const m of mats) {
-          if (m instanceof THREE.MeshStandardMaterial) m.wireframe = wireframe;
+          if ("wireframe" in m) m.wireframe = wireframe;
         }
       }
     });
@@ -1019,19 +1030,19 @@ export function RealmThreeViewer({ specimen, autoRotate, onAutoRotate, quizActiv
     setSelected(null);
   };
 
-  const isDark = Boolean(specimen.modelConfig.darkStage) && !imageUrl;
+  const isDark = sky || (Boolean(specimen.modelConfig.darkStage) && !imageUrl);
 
   return (
     <section
       className={`viewer-shell ${isDark ? "dark-stage" : ""}`}
-      aria-label={`${specimen.name} 3D viewer`}
+      aria-label={specimen.name}
     >
       <div className="viewer-glow" style={{ "--organ-accent": specimen.accentColor } as React.CSSProperties} />
       {imageUrl ? (
         <div
-          className="studio-3d-stage"
+          className={`studio-3d-stage ${sky ? "sky-art" : ""}`}
           onPointerDown={(e) => {
-            if ((e.target as HTMLElement).closest("button")) return;
+            if (sky || (e.target as HTMLElement).closest("button")) return;
             dragRef.current = { active: true, x: e.clientX, y: e.clientY, rx: tilt.rx, ry: tilt.ry };
             (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
           }}
@@ -1057,7 +1068,7 @@ export function RealmThreeViewer({ specimen, autoRotate, onAutoRotate, quizActiv
             }));
           }}
         >
-          <div className="studio-plinth" aria-hidden />
+          {!sky && <div className="studio-plinth" aria-hidden />}
           <div
             className="studio-specimen-rig studio-specimen-blend"
             style={{
@@ -1066,14 +1077,14 @@ export function RealmThreeViewer({ specimen, autoRotate, onAutoRotate, quizActiv
           >
             <img
               src={imageUrl}
-              alt={`${specimen.name} 3D studio specimen`}
+              alt={specimen.name}
               className="studio-specimen-img"
               decoding="async"
               draggable={false}
             />
           </div>
           <div
-            className="studio-specimen-rig studio-hotspot-layer"
+            className="studio-specimen-rig studio-hotspot-layer" hidden={sky && !fallback}
             style={{
               transform: `perspective(1100px) rotateX(${tilt.rx.toFixed(2)}deg) rotateY(${tilt.ry.toFixed(2)}deg) scale(${tilt.zoom.toFixed(3)})`,
             }}
@@ -1101,7 +1112,7 @@ export function RealmThreeViewer({ specimen, autoRotate, onAutoRotate, quizActiv
                     }
                   }}
                   aria-label={hotspot.label}
-                  title={quizActive ? "Click to answer" : hotspot.label}
+                  title={quizActive ? ui.quizHint : hotspot.label}
                 >
                   <i />
                 </button>
@@ -1146,26 +1157,38 @@ export function RealmThreeViewer({ specimen, autoRotate, onAutoRotate, quizActiv
         <div ref={mountRef} className="three-mount" />
       )}
 
-      <div className="viewer-tools" aria-label="3D viewer tools">
-        <button type="button" className={`tool-button ${autoRotate ? "active" : ""}`} onClick={() => onAutoRotate(!autoRotate)}>
+      {animal && !quizActive && <AnimalBook specimen={specimen} id={id} />}
+      {animal && loading && !imageUrl && <div className="model-loading" role="status">{id ? "Menyiapkan model 3D…" : "Preparing 3D model…"}</div>}
+      {(animal || sky) && !quizActive && !fallback && (
+        <div className="view-mode">
+          <button type="button" aria-pressed={art} onClick={() => { setArt(true); resetView(); }}>
+            {id ? "Ilustrasi" : "Illustration"}
+          </button>
+          <button type="button" aria-pressed={!art} onClick={() => { setArt(false); resetView(); }}>
+            {specimen.archetype === "constellation" ? (id ? "Peta bintang" : "Star map") : (id ? "Model 3D" : "3D model")}
+          </button>
+        </div>
+      )}
+      <div className="viewer-tools" aria-label={id ? "Alat tampilan" : "Viewer tools"}>
+        <button type="button" hidden={!!imageUrl && (sky || animal)} aria-label={ui.rotate} className={`tool-button ${autoRotate ? "active" : ""}`} onClick={() => onAutoRotate(!autoRotate)}>
           <RotateCcw size={18} strokeWidth={1.7} />
           <span>{ui.rotate}</span>
         </button>
-        <button type="button" className="tool-button" onClick={() => zoom(-0.9)}>
+        <button type="button" aria-label={ui.zoom} className="tool-button" onClick={() => zoom(-0.9)}>
           <Search size={18} strokeWidth={1.7} />
           <span>{ui.zoom}</span>
         </button>
-        <button type="button" className={`tool-button ${wireframe ? "active" : ""}`} onClick={() => setWireframe((v) => !v)}>
+        <button type="button" aria-label={ui.mesh} disabled={loading && !imageUrl} hidden={!!imageUrl} className={`tool-button ${wireframe ? "active" : ""}`} onClick={() => setWireframe((v) => !v)}>
           <Layers3 size={18} strokeWidth={1.7} />
           <span>{ui.mesh}</span>
         </button>
-        <button type="button" className="tool-button" onClick={resetView}>
+        <button type="button" aria-label={ui.reset} className="tool-button" onClick={resetView}>
           <RotateCcw size={18} strokeWidth={1.7} />
           <span>{ui.reset}</span>
         </button>
       </div>
 
-      {!quizActive && (
+      {!quizActive && !sky && !animal && (
         <aside className="tip-note">
           <span><Sparkles size={15} /> {ui.tip}</span>
           <p>{ui.tipDrag}<br />{ui.tipScroll}<br />{ui.tipClick}</p>
@@ -1239,7 +1262,7 @@ export function RealmThreeViewer({ specimen, autoRotate, onAutoRotate, quizActiv
         </div>
       )}
 
-      {!quizActive && (
+      {!quizActive && (!imageUrl || (!sky && !animal)) && (
         <button className="auto-rotate" type="button" onClick={() => onAutoRotate(!autoRotate)} aria-pressed={autoRotate}>
           <RotateCcw size={14} /> {ui.autoRotate}
           <span className={`switch ${autoRotate ? "on" : ""}`}><i /></span>
@@ -1247,7 +1270,7 @@ export function RealmThreeViewer({ specimen, autoRotate, onAutoRotate, quizActiv
       )}
 
       <div className="view-caption">
-        <span>{ui.caption}</span>
+        <span>{imageUrl && (sky || animal) ? (id ? "Ilustrasi" : "Illustration") : ui.caption}</span>
         <strong>{specimen.scientificName}</strong>
       </div>
     </section>

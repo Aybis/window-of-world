@@ -1,17 +1,14 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
+  ArrowLeft,
   ArrowRight,
-  Book,
-  BookMarked,
-  BookOpen,
   Compass,
   Feather,
   Fish,
-  GraduationCap,
   Heart,
   List,
   Moon,
@@ -22,11 +19,23 @@ import {
   Sparkles,
   Sprout,
   Stars,
+  Sun,
+  Volume2,
+  VolumeX,
   Waves,
   Wheat,
   X,
 } from "lucide-react";
 import type { RealmOverview } from "@/db/queries";
+import {
+  getSoundEnabledServerSnapshot,
+  isSoundEnabled,
+  playBackToCoverSound,
+  playButtonPopSound,
+  playOpenWindowSound,
+  setSoundEnabled as persistSoundEnabled,
+  subscribeSoundEnabled,
+} from "@/utils/soundEffects";
 import "./hub.css";
 import { type LocaleConfig } from "../i18n/config";
 import {
@@ -68,7 +77,22 @@ const REALM_ICONS: Record<string, typeof Heart> = {
   Stars,
 };
 
-/** Verified multi-item illustration collages for each category pop-up diorama. */
+/** Bright, cheerful storybook palette overrides so every category feels joyful and kid-friendly. */
+const REALM_KID_THEME: Record<string, { accent: string; soft: string; glow: string }> = {
+  anatomy: { accent: "#ef5b5b", soft: "#fff0f0", glow: "#ffd6d6" },
+  seeds: { accent: "#e59a16", soft: "#fff8e1", glow: "#ffe8a3" },
+  plants: { accent: "#22a06b", soft: "#eafaf2", glow: "#b7efd4" },
+  planets: { accent: "#4c6ef5", soft: "#eef2ff", glow: "#c9d7ff" },
+  astrology: { accent: "#7c52d9", soft: "#f4efff", glow: "#dcd0ff" },
+  animals: { accent: "#f07138", soft: "#fff2eb", glow: "#ffd5c2" },
+  "ground-animals": { accent: "#d97706", soft: "#fff6e5", glow: "#fde2ad" },
+  "sea-animals": { accent: "#0ea5e9", soft: "#e8f7ff", glow: "#bae6fd" },
+  "sea-life": { accent: "#0d9488", soft: "#e6fbf8", glow: "#b2f0e8" },
+  "night-animals": { accent: "#6366f1", soft: "#eef0ff", glow: "#cfd3ff" },
+  "night-life": { accent: "#0f766e", soft: "#e6faf7", glow: "#b3efe7" },
+};
+
+/** Verified multi-item illustration collages for each category card. */
 const REALM_COLLAGE: Record<string, { images: string[]; dark?: boolean }> = {
   anatomy: {
     images: [
@@ -196,10 +220,25 @@ function PopupCollage({
   );
 }
 
+function subscribeReducedMotion(onChange: () => void): () => void {
+  if (typeof window === "undefined" || !window.matchMedia) return () => {};
+  const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+  mq.addEventListener("change", onChange);
+  return () => mq.removeEventListener("change", onChange);
+}
+
+function getReducedMotionSnapshot(): boolean {
+  if (typeof window === "undefined" || !window.matchMedia) return false;
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
+function getReducedMotionServerSnapshot(): boolean {
+  return false;
+}
+
 export function WorldHub({
   locale,
   realms,
-  dbSource,
 }: {
   locale: LocaleConfig;
   realms: RealmOverview[];
@@ -213,9 +252,24 @@ export function WorldHub({
   const ui = getWorldUi(lang);
   const dispatch = useAppDispatch();
 
-  const [bookState, setBookState] = useState<"closed" | "opening" | "open">(
-    initialOpen ? "open" : "closed",
+  const [viewState, setViewState] = useState<"cover" | "entering" | "world">(
+    initialOpen ? "world" : "cover",
   );
+  const [videoFailed, setVideoFailed] = useState(false);
+
+  const prefersReducedMotion = useSyncExternalStore(
+    subscribeReducedMotion,
+    getReducedMotionSnapshot,
+    getReducedMotionServerSnapshot,
+  );
+  const soundOn = useSyncExternalStore(
+    subscribeSoundEnabled,
+    isSoundEnabled,
+    getSoundEnabledServerSnapshot,
+  );
+
+  const transitionTimerRef = useRef<number | null>(null);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
 
   const group = useAppSelector((s) => s.hub.group);
   const query = useAppSelector((s) => s.hub.query);
@@ -224,29 +278,67 @@ export function WorldHub({
   const directorySubGroup = useAppSelector((s) => s.hub.directorySubGroup);
   const learningLevel = useAppSelector((s) => s.preferences.learningLevel);
 
-  const setGroup = (value: string) => dispatch(setHubGroup(value));
+  const setGroup = (value: string) => {
+    playButtonPopSound(1);
+    dispatch(setHubGroup(value));
+  };
+
   const setQuery = (value: string) => {
     dispatch(setHubQuery(value));
-    if (value.trim() && bookState === "closed") {
-      setBookState("open");
+    if (value.trim() && viewState === "cover") {
+      setViewState("world");
+      if (typeof window !== "undefined") {
+        window.history.replaceState(null, "", `/${locale.code}?open=1`);
+      }
     }
   };
+
   const setDirectoryRealmSlug = (value: string | null) =>
     value ? dispatch(openDirectoryAction(value)) : dispatch(closeDirectory());
   const setDirectoryQuery = (value: string) => dispatch(setDirectoryQueryAction(value));
-  const setDirectorySubGroup = (value: string) => dispatch(setDirectorySubGroupAction(value));
-
-  const openTheBook = () => {
-    if (bookState !== "closed") return;
-    setBookState("opening");
-    window.setTimeout(() => {
-      setBookState("open");
-    }, 680);
+  const setDirectorySubGroup = (value: string) => {
+    playButtonPopSound(0);
+    dispatch(setDirectorySubGroupAction(value));
   };
 
-  const closeTheBook = () => {
-    setBookState("closed");
-    window.scrollTo({ top: 0, behavior: "smooth" });
+  const handleToggleSound = () => {
+    const next = !soundOn;
+    persistSoundEnabled(next);
+    if (next) {
+      playButtonPopSound(3);
+    }
+  };
+
+  const handleOpenWindow = () => {
+    if (viewState !== "cover") return;
+    playOpenWindowSound();
+    setViewState("entering");
+
+    const duration = prefersReducedMotion ? 260 : 650;
+    if (transitionTimerRef.current !== null) {
+      window.clearTimeout(transitionTimerRef.current);
+    }
+    transitionTimerRef.current = window.setTimeout(() => {
+      transitionTimerRef.current = null;
+      setViewState("world");
+      if (typeof window !== "undefined") {
+        window.history.replaceState(null, "", `/${locale.code}?open=1`);
+      }
+    }, duration);
+  };
+
+  const handleBackToCover = () => {
+    if (transitionTimerRef.current !== null) {
+      window.clearTimeout(transitionTimerRef.current);
+      transitionTimerRef.current = null;
+    }
+    playBackToCoverSound();
+    dispatch(setHubQuery(""));
+    setViewState("cover");
+    if (typeof window !== "undefined") {
+      window.history.replaceState(null, "", `/${locale.code}`);
+      window.scrollTo({ top: 0, behavior: prefersReducedMotion ? "auto" : "smooth" });
+    }
   };
 
   useEffect(() => {
@@ -256,6 +348,26 @@ export function WorldHub({
   useEffect(() => {
     dispatch(hydrateLearningLevel());
   }, [dispatch]);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video || prefersReducedMotion || videoFailed || viewState === "world") return;
+    const promise = video.play();
+    if (promise && typeof promise.catch === "function") {
+      promise.catch((err: unknown) => {
+        if (err instanceof DOMException && err.name === "AbortError") return;
+        setVideoFailed(true);
+      });
+    }
+  }, [prefersReducedMotion, videoFailed, viewState]);
+
+  useEffect(() => {
+    return () => {
+      if (transitionTimerRef.current !== null) {
+        window.clearTimeout(transitionTimerRef.current);
+      }
+    };
+  }, []);
 
   useEffect(() => {
     if (!directoryRealmSlug) return;
@@ -329,10 +441,12 @@ export function WorldHub({
   }, [directoryRealm, directoryQuery, directorySubGroup]);
 
   const openDirectory = (realmSlug: string) => {
+    playButtonPopSound(2);
     dispatch(openDirectoryAction(realmSlug));
   };
 
   const openSurprisePage = () => {
+    playButtonPopSound(4);
     const pool: string[] = [];
     for (const realm of realms) {
       for (const spec of realm.specimenPreviews) {
@@ -343,46 +457,6 @@ export function WorldHub({
     const pick = pool[Math.floor(Math.random() * pool.length)];
     router.push(pick);
   };
-
-  const coverShowcase = [
-    {
-      label: lang === "id" ? "Anatomi" : "Anatomy",
-      img: "/anatomy/heart/organ.webp",
-      bg: "#fdece7",
-      href: `/${locale.code}/anatomy`,
-    },
-    {
-      label: lang === "id" ? "Hewan" : "Animals",
-      img: "/worlds/ground-animals/african-elephant.jpg",
-      bg: "#f7efe1",
-      href: `/${locale.code}/world/ground-animals`,
-    },
-    {
-      label: lang === "id" ? "Tumbuhan" : "Plants",
-      img: "/worlds/plants/angiosperm-flower.jpg",
-      bg: "#eaf4ec",
-      href: `/${locale.code}/world/plants`,
-    },
-    {
-      label: lang === "id" ? "Sayuran & Biji" : "Vegetables & Seeds",
-      img: "/seeds/pea/hero.webp",
-      bg: "#f4f6e4",
-      href: `/${locale.code}/seeds`,
-    },
-    {
-      label: lang === "id" ? "Astronomi" : "Astronomy",
-      img: "/worlds/planets/earth.jpg",
-      bg: "#151d38",
-      dark: true,
-      href: `/${locale.code}/world/planets`,
-    },
-    {
-      label: lang === "id" ? "Samudra" : "Ocean",
-      img: "/worlds/sea-animals/blue-whale.jpg",
-      bg: "#e6f2f7",
-      href: `/${locale.code}/world/sea-animals`,
-    },
-  ];
 
   const readerLevels: Array<{ id: LearningLevel; label: string; emoji: string }> = [
     { id: "explorer", label: ui.readerExplorer, emoji: "🌱" },
@@ -409,66 +483,80 @@ export function WorldHub({
     return locTitle;
   };
 
+  const isCoverView = viewState !== "world";
+  const showVideo = !prefersReducedMotion && !videoFailed;
+
   return (
-    <main className="hub-shell">
-      <header className="hub-topbar">
+    <main className={`hub-shell ${isCoverView ? "is-cover-mode" : "is-world-mode"}`}>
+      {/* =====================================================================
+          TOP NAVIGATION BAR (Clean & unobtrusive on cover, lively inside world)
+         ===================================================================== */}
+      <header
+        className={`hub-topbar ${isCoverView ? "is-cover-topbar" : ""} ${
+          viewState === "entering" ? "is-fading-out" : ""
+        }`}
+      >
         <div className="hub-brand">
           <span className="book-emblem" aria-hidden>
-            <BookOpen size={20} />
+            <Sun size={20} strokeWidth={2.4} />
           </span>
           <div>
             <strong>
-              Window of the World<sup>✦</sup>
+              {ui.brandTitle}
+              <sup>✦</sup>
             </strong>
             <em>{ui.tagline}</em>
           </div>
         </div>
 
         <label className="hub-search">
-          <Search size={16} aria-hidden />
+          <Search size={17} aria-hidden />
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={ui.searchPlaceholder}
+            aria-label={ui.searchPlaceholder}
           />
           {query && (
             <button
               type="button"
               className="hub-search-clear"
-              onClick={() => setQuery("")}
+              onClick={() => {
+                playButtonPopSound(-2);
+                setQuery("");
+              }}
               aria-label={ui.close}
             >
-              <X size={14} />
+              <X size={15} />
             </button>
           )}
         </label>
 
         <div className="hub-header-right">
-          {bookState === "open" && (
-            <button
-              type="button"
-              className="hub-cover-toggle"
-              onClick={closeTheBook}
-              title={ui.closeCoverBtn}
-            >
-              <Book size={14} aria-hidden />
-              <span>{ui.closeCoverBtn}</span>
-            </button>
-          )}
-
-          <span
-            className="hub-db-badge"
-            title={dbSource === "postgres" ? ui.dbConnected : ui.dbFallback}
+          <button
+            type="button"
+            className={`hub-sound-toggle ${soundOn ? "is-on" : "is-off"}`}
+            onClick={handleToggleSound}
+            aria-pressed={soundOn}
+            aria-label={soundOn ? ui.soundOn : ui.soundOff}
+            title={soundOn ? ui.soundOn : ui.soundOff}
           >
-            <BookMarked size={13} aria-hidden />
-            <span>{dbSource === "postgres" ? ui.dbConnected : ui.dbFallback}</span>
-          </span>
+            {soundOn ? <Volume2 size={19} aria-hidden /> : <VolumeX size={19} aria-hidden />}
+          </button>
 
           <div className="lang-toggle" role="group" aria-label="Language">
-            <Link href={bookState === "open" ? "/en?open=1" : "/en"} className={lang === "en" ? "active" : ""}>
+            <Link
+              href={viewState === "world" ? "/en?open=1" : "/en"}
+              className={lang === "en" ? "active" : ""}
+              onClick={() => playButtonPopSound(0)}
+            >
               EN
             </Link>
-            <Link href={bookState === "open" ? "/id?open=1" : "/id"} className={lang === "id" ? "active" : ""}>
+            <Link
+              href={viewState === "world" ? "/id?open=1" : "/id"}
+              className={lang === "id" ? "active" : ""}
+              onClick={() => playButtonPopSound(0)}
+            >
               ID
             </Link>
           </div>
@@ -476,458 +564,495 @@ export function WorldHub({
       </header>
 
       {/* =====================================================================
-          STATE 1: CLOSED HARDCOVER FRONT COVER WITH 3D OPENING ANIMATION
+          STEP 1: ILLUSTRATED COVER EXPERIENCE ("JENDELA DUNIA")
          ===================================================================== */}
-      {bookState !== "open" && (
-        <section className="closed-book-stage" aria-label={ui.heroTitle}>
-          <div className={`closed-book-3d ${bookState === "opening" ? "is-opening" : ""}`}>
-            {/* Inside peeking page revealed underneath as the cover swings open */}
-            <div className="book-under-page" aria-hidden>
-              <div className="under-page-inner">
-                <span className="under-page-badge">✦ {ui.bookShelfHeading}</span>
-                <p>{ui.heroDesc}</p>
-                <div className="under-page-thumbs">
-                  <img src="/anatomy/heart/organ.webp" alt="" />
-                  <img src="/worlds/ground-animals/african-elephant.jpg" alt="" />
-                  <img src="/worlds/plants/angiosperm-flower.jpg" alt="" />
-                  <img src="/seeds/sunflower/hero.webp" alt="" />
-                </div>
-              </div>
+      {isCoverView && (
+        <section
+          className={`window-cover-stage ${viewState === "entering" ? "is-entering" : ""}`}
+          aria-label={ui.brandTitle}
+        >
+          <div className="window-cover-card">
+            <div className="window-cover-media-wrap">
+              {/* Guaranteed instant-paint poster base & reduced-motion / error fallback */}
+              <img
+                src="/assets/cover-poster.jpg"
+                alt={ui.brandTitle}
+                className="window-cover-poster"
+                width={2304}
+                height={1728}
+                fetchPriority="high"
+              />
+
+              {/* Animated illustrated window video when motion is allowed & playable */}
+              {showVideo && (
+                <video
+                  ref={videoRef}
+                  className="window-cover-video"
+                  src="/assets/cover-video.mp4"
+                  poster="/assets/cover-poster.jpg"
+                  autoPlay
+                  loop
+                  muted
+                  playsInline
+                  preload="auto"
+                  onError={() => setVideoFailed(true)}
+                  aria-hidden="true"
+                />
+              )}
+
+              {/* Warm sunlit portal flash synced with zoom-in entering transition */}
+              <div className="window-portal-bloom" aria-hidden="true" />
             </div>
 
-            {/* Layered paper edges on right side of closed book */}
-            <div className="closed-book-pages-edge" aria-hidden />
+            {/* Compact Lower Safe-Area UI Overlay (never blocks center characters) */}
+            <div className="window-cover-overlay">
+              <p className="window-cover-welcome">{ui.coverWelcome}</p>
 
-            {/* Silk ribbon hanging out bottom */}
-            <span className="closed-book-ribbon" aria-hidden />
-
-            {/* Front Hardcover Flap (swings open in 3D on click!) */}
-            <div className="closed-book-cover">
-              <div className="cover-spine" aria-hidden>
-                <span className="cover-spine-gold" />
-                <span className="cover-spine-text">WINDOW OF THE WORLD · VOL. I–XIII</span>
-                <span className="cover-spine-gold" />
-              </div>
-
-              <div className="cover-front-face">
-                <div className="cover-gold-border">
-                  <div className="cover-top-strip">
-                    <span className="cover-edition-pill">
-                      <Sparkles size={13} aria-hidden /> {ui.eyebrow}
-                    </span>
-                    <span className="cover-volume-count">
-                      {realms.length + 2} {ui.statWorlds} · {totalSpecimens}+ {ui.statSpecimens}
-                    </span>
-                  </div>
-
-                  <div className="cover-title-block">
-                    <h1>{lang === "id" ? "Jendela Dunia" : "Window of the World"}</h1>
-                    <p>{ui.heroTitle}</p>
-                  </div>
-
-                  {/* Cover Illustrated Collage of Everything Inside the Book */}
-                  <div className="cover-medallion-frame">
-                    <span className="cover-inside-label">{ui.coverInsideLabel}</span>
-                    <div className="cover-collage-grid">
-                      {coverShowcase.map((item) => (
-                        <button
-                          key={item.label}
-                          type="button"
-                          className={`cover-collage-tile ${item.dark ? "dark" : ""}`}
-                          style={{ "--tile-bg": item.bg } as React.CSSProperties}
-                          onClick={openTheBook}
-                        >
-                          <span className="cover-tile-art">
-                            <img src={item.img} alt={item.label} width={110} height={110} />
-                          </span>
-                          <strong>{item.label}</strong>
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div className="cover-actions">
-                    <button
-                      type="button"
-                      className="cover-open-btn"
-                      onClick={openTheBook}
-                    >
-                      <BookOpen size={19} aria-hidden />
-                      <span>{ui.openCoverBtn}</span>
-                      <ArrowRight size={17} aria-hidden />
-                    </button>
-                    <button
-                      type="button"
-                      className="cover-surprise-btn"
-                      onClick={openSurprisePage}
-                    >
-                      <Shuffle size={16} aria-hidden />
-                      <span>{ui.surpriseMe}</span>
-                    </button>
-                  </div>
-
-                  <small className="cover-hint">{ui.coverHint}</small>
-                </div>
-              </div>
+              <button
+                type="button"
+                className="window-open-cta"
+                onClick={handleOpenWindow}
+                disabled={viewState === "entering"}
+              >
+                <Sparkles size={20} className="cta-icon-left" aria-hidden />
+                <span>{ui.openCoverBtn}</span>
+                <Compass size={20} className="cta-icon-right" aria-hidden />
+              </button>
             </div>
           </div>
         </section>
       )}
 
       {/* =====================================================================
-          STATE 2: OPEN POP-UP ILLUSTRATED ENCYCLOPEDIA BOOK SPREAD
+          STEP 2: BRIGHT, KID-FRIENDLY CATEGORY SELECTION WORLD
          ===================================================================== */}
-      {bookState === "open" && (
-        <section className="open-popup-book" aria-label={ui.bookShelfHeading}>
-          <div className="book-hardcover-frame open-book-reveal">
-            <span className="book-ribbon" aria-hidden />
+      {viewState === "world" && (
+        <section className="world-gallery-stage" aria-label={ui.bookShelfHeading}>
+          <div className="world-gallery-banner">
+            <div className="world-banner-top">
+              <button
+                type="button"
+                className="world-back-cover-btn"
+                onClick={handleBackToCover}
+              >
+                <ArrowLeft size={18} aria-hidden />
+                <span>{ui.closeCoverBtn}</span>
+              </button>
 
-            {/* Top Index Tabs sticking cleanly inside the open book header */}
-            <div className="open-book-paper">
-              <div className="open-book-header-spread">
-                <div className="open-book-intro-left">
-                  <div className="book-page-header">
-                    <span className="book-eyebrow">
-                      <Sparkles size={13} aria-hidden /> {ui.bookShelfHeading}
-                    </span>
-                    <span className="book-folio">I</span>
-                  </div>
-                  <h1>{ui.heroTitle}</h1>
-                  <p className="book-lead">{ui.heroDesc}</p>
-                </div>
-
-                <div className="open-book-intro-right">
-                  <div className="book-page-header">
-                    <span className="book-page-kicker">{ui.readerModeLabel}</span>
-                    <span className="book-folio">II</span>
-                  </div>
-                  <div className="book-reader-pills" role="group" aria-label={ui.readerModeLabel}>
-                    {readerLevels.map((lvl) => (
-                      <button
-                        key={lvl.id}
-                        type="button"
-                        className={`book-reader-pill ${learningLevel === lvl.id ? "active" : ""}`}
-                        aria-pressed={learningLevel === lvl.id}
-                        onClick={() => dispatch(setLearningLevel(lvl.id))}
-                      >
-                        <span aria-hidden>{lvl.emoji}</span>
-                        <span>{lvl.label}</span>
-                      </button>
-                    ))}
-                  </div>
-                  <div className="open-book-quick-row">
-                    <button type="button" className="book-cta-surprise" onClick={openSurprisePage}>
-                      <Shuffle size={15} aria-hidden />
-                      <span>{ui.surpriseMe}</span>
-                    </button>
-                    <div className="open-book-mini-stats">
-                      <span><strong>{realms.length + 2}</strong> {ui.statWorlds}</span>
-                      <span>·</span>
-                      <span><strong>{totalSpecimens}+</strong> {ui.statSpecimens}</span>
-                    </div>
-                  </div>
-                </div>
+              <div className="world-banner-stats">
+                <span className="world-stat-pill">
+                  <Sparkles size={14} aria-hidden />
+                  <strong>{realms.length + 2}</strong> {ui.statWorlds}
+                </span>
+                <span className="world-stat-pill">
+                  <strong>{totalSpecimens}+</strong> {ui.statSpecimens}
+                </span>
               </div>
-
-              {/* Chapter Category Tabs */}
-              <nav className="hub-filters" aria-label="Book chapters">
-                {GROUPS.map((item) => (
-                  <button
-                    key={item}
-                    type="button"
-                    className={`hub-filter-pill ${group === item ? "active" : ""}`}
-                    onClick={() => setGroup(item)}
-                  >
-                    {localizeGroup(item, lang)}
-                  </button>
-                ))}
-              </nav>
-
-              {/* Pop-Up Category Diorama Cards with Multi-Item Collages */}
-              <div className="hub-grid popup-grid" aria-label="Pop-up illustrated book categories">
-                {filteredRealms.map((realm, index) => {
-                  const Icon = REALM_ICONS[realm.iconName] ?? Sparkles;
-                  const loc = localizeRealm(realm, lang);
-                  const displayTitle = formatRealmTitle(realm, loc.title);
-                  const collage = REALM_COLLAGE[realm.slug];
-                  const volNumber = String(index + 1).padStart(2, "0");
-                  const q = query.trim().toLowerCase();
-                  const matchedSpecs = q
-                    ? realm.specimenPreviews.filter((s) => specimenSearchText(s).includes(q))
-                    : realm.specimenPreviews;
-                  const visibleSpecs = matchedSpecs.length > 0 ? matchedSpecs : realm.specimenPreviews;
-                  const previewSpecs = visibleSpecs.slice(0, 4);
-                  const extraCount = Math.max(0, visibleSpecs.length - previewSpecs.length);
-
-                  return (
-                    <article
-                      key={realm.slug}
-                      className="hub-card popup-category-card"
-                      style={
-                        {
-                          "--realm-accent": realm.accentColor,
-                          "--realm-tint": realm.bgTint,
-                          "--popup-delay": `${Math.min(index * 45, 360)}ms`,
-                        } as React.CSSProperties
-                      }
-                    >
-                      <div className="book-spine" aria-hidden>
-                        <span className="book-spine-band" />
-                        <span className="book-spine-vol">{volNumber}</span>
-                        <span className="book-spine-band" />
-                      </div>
-
-                      <div className="book-cover-body">
-                        <div className="hub-card-top">
-                          <span className="book-vol-badge">
-                            <Icon size={14} aria-hidden />
-                            <span>
-                              {ui.volPrefix} {volNumber} · {loc.groupName}
-                            </span>
-                          </span>
-                          <span className="hub-card-count">
-                            {realm.specimenCount} {ui.specimensUnit}
-                          </span>
-                        </div>
-
-                        {/* 3D Pop-Up Illustration Cluster of Contents inside this Category */}
-                        <Link
-                          href={`/${locale.code}${realm.routePath}`}
-                          className="popup-stage-link"
-                          aria-label={displayTitle}
-                        >
-                          {collage && <PopupCollage images={collage.images} dark={collage.dark} />}
-                        </Link>
-
-                        <div className="book-cover-titles">
-                          <h3>{displayTitle}</h3>
-                          <em className="hub-card-sub">{loc.subtitle}</em>
-                        </div>
-
-                        <p className="hub-card-desc">{loc.description}</p>
-
-                        <div className="hub-specimen-chips">
-                          {previewSpecs.map((spec) => (
-                            <Link
-                              key={spec.slug}
-                              href={specimenHref(realm, locale.code, spec.slug)}
-                              className="hub-chip"
-                            >
-                              {localizeSpecimenName(spec.slug, spec.name, lang)}
-                            </Link>
-                          ))}
-                          {extraCount > 0 && (
-                            <button
-                              type="button"
-                              className="hub-chip hub-chip-more"
-                              onClick={() => openDirectory(realm.slug)}
-                            >
-                              +{extraCount}
-                            </button>
-                          )}
-                        </div>
-
-                        <div className="hub-card-actions">
-                          <Link href={`/${locale.code}${realm.routePath}`} className="hub-card-cta">
-                            <span>{ui.openChapter}</span>
-                            <ArrowRight size={15} aria-hidden />
-                          </Link>
-                          <button
-                            type="button"
-                            className="hub-card-list-btn"
-                            onClick={() => openDirectory(realm.slug)}
-                            title={`${ui.browseList} (${realm.specimenCount})`}
-                          >
-                            <List size={14} aria-hidden />
-                            <span>{ui.browseList}</span>
-                          </button>
-                        </div>
-                      </div>
-                    </article>
-                  );
-                })}
-
-                {showAnimalsAtlasCard && (
-                  <article
-                    className="hub-card popup-category-card"
-                    style={
-                      {
-                        "--realm-accent": "#b4632f",
-                        "--realm-tint": "#f8efe4",
-                        "--popup-delay": "240ms",
-                      } as React.CSSProperties
-                    }
-                  >
-                    <div className="book-spine" aria-hidden>
-                      <span className="book-spine-band" />
-                      <span className="book-spine-vol">12</span>
-                      <span className="book-spine-band" />
-                    </div>
-                    <div className="book-cover-body">
-                      <div className="hub-card-top">
-                        <span className="book-vol-badge">
-                          <PawPrint size={14} aria-hidden />
-                          <span>
-                            {ui.volPrefix} 12 · {lang === "id" ? "Satwa Global" : "Global Wildlife"}
-                          </span>
-                        </span>
-                        <span className="hub-card-count">94 {lang === "id" ? "spesies" : "species"}</span>
-                      </div>
-                      <Link
-                        href={`/${locale.code}/animals`}
-                        className="popup-stage-link"
-                        aria-label={lang === "id" ? "Hewan Dunia" : "Animals of the World"}
-                      >
-                        <PopupCollage
-                          images={[
-                            "/animals/ailuropoda-melanoleuca.jpg",
-                            "/animals/acinonyx-jubatus.jpg",
-                            "/animals/ara-macao.jpg",
-                            "/animals/amphiprion-ocellaris.jpg",
-                          ]}
-                        />
-                      </Link>
-                      <div className="book-cover-titles">
-                        <h3>{lang === "id" ? "Hewan Dunia" : "Animals of the World"}</h3>
-                        <em className="hub-card-sub">
-                          {lang === "id" ? "Menurut benua dan samudra" : "By continent & ocean"}
-                        </em>
-                      </div>
-                      <p className="hub-card-desc">
-                        {lang === "id"
-                          ? "Temukan 94 hewan dari setiap benua dan samudra, termasuk yang langka dan perlu kita lindungi."
-                          : "Meet 94 amazing animals from every continent and ocean, including endangered friends to protect."}
-                      </p>
-                      <div className="hub-specimen-chips">
-                        <Link href={`/${locale.code}/animals`} className="hub-chip">
-                          🐼 Asia
-                        </Link>
-                        <Link href={`/${locale.code}/animals`} className="hub-chip">
-                          🦁 {lang === "id" ? "Afrika" : "Africa"}
-                        </Link>
-                        <Link href={`/${locale.code}/animals`} className="hub-chip">
-                          🐋 {lang === "id" ? "Samudra" : "Oceans"}
-                        </Link>
-                        <Link href={`/${locale.code}/animals`} className="hub-chip">
-                          🦜 {lang === "id" ? "Amerika" : "Americas"}
-                        </Link>
-                      </div>
-                      <div className="hub-card-actions">
-                        <Link href={`/${locale.code}/animals`} className="hub-card-cta">
-                          <span>{ui.openChapter}</span>
-                          <ArrowRight size={15} aria-hidden />
-                        </Link>
-                      </div>
-                    </div>
-                  </article>
-                )}
-
-                {showGeographyCard && (
-                  <article
-                    className="hub-card popup-category-card"
-                    style={
-                      {
-                        "--realm-accent": "#2c7964",
-                        "--realm-tint": "#e9f3ee",
-                        "--popup-delay": "285ms",
-                      } as React.CSSProperties
-                    }
-                  >
-                    <div className="book-spine" aria-hidden>
-                      <span className="book-spine-band" />
-                      <span className="book-spine-vol">13</span>
-                      <span className="book-spine-band" />
-                    </div>
-                    <div className="book-cover-body">
-                      <div className="hub-card-top">
-                        <span className="book-vol-badge">
-                          <Compass size={14} aria-hidden />
-                          <span>
-                            {ui.volPrefix} 13 · {lang === "id" ? "Atlas Dunia" : "World Atlas"}
-                          </span>
-                        </span>
-                        <span className="hub-card-count">250 {lang === "id" ? "negara" : "countries"}</span>
-                      </div>
-                      <Link
-                        href={`/${locale.code}/atlas`}
-                        className="popup-stage-link"
-                        aria-label={lang === "id" ? "Geografi Dunia" : "World Geography"}
-                      >
-                        <PopupCollage
-                          images={[
-                            "/atlas/asia.jpg",
-                            "/atlas/africa.jpg",
-                            "/atlas/europe.jpg",
-                            "/atlas/pacific.jpg",
-                          ]}
-                        />
-                      </Link>
-                      <div className="book-cover-titles">
-                        <h3>{lang === "id" ? "Geografi Dunia" : "World Geography"}</h3>
-                        <em className="hub-card-sub">
-                          {lang === "id" ? "Benua, samudra & negara" : "Continents, oceans & countries"}
-                        </em>
-                      </div>
-                      <p className="hub-card-desc">
-                        {lang === "id"
-                          ? "Putar globe 3D, ketuk negara mana saja, dan jelajahi 7 benua, 5 samudra, serta 250 negara."
-                          : "Spin a 3D globe, tap any country, and explore 7 continents, 5 oceans, and 250 countries."}
-                      </p>
-                      <div className="hub-specimen-chips">
-                        <Link href={`/${locale.code}/atlas/asia`} className="hub-chip">
-                          🏔️ Asia
-                        </Link>
-                        <Link href={`/${locale.code}/atlas/africa`} className="hub-chip">
-                          🦁 {lang === "id" ? "Afrika" : "Africa"}
-                        </Link>
-                        <Link href={`/${locale.code}/atlas/europe`} className="hub-chip">
-                          🏰 {lang === "id" ? "Eropa" : "Europe"}
-                        </Link>
-                        <Link href={`/${locale.code}/atlas/pacific`} className="hub-chip">
-                          🌊 {lang === "id" ? "Samudra" : "Oceans"}
-                        </Link>
-                      </div>
-                      <div className="hub-card-actions">
-                        <Link href={`/${locale.code}/atlas`} className="hub-card-cta">
-                          <span>{ui.openChapter}</span>
-                          <ArrowRight size={15} aria-hidden />
-                        </Link>
-                      </div>
-                    </div>
-                  </article>
-                )}
-              </div>
-
-              <footer className="open-book-footer">
-                <p>{ui.bookColophon}</p>
-              </footer>
             </div>
+
+            <div className="world-banner-body">
+              <div className="world-banner-copy">
+                <h1>{ui.heroTitle}</h1>
+                <p>{ui.heroDesc}</p>
+              </div>
+
+              <div className="world-banner-controls">
+                <div className="book-reader-pills" role="group" aria-label={ui.readerModeLabel}>
+                  {readerLevels.map((lvl) => (
+                    <button
+                      key={lvl.id}
+                      type="button"
+                      className={`book-reader-pill ${learningLevel === lvl.id ? "active" : ""}`}
+                      aria-pressed={learningLevel === lvl.id}
+                      onClick={() => {
+                        playButtonPopSound(2);
+                        dispatch(setLearningLevel(lvl.id));
+                      }}
+                    >
+                      <span aria-hidden>{lvl.emoji}</span>
+                      <span>{lvl.label}</span>
+                    </button>
+                  ))}
+                </div>
+
+                <button type="button" className="book-cta-surprise" onClick={openSurprisePage}>
+                  <Shuffle size={17} aria-hidden />
+                  <span>{ui.surpriseMe}</span>
+                </button>
+              </div>
+            </div>
+
+            {/* Chapter Category Filter Pills */}
+            <nav className="hub-filters" aria-label="Book chapters">
+              {GROUPS.map((item) => (
+                <button
+                  key={item}
+                  type="button"
+                  className={`hub-filter-pill ${group === item ? "active" : ""}`}
+                  onClick={() => setGroup(item)}
+                >
+                  {localizeGroup(item, lang)}
+                </button>
+              ))}
+            </nav>
           </div>
+
+          {/* Colorful Staggered Pop-In Category Cards */}
+          <div className="hub-grid popup-grid" aria-label="Illustrated encyclopedia categories">
+            {filteredRealms.map((realm, index) => {
+              const Icon = REALM_ICONS[realm.iconName] ?? Sparkles;
+              const loc = localizeRealm(realm, lang);
+              const displayTitle = formatRealmTitle(realm, loc.title);
+              const collage = REALM_COLLAGE[realm.slug];
+              const kidTheme = REALM_KID_THEME[realm.slug] ?? {
+                accent: realm.accentColor,
+                soft: realm.bgTint,
+                glow: "#fde68a",
+              };
+              const volNumber = String(index + 1).padStart(2, "0");
+              const q = query.trim().toLowerCase();
+              const matchedSpecs = q
+                ? realm.specimenPreviews.filter((s) => specimenSearchText(s).includes(q))
+                : realm.specimenPreviews;
+              const visibleSpecs = matchedSpecs.length > 0 ? matchedSpecs : realm.specimenPreviews;
+              const previewSpecs = visibleSpecs.slice(0, 4);
+              const extraCount = Math.max(0, visibleSpecs.length - previewSpecs.length);
+
+              return (
+                <article
+                  key={realm.slug}
+                  className="hub-card popup-category-card"
+                  style={
+                    {
+                      "--realm-accent": kidTheme.accent,
+                      "--realm-soft": kidTheme.soft,
+                      "--realm-glow": kidTheme.glow,
+                      "--popup-delay": `${Math.min(index * 55, 500)}ms`,
+                    } as React.CSSProperties
+                  }
+                >
+                  <div className="card-color-ribbon" aria-hidden />
+
+                  <div className="book-cover-body">
+                    <div className="hub-card-top">
+                      <span className="book-vol-badge">
+                        <Icon size={15} aria-hidden />
+                        <span>
+                          {ui.volPrefix} {volNumber} · {loc.groupName}
+                        </span>
+                      </span>
+                      <span className="hub-card-count">
+                        {realm.specimenCount} {ui.specimensUnit}
+                      </span>
+                    </div>
+
+                    <Link
+                      href={`/${locale.code}${realm.routePath}`}
+                      className="popup-stage-link"
+                      aria-label={displayTitle}
+                      onClick={() => playButtonPopSound(index % 5)}
+                    >
+                      {collage && <PopupCollage images={collage.images} dark={collage.dark} />}
+                    </Link>
+
+                    <div className="book-cover-titles">
+                      <h3>{displayTitle}</h3>
+                      <em className="hub-card-sub">{loc.subtitle}</em>
+                    </div>
+
+                    <p className="hub-card-desc">{loc.description}</p>
+
+                    <div className="hub-specimen-chips">
+                      {previewSpecs.map((spec) => (
+                        <Link
+                          key={spec.slug}
+                          href={specimenHref(realm, locale.code, spec.slug)}
+                          className="hub-chip"
+                          onClick={() => playButtonPopSound(1)}
+                        >
+                          {localizeSpecimenName(spec.slug, spec.name, lang)}
+                        </Link>
+                      ))}
+                      {extraCount > 0 && (
+                        <button
+                          type="button"
+                          className="hub-chip hub-chip-more"
+                          onClick={() => openDirectory(realm.slug)}
+                        >
+                          +{extraCount}
+                        </button>
+                      )}
+                    </div>
+
+                    <div className="hub-card-actions">
+                      <Link
+                        href={`/${locale.code}${realm.routePath}`}
+                        className="hub-card-cta"
+                        onClick={() => playButtonPopSound(index % 5)}
+                      >
+                        <span>{ui.openChapter}</span>
+                        <ArrowRight size={16} aria-hidden />
+                      </Link>
+                      <button
+                        type="button"
+                        className="hub-card-list-btn"
+                        onClick={() => openDirectory(realm.slug)}
+                        title={`${ui.browseList} (${realm.specimenCount})`}
+                      >
+                        <List size={15} aria-hidden />
+                        <span>{ui.browseList}</span>
+                      </button>
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
+
+            {showAnimalsAtlasCard && (
+              <article
+                className="hub-card popup-category-card"
+                style={
+                  {
+                    "--realm-accent": "#ea580c",
+                    "--realm-soft": "#fff3e8",
+                    "--realm-glow": "#fed7aa",
+                    "--popup-delay": `${Math.min(filteredRealms.length * 55, 550)}ms`,
+                  } as React.CSSProperties
+                }
+              >
+                <div className="card-color-ribbon" aria-hidden />
+                <div className="book-cover-body">
+                  <div className="hub-card-top">
+                    <span className="book-vol-badge">
+                      <PawPrint size={15} aria-hidden />
+                      <span>
+                        {ui.volPrefix} 12 · {lang === "id" ? "Satwa Global" : "Global Wildlife"}
+                      </span>
+                    </span>
+                    <span className="hub-card-count">94 {lang === "id" ? "spesies" : "species"}</span>
+                  </div>
+                  <Link
+                    href={`/${locale.code}/animals`}
+                    className="popup-stage-link"
+                    aria-label={lang === "id" ? "Hewan Dunia" : "Animals of the World"}
+                    onClick={() => playButtonPopSound(3)}
+                  >
+                    <PopupCollage
+                      images={[
+                        "/animals/ailuropoda-melanoleuca.jpg",
+                        "/animals/acinonyx-jubatus.jpg",
+                        "/animals/ara-macao.jpg",
+                        "/animals/amphiprion-ocellaris.jpg",
+                      ]}
+                    />
+                  </Link>
+                  <div className="book-cover-titles">
+                    <h3>{lang === "id" ? "Hewan Dunia" : "Animals of the World"}</h3>
+                    <em className="hub-card-sub">
+                      {lang === "id" ? "Menurut benua dan samudra" : "By continent & ocean"}
+                    </em>
+                  </div>
+                  <p className="hub-card-desc">
+                    {lang === "id"
+                      ? "Temukan 94 hewan dari setiap benua dan samudra, termasuk yang langka dan perlu kita lindungi."
+                      : "Meet 94 amazing animals from every continent and ocean, including endangered friends to protect."}
+                  </p>
+                  <div className="hub-specimen-chips">
+                    <Link
+                      href={`/${locale.code}/animals`}
+                      className="hub-chip"
+                      onClick={() => playButtonPopSound(1)}
+                    >
+                      🐼 Asia
+                    </Link>
+                    <Link
+                      href={`/${locale.code}/animals`}
+                      className="hub-chip"
+                      onClick={() => playButtonPopSound(1)}
+                    >
+                      🦁 {lang === "id" ? "Afrika" : "Africa"}
+                    </Link>
+                    <Link
+                      href={`/${locale.code}/animals`}
+                      className="hub-chip"
+                      onClick={() => playButtonPopSound(1)}
+                    >
+                      🐋 {lang === "id" ? "Samudra" : "Oceans"}
+                    </Link>
+                    <Link
+                      href={`/${locale.code}/animals`}
+                      className="hub-chip"
+                      onClick={() => playButtonPopSound(1)}
+                    >
+                      🦜 {lang === "id" ? "Amerika" : "Americas"}
+                    </Link>
+                  </div>
+                  <div className="hub-card-actions">
+                    <Link
+                      href={`/${locale.code}/animals`}
+                      className="hub-card-cta"
+                      onClick={() => playButtonPopSound(3)}
+                    >
+                      <span>{ui.openChapter}</span>
+                      <ArrowRight size={16} aria-hidden />
+                    </Link>
+                  </div>
+                </div>
+              </article>
+            )}
+
+            {showGeographyCard && (
+              <article
+                className="hub-card popup-category-card"
+                style={
+                  {
+                    "--realm-accent": "#0284c7",
+                    "--realm-soft": "#eaf6ff",
+                    "--realm-glow": "#bae6fd",
+                    "--popup-delay": `${Math.min((filteredRealms.length + 1) * 55, 600)}ms`,
+                  } as React.CSSProperties
+                }
+              >
+                <div className="card-color-ribbon" aria-hidden />
+                <div className="book-cover-body">
+                  <div className="hub-card-top">
+                    <span className="book-vol-badge">
+                      <Compass size={15} aria-hidden />
+                      <span>
+                        {ui.volPrefix} 13 · {lang === "id" ? "Atlas Dunia" : "World Atlas"}
+                      </span>
+                    </span>
+                    <span className="hub-card-count">250 {lang === "id" ? "negara" : "countries"}</span>
+                  </div>
+                  <Link
+                    href={`/${locale.code}/atlas`}
+                    className="popup-stage-link"
+                    aria-label={lang === "id" ? "Geografi Dunia" : "World Geography"}
+                    onClick={() => playButtonPopSound(4)}
+                  >
+                    <PopupCollage
+                      images={[
+                        "/atlas/asia.jpg",
+                        "/atlas/africa.jpg",
+                        "/atlas/europe.jpg",
+                        "/atlas/pacific.jpg",
+                      ]}
+                    />
+                  </Link>
+                  <div className="book-cover-titles">
+                    <h3>{lang === "id" ? "Geografi Dunia" : "World Geography"}</h3>
+                    <em className="hub-card-sub">
+                      {lang === "id" ? "Benua, samudra & negara" : "Continents, oceans & countries"}
+                    </em>
+                  </div>
+                  <p className="hub-card-desc">
+                    {lang === "id"
+                      ? "Putar globe 3D, ketuk negara mana saja, dan jelajahi 7 benua, 5 samudra, serta 250 negara."
+                      : "Spin a 3D globe, tap any country, and explore 7 continents, 5 oceans, and 250 countries."}
+                  </p>
+                  <div className="hub-specimen-chips">
+                    <Link
+                      href={`/${locale.code}/atlas/asia`}
+                      className="hub-chip"
+                      onClick={() => playButtonPopSound(1)}
+                    >
+                      🏔️ Asia
+                    </Link>
+                    <Link
+                      href={`/${locale.code}/atlas/africa`}
+                      className="hub-chip"
+                      onClick={() => playButtonPopSound(1)}
+                    >
+                      🦁 {lang === "id" ? "Afrika" : "Africa"}
+                    </Link>
+                    <Link
+                      href={`/${locale.code}/atlas/europe`}
+                      className="hub-chip"
+                      onClick={() => playButtonPopSound(1)}
+                    >
+                      🏰 {lang === "id" ? "Eropa" : "Europe"}
+                    </Link>
+                    <Link
+                      href={`/${locale.code}/atlas/pacific`}
+                      className="hub-chip"
+                      onClick={() => playButtonPopSound(1)}
+                    >
+                      🌊 {lang === "id" ? "Samudra" : "Oceans"}
+                    </Link>
+                  </div>
+                  <div className="hub-card-actions">
+                    <Link
+                      href={`/${locale.code}/atlas`}
+                      className="hub-card-cta"
+                      onClick={() => playButtonPopSound(4)}
+                    >
+                      <span>{ui.openChapter}</span>
+                      <ArrowRight size={16} aria-hidden />
+                    </Link>
+                  </div>
+                </div>
+              </article>
+            )}
+          </div>
+
+          {filteredRealms.length === 0 && !showAnimalsAtlasCard && !showGeographyCard && (
+            <div className="world-empty-state" role="status">
+              <p>{ui.noResults}</p>
+              <button
+                type="button"
+                className="world-back-cover-btn"
+                onClick={() => {
+                  playButtonPopSound(0);
+                  dispatch(setHubQuery(""));
+                  dispatch(setHubGroup("All Worlds"));
+                }}
+              >
+                <span>{localizeGroup("All Worlds", lang)}</span>
+              </button>
+            </div>
+          )}
+
+          <footer className="open-book-footer">
+            <p>{ui.bookColophon}</p>
+          </footer>
         </section>
       )}
 
+      {/* =====================================================================
+          CONTENTS DIRECTORY MODAL
+         ===================================================================== */}
       {directoryRealm && (
         <div
           className="modal-backdrop"
           role="presentation"
-          onMouseDown={() => setDirectoryRealmSlug(null)}
+          onMouseDown={() => {
+            playButtonPopSound(-2);
+            setDirectoryRealmSlug(null);
+          }}
         >
           <section
             className="learning-modal directory-modal"
             role="dialog"
             aria-modal="true"
             aria-label={localizeRealm(directoryRealm, lang).title}
-            style={{ "--realm-accent": directoryRealm.accentColor } as React.CSSProperties}
+            style={
+              {
+                "--realm-accent":
+                  REALM_KID_THEME[directoryRealm.slug]?.accent ?? directoryRealm.accentColor,
+              } as React.CSSProperties
+            }
             onMouseDown={(e) => e.stopPropagation()}
           >
             {(() => {
               const DirIcon = REALM_ICONS[directoryRealm.iconName] ?? Sparkles;
               const loc = localizeRealm(directoryRealm, lang);
+              const accent =
+                REALM_KID_THEME[directoryRealm.slug]?.accent ?? directoryRealm.accentColor;
               return (
                 <>
                   <header className="directory-header">
                     <div className="directory-title-group">
-                      <span className="directory-icon" style={{ background: directoryRealm.accentColor }}>
+                      <span className="directory-icon" style={{ background: accent }}>
                         <DirIcon size={20} aria-hidden />
                       </span>
                       <div>
@@ -942,18 +1067,22 @@ export function WorldHub({
                       <Link
                         href={`/${locale.code}${directoryRealm.routePath}`}
                         className="directory-enter-link"
-                        style={{ background: directoryRealm.accentColor }}
+                        style={{ background: accent }}
+                        onClick={() => playButtonPopSound(2)}
                       >
                         <span>{ui.enterAtlas}</span>
-                        <ArrowRight size={14} aria-hidden />
+                        <ArrowRight size={15} aria-hidden />
                       </Link>
                       <button
                         type="button"
                         className="directory-close-btn"
-                        onClick={() => setDirectoryRealmSlug(null)}
+                        onClick={() => {
+                          playButtonPopSound(-2);
+                          setDirectoryRealmSlug(null);
+                        }}
                         aria-label={ui.close}
                       >
-                        <X size={17} />
+                        <X size={18} />
                       </button>
                     </div>
                   </header>
@@ -1001,7 +1130,10 @@ export function WorldHub({
                           key={spec.slug}
                           href={specimenHref(directoryRealm, locale.code, spec.slug)}
                           className="directory-item"
-                          onClick={() => setDirectoryRealmSlug(null)}
+                          onClick={() => {
+                            playButtonPopSound(1);
+                            setDirectoryRealmSlug(null);
+                          }}
                         >
                           <span className="directory-page-num">
                             {ui.pageLabel} {idx + 1}

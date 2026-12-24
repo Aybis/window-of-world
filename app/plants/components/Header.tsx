@@ -78,25 +78,25 @@ export function Header({ locale, active = 'explore' as SectionId }: { locale: Lo
 
   return (
     <header className="relative z-40 shrink-0">
-      <div className="flex items-center gap-3 px-3 py-3 sm:gap-4 sm:px-4 lg:h-[var(--header-h)] lg:py-0">
+      <div className="flex items-center gap-2 px-3 py-2.5 sm:gap-2.5 sm:px-4 lg:h-[var(--header-h)] lg:py-0">
         {/* ---- Brand + Subject Switcher ---- */}
-        <div className="flex min-w-0 shrink-0 items-center gap-2 sm:gap-2.5">
+        <div className="flex min-w-0 shrink-0 items-center gap-1.5 sm:gap-2">
           <Link
             href={`/${locale.code}`}
-            className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-[var(--r-pill)] border border-line bg-paper-raised px-2.5 text-[12px] font-medium text-ink shadow-[var(--shadow-sm)] transition-colors hover:border-line-strong hover:bg-paper-sunk"
-            title="All Worlds"
+            className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-[var(--r-pill)] border border-line bg-paper-raised px-2.5 text-[12px] font-semibold text-ink shadow-[var(--shadow-sm)] transition-colors hover:border-line-strong hover:bg-paper-sunk"
+            title="Bookshelf"
           >
             <ArrowLeft size={13} aria-hidden="true" />
-            <span className="hidden sm:inline">All Worlds</span>
+            <span className="hidden xl:inline">{locale.code === 'id' ? 'Rak Buku' : 'Bookshelf'}</span>
           </Link>
 
           <a
             href="#viewer"
-            className="flex min-w-0 shrink-0 items-center gap-2 rounded-lg"
+            className="flex min-w-0 shrink-0 items-center gap-1.5 rounded-lg"
             onClick={(e) => { e.preventDefault(); navigate('explore'); }}
           >
-            <Logo size={28} className="shrink-0 sm:h-[30px] sm:w-[30px]" />
-            <span className="display truncate text-[17px] text-seed-green sm:text-[20px]">
+            <Logo size={26} className="shrink-0 sm:h-[28px] sm:w-[28px]" />
+            <span className="display truncate text-[16px] text-seed-green sm:text-[18px]">
               Seeds &amp; Crops
             </span>
           </a>
@@ -104,23 +104,23 @@ export function Header({ locale, active = 'explore' as SectionId }: { locale: Lo
           <div
             role="group"
             aria-label="Lesson subject"
-            className="hidden items-center gap-0.5 rounded-[var(--r-pill)] border border-line bg-paper-raised p-0.5 shadow-[var(--shadow-sm)] sm:inline-flex"
+            className="hidden items-center gap-0.5 rounded-[var(--r-pill)] border border-line bg-paper-raised p-0.5 shadow-[var(--shadow-sm)] md:inline-flex"
           >
             <Link
               href={`/${locale.code}/anatomy`}
-              className="rounded-[var(--r-pill)] px-2.5 py-1 text-[12px] font-medium text-muted transition-colors hover:bg-paper-sunk hover:text-ink"
+              className="rounded-[var(--r-pill)] px-2 py-1 text-[11.5px] font-medium text-muted transition-colors hover:bg-paper-sunk hover:text-ink"
             >
               Human
             </Link>
             <span
               aria-current="page"
-              className="rounded-[var(--r-pill)] bg-seed-green px-2.5 py-1 text-[12px] font-medium text-[#f6f2e8]"
+              className="rounded-[var(--r-pill)] bg-seed-green px-2 py-1 text-[11.5px] font-medium text-[#f6f2e8]"
             >
               Seeds
             </span>
             <Link
               href={`/${locale.code}/plants`}
-              className="rounded-[var(--r-pill)] px-2.5 py-1 text-[12px] font-medium text-muted transition-colors hover:bg-paper-sunk hover:text-ink"
+              className="rounded-[var(--r-pill)] px-2 py-1 text-[11.5px] font-medium text-muted transition-colors hover:bg-paper-sunk hover:text-ink"
             >
               Plants
             </Link>
@@ -128,7 +128,7 @@ export function Header({ locale, active = 'explore' as SectionId }: { locale: Lo
         </div>
 
         {/* ---- Desktop navigation ---- */}
-        <nav aria-label="Sections" className="mx-auto hidden lg:block">
+        <nav aria-label="Sections" className="mx-auto hidden min-w-0 lg:block">
           <ul className="flex items-center gap-0.5">
             {NAV.map(({ id, label, Icon }) => {
               const isActive = id === active;
@@ -139,14 +139,14 @@ export function Header({ locale, active = 'explore' as SectionId }: { locale: Lo
                     onClick={() => navigate(id)}
                     aria-current={isActive ? 'page' : undefined}
                     className={[
-                      'group flex items-center gap-2 rounded-[var(--r-pill)] px-3.5 py-2 text-[13px] font-medium transition-all duration-200',
+                      'group flex items-center gap-1.5 rounded-[var(--r-pill)] px-2.5 py-1.5 text-[12.5px] font-medium transition-all duration-200 xl:px-3',
                       isActive
                         ? 'border border-line bg-paper-raised text-seed-green shadow-[var(--shadow-sm)]'
                         : 'border border-transparent text-ink/72 hover:bg-paper-soft hover:text-seed-green',
                     ].join(' ')}
                   >
                     <Icon
-                      size={16}
+                      size={15}
                       className={isActive ? 'text-seed-green-mid' : 'text-muted transition-colors group-hover:text-seed-green-mid'}
                     />
                     {label}
@@ -158,17 +158,17 @@ export function Header({ locale, active = 'explore' as SectionId }: { locale: Lo
         </nav>
 
         {/* ---- Search + language + account ---- */}
-        <div className="ml-auto flex shrink-0 items-center gap-2 lg:ml-0 lg:gap-2.5">
+        <div className="ml-auto flex shrink-0 items-center gap-1.5 lg:ml-0 lg:gap-2">
           <button
             type="button"
             onClick={() => setSearchOpen(true)}
             aria-expanded={isSearchOpen}
             aria-haspopup="dialog"
-            className="flex h-10 items-center gap-2.5 rounded-[var(--r-pill)] border border-line bg-paper-raised px-3 text-muted-soft shadow-[var(--shadow-sm)] transition-colors hover:border-line-strong hover:text-muted md:w-[190px] xl:w-[220px] md:px-3.5"
+            className="flex h-9 items-center gap-2 rounded-[var(--r-pill)] border border-line bg-paper-raised px-2.5 text-muted-soft shadow-[var(--shadow-sm)] transition-colors hover:border-line-strong hover:text-muted xl:w-[178px] xl:px-3"
           >
-            <IconSearch size={16} className="shrink-0 text-muted" />
-            <span className="hidden truncate text-[13px] md:inline">Search seeds, topics…</span>
-            <span className="sr-only md:hidden">Search</span>
+            <IconSearch size={15} className="shrink-0 text-muted" />
+            <span className="hidden truncate text-[12.5px] xl:inline">Search seeds…</span>
+            <span className="sr-only xl:hidden">Search</span>
           </button>
 
           <div

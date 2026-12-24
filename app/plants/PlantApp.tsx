@@ -4,8 +4,10 @@ import { useEffect } from 'react';
 import { LessonDock } from '@/app/learn/LessonDock';
 import { localizeSpecimenName } from '@/app/i18n/worlds';
 import type { LocaleConfig } from '@/app/i18n/config';
-import { SEED_BY_ID } from '@/app/plants/data';
+import { SEEDS, SEED_BY_ID } from '@/app/plants/data';
 import type { SeedId } from '@/app/plants/data/types';
+import { getWorldUi } from '@/app/i18n/worlds';
+import { BookPageNav } from '@/app/components/BookPageNav';
 import { useAtlas, useSeed } from '@/app/plants/state/useAtlas';
 import { Header } from '@/app/plants/components/Header';
 import { SeedLibrary } from '@/app/plants/components/SeedLibrary';
@@ -36,6 +38,11 @@ export default function PlantApp({
 }) {
   const seed = useSeed();
   const setSearchOpen = useAtlas((s) => s.setSearchOpen);
+  const selectSeed = useAtlas((s) => s.selectSeed);
+  const bookUi = getWorldUi(locale.code);
+  const currentIndex = Math.max(0, SEEDS.findIndex((item) => item.id === seed.id));
+  const prevSeed = currentIndex > 0 ? SEEDS[currentIndex - 1] : undefined;
+  const nextSeed = currentIndex < SEEDS.length - 1 ? SEEDS[currentIndex + 1] : undefined;
 
   useEffect(() => {
     if (initialSeedId && initialSeedId in SEED_BY_ID) {
@@ -81,12 +88,35 @@ export default function PlantApp({
           * xl and up: library | viewer | panel, matching the reference.
           * Below xl: the viewer takes the full width and the panel drops under
           * it — a 3D specimen needs height more than a sidebar needs presence. */}
-        <div className="flex min-w-0 flex-col gap-[var(--gutter)] lg:h-[clamp(560px,calc(100dvh-var(--header-h)-56px),724px)] lg:flex-row">
-          <SeedLibrary />
-          <ErrorBoundary>
-            <SeedViewer seed={seed} />
-          </ErrorBoundary>
-          <InformationPanel seed={seed} />
+        <div
+          className="book-workspace-frame book-workspace-seeds"
+          style={{ '--book-cover': '#1f5b34' } as React.CSSProperties}
+        >
+          <div className="flex min-w-0 flex-col gap-[var(--gutter)] lg:h-[clamp(560px,calc(100dvh-var(--header-h)-56px),724px)] lg:flex-row">
+            <SeedLibrary />
+            <ErrorBoundary>
+              <SeedViewer seed={seed} />
+            </ErrorBoundary>
+            <InformationPanel
+              seed={seed}
+              localeCode={locale.code}
+              pageNumber={currentIndex + 1}
+              totalPages={SEEDS.length}
+            />
+          </div>
+
+          <BookPageNav
+            currentIndex={currentIndex}
+            total={SEEDS.length}
+            prevName={prevSeed?.commonName}
+            nextName={nextSeed?.commonName}
+            pageLabel={bookUi.pageLabel}
+            ofLabel={bookUi.pageOf}
+            prevLabel={bookUi.prevPage}
+            nextLabel={bookUi.nextPage}
+            onPrev={() => prevSeed && selectSeed(prevSeed.id)}
+            onNext={() => nextSeed && selectSeed(nextSeed.id)}
+          />
         </div>
 
         {/* ---- Seed science ---- */}

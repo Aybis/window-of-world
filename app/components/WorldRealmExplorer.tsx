@@ -44,6 +44,8 @@ import {
   SUBGROUP_ID,
 } from "../i18n/worlds";
 import { LessonDock } from "../learn/LessonDock";
+import { BookPageNav } from "./BookPageNav";
+import { ReadAloudButton } from "./ReadAloudButton";
 import { useAppDispatch, useAppSelector } from "../store/hooks";
 import {
   hydrateRealmStudy,
@@ -138,6 +140,33 @@ export function WorldRealmExplorer({
           : null;
 
   const specimen = specimens.find((item) => item.slug === activeSlug) ?? specimens[0];
+
+  const orderedSpecimens = useMemo(() => {
+    const groups = new Map<string, SpecimenRow[]>();
+    for (const item of specimens) {
+      const key = item.subGroup || "Featured";
+      const list = groups.get(key) ?? [];
+      list.push(item);
+      groups.set(key, list);
+    }
+    return Array.from(groups.values()).flat();
+  }, [specimens]);
+
+  const currentIndex = Math.max(
+    0,
+    orderedSpecimens.findIndex((item) => item.slug === specimen?.slug),
+  );
+  const prevSpecimen = currentIndex > 0 ? orderedSpecimens[currentIndex - 1] : undefined;
+  const nextSpecimen =
+    currentIndex < orderedSpecimens.length - 1 ? orderedSpecimens[currentIndex + 1] : undefined;
+
+  const goToSpecimen = (slug: string) => {
+    setActiveSlug(slug);
+    setSystemOpen(false);
+    setMobileLibrary(false);
+    setQuizActive(false);
+  };
+
   const selection = systemOpen ? "" : `?specimen=${specimen.slug}`;
   const RealmIcon = REALM_ICONS[realm.iconName] ?? Sparkles;
 
@@ -165,6 +194,22 @@ export function WorldRealmExplorer({
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [modal]);
+
+  useEffect(() => {
+    const onPageTurn = (e: KeyboardEvent) => {
+      if (modal || quizActive) return;
+      const target = e.target as HTMLElement | null;
+      if (target?.matches("input, textarea, select, [contenteditable='true']")) return;
+      if (document.querySelector("dialog[open]")) return;
+      if (e.key === "ArrowLeft" && prevSpecimen) {
+        goToSpecimen(prevSpecimen.slug);
+      } else if (e.key === "ArrowRight" && nextSpecimen) {
+        goToSpecimen(nextSpecimen.slug);
+      }
+    };
+    window.addEventListener("keydown", onPageTurn);
+    return () => window.removeEventListener("keydown", onPageTurn);
+  }, [modal, quizActive, prevSpecimen, nextSpecimen]);
 
   const allSubGroups = useMemo(() => {
     const counts = new Map<string, number>();
@@ -311,7 +356,11 @@ export function WorldRealmExplorer({
         </button>
       </header>
 
-      <div className={`workspace${collapsed ? " list-collapsed" : ""}`}>
+      <div
+        className="book-workspace-frame"
+        style={{ "--book-cover": realm.accentColor } as React.CSSProperties}
+      >
+        <div className={`workspace${collapsed ? " list-collapsed" : ""}`}>
         <aside className={`organ-library ${mobileLibrary ? "open" : ""}`}>
           <div className="panel-heading">
             <span>{locRealm.title} ({filtered.length})</span>
@@ -451,20 +500,25 @@ export function WorldRealmExplorer({
           />
         )}
 
-        <aside className="info-panel" key={specimen.slug}>
+        <aside className="info-panel book-story-page" key={specimen.slug}>
           <div className="info-kicker">
             <span className="info-kicker-label">
               <RealmIcon size={13} /> {specimen.systemCategory}
             </span>
-            <button
-              type="button"
-              className={`save-organ-button ${savedSlugs.includes(specimen.slug) ? "saved" : ""}`}
-              onClick={() => void toggleSaved(specimen.slug)}
-              aria-pressed={savedSlugs.includes(specimen.slug)}
-              title={lang === "id" ? "Tandai spesimen" : "Bookmark specimen"}
-            >
-              <Bookmark size={15} fill={savedSlugs.includes(specimen.slug) ? "currentColor" : "none"} />
-            </button>
+            <div className="book-kicker-actions">
+              <span className="book-page-tag">
+                {ui.pageLabel} {currentIndex + 1}/{specimens.length}
+              </span>
+              <button
+                type="button"
+                className={`save-organ-button ${savedSlugs.includes(specimen.slug) ? "saved" : ""}`}
+                onClick={() => void toggleSaved(specimen.slug)}
+                aria-pressed={savedSlugs.includes(specimen.slug)}
+                title={lang === "id" ? "Tandai halaman" : "Bookmark page"}
+              >
+                <Bookmark size={15} fill={savedSlugs.includes(specimen.slug) ? "currentColor" : "none"} />
+              </button>
+            </div>
           </div>
           <div className="info-title-row">
             <div>
@@ -476,6 +530,14 @@ export function WorldRealmExplorer({
                 <img src={specimen.modelConfig.imageUrl} alt="" width={86} height={86} loading="lazy" decoding="async" />
               </span>
             )}
+          </div>
+          <div className="book-audio-strip">
+            <ReadAloudButton
+              text={`${specimenDisplayName}. ${specimen.description} ${ui.didYouKnow} ${specimen.funFact}`}
+              localeCode={locale.code}
+              labelRead={ui.readAloud}
+              labelStop={ui.stopReading}
+            />
           </div>
           <p className="description">{specimen.description}</p>
           <div className="rule" />
@@ -519,6 +581,20 @@ export function WorldRealmExplorer({
             </button>
           </div>
         </aside>
+      </div>
+
+      <BookPageNav
+        currentIndex={currentIndex}
+        total={specimens.length}
+        prevName={prevSpecimen ? localizeSpecimenName(prevSpecimen.slug, prevSpecimen.name, lang) : undefined}
+        nextName={nextSpecimen ? localizeSpecimenName(nextSpecimen.slug, nextSpecimen.name, lang) : undefined}
+        pageLabel={ui.pageLabel}
+        ofLabel={ui.pageOf}
+        prevLabel={ui.prevPage}
+        nextLabel={ui.nextPage}
+        onPrev={() => prevSpecimen && goToSpecimen(prevSpecimen.slug)}
+        onNext={() => nextSpecimen && goToSpecimen(nextSpecimen.slug)}
+      />
       </div>
 
       <section className="learning-cards" aria-label={lang === "id" ? `Ciri ${specimenDisplayName}` : `${specimenDisplayName} highlights`}>

@@ -1,15 +1,15 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { GraduationCap, X } from "lucide-react";
+import { BookOpen, X } from "lucide-react";
 import type { Lesson } from "@/db/lessons/types";
 import { Quiz, RegionLessonBody } from "../atlas/Learn";
 import { atlasLang } from "../atlas/ui";
 import "../atlas/atlas.css";
 
 const TEXT = {
-  en: { open: "Learn about", close: "Close", loading: "Loading…", missing: "This lesson could not be loaded. Close and try again.", quiz: "Quick question" },
-  id: { open: "Pelajari", close: "Tutup", loading: "Memuat…", missing: "Pelajaran tidak dapat dimuat. Tutup lalu coba lagi.", quiz: "Pertanyaan singkat" },
+  en: { open: "Story Lesson:", close: "Close", loading: "Opening story page…", missing: "This lesson could not be loaded. Close and try again.", quiz: "Fun Quick Quiz" },
+  id: { open: "Kisah Belajar:", close: "Tutup", loading: "Membuka halaman kisah…", missing: "Pelajaran tidak dapat dimuat. Tutup lalu coba lagi.", quiz: "Kuis Singkat Seru" },
 };
 
 /** A floating action that opens the current specimen's three-level lesson. */
@@ -48,7 +48,7 @@ export function LessonDock({ realm, slug, name, locale }: { realm: string; slug:
           dialog.current?.showModal();
         }}
       >
-        <GraduationCap size={20} aria-hidden /> {text.open} {name}
+        <BookOpen size={18} aria-hidden /> {text.open} {name}
       </button>
       <dialog ref={dialog} className="bv-sheet" onClose={() => setOpen(false)} aria-label={name}>
         <header>

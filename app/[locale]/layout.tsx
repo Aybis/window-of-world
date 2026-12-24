@@ -71,7 +71,11 @@ export async function generateMetadata({
   };
 }
 
-export const viewport: Viewport = { themeColor: "#f7f0e7" };
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: "#f3ead9",
+};
 
 export default async function LocaleLayout({
   children,

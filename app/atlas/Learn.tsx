@@ -2,6 +2,8 @@
 
 import { useCallback, useState } from "react";
 import type { AtlasRegion, AtlasStory, QuizQuestion } from "@/db/atlas/types";
+import { ReadAloudButton } from "../components/ReadAloudButton";
+import { getWorldUi } from "../i18n/worlds";
 import { useAppDispatch, useAppSelector } from "../store/hooks";
 import {
   LEARNING_LEVELS,
@@ -53,12 +55,22 @@ export function RegionLessonBody({
   lang: AtlasLang;
 }) {
   const ui = atlasUi(lang);
+  const bookUi = getWorldUi(lang);
   const [level, setLevel] = useLevel();
+  const storyText = level === "explorer" ? explorer : student;
   return (
     <div className="bv-lesson">
-      <LevelTabs level={level} onChange={setLevel} lang={lang} />
+      <div className="bv-lesson-controls">
+        <LevelTabs level={level} onChange={setLevel} lang={lang} />
+        <ReadAloudButton
+          text={storyText}
+          localeCode={lang}
+          labelRead={bookUi.readAloud}
+          labelStop={bookUi.stopReading}
+        />
+      </div>
       <p className={level === "explorer" ? "bv-lead bv-lead-big" : "bv-lead"}>
-        {level === "explorer" ? explorer : student}
+        {storyText}
       </p>
       {level === "teacher" && (
         <div className="bv-teacher">
@@ -90,11 +102,21 @@ export function RegionLesson({ region, lang }: { region: AtlasRegion; lang: Atla
 
 export function CountryStory({ story, lang }: { story: AtlasStory; lang: AtlasLang }) {
   const [level, setLevel] = useLevel();
+  const bookUi = getWorldUi(lang);
+  const storyText = level === "explorer" ? story.explorer[lang] : story.student[lang];
   return (
     <div className="bv-lesson">
-      <LevelTabs level={level} onChange={setLevel} lang={lang} />
+      <div className="bv-lesson-controls">
+        <LevelTabs level={level} onChange={setLevel} lang={lang} />
+        <ReadAloudButton
+          text={storyText}
+          localeCode={lang}
+          labelRead={bookUi.readAloud}
+          labelStop={bookUi.stopReading}
+        />
+      </div>
       <p className={level === "explorer" ? "bv-lead bv-lead-big" : "bv-lead"}>
-        {level === "explorer" ? story.explorer[lang] : story.student[lang]}
+        {storyText}
       </p>
     </div>
   );

@@ -15,13 +15,13 @@ const COPY = {
   en: {
     title: "Animals of the world",
     support: "Meet them by continent and ocean, from orangutans to blue whales.",
-    home: "All worlds",
+    home: "Bookshelf",
     sources: "Conservation status follows the IUCN Red List, mostly as recorded on Wikidata. It can change, so check iucnredlist.org for the latest.",
   },
   id: {
     title: "Hewan di seluruh dunia",
     support: "Kenali mereka menurut benua dan samudra, dari orangutan sampai paus biru.",
-    home: "Semua dunia",
+    home: "Rak Buku",
     sources: "Status konservasi mengikuti Daftar Merah IUCN, sebagian besar seperti tercatat di Wikidata. Status bisa berubah, jadi cek iucnredlist.org untuk yang terbaru.",
   },
 };

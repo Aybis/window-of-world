@@ -35,6 +35,9 @@ import {
   Zap,
 } from "lucide-react";
 import { OrganViewer } from "./OrganViewer";
+import { BookPageNav } from "./BookPageNav";
+import { ReadAloudButton } from "./ReadAloudButton";
+import { getWorldUi } from "../i18n/worlds";
 import type { OrganId } from "../lib/anatomy-data";
 import type { LocaleConfig } from "../i18n/config";
 import { locales } from "../i18n/config";
@@ -170,6 +173,10 @@ export function AnatomyApp({
   const prefetched = useRef(new Set<OrganId>());
   const organ = organById[organId];
   const reference = organById[organId === "heart" ? "brain" : "heart"];
+  const bookUi = getWorldUi(locale.code);
+  const currentIndex = Math.max(0, organs.findIndex((item) => item.id === organ.id));
+  const prevOrgan = currentIndex > 0 ? organs[currentIndex - 1] : undefined;
+  const nextOrgan = currentIndex < organs.length - 1 ? organs[currentIndex + 1] : undefined;
 
   useEffect(() => {
     void dispatch(hydrateRealmStudy({ realmSlug: "anatomy", defaultBookmarks: ["heart"] }));
@@ -234,9 +241,9 @@ export function AnatomyApp({
     <main className="app-shell">
       <header className="topbar">
         <div className="topbar-left">
-          <Link href={`/${locale.code}`} className="hub-back-pill" title="All Worlds">
+          <Link href={`/${locale.code}`} className="hub-back-pill" title={bookUi.allWorlds}>
             <ArrowLeft size={14} aria-hidden />
-            <span>All Worlds</span>
+            <span>{bookUi.allWorlds}</span>
           </Link>
           <button className="brand" type="button" onClick={() => selectOrgan("heart")} aria-label={t.brand.home}>
             <strong>Human Anatomy</strong>
@@ -308,6 +315,7 @@ export function AnatomyApp({
         <button className="mobile-library-trigger" onClick={() => setMobileLibrary(true)} aria-label={t.library.open}><LibraryBig size={20} /></button>
       </header>
 
+      <div className="book-workspace-frame" style={{ "--book-cover": organ.accent } as React.CSSProperties}>
       <div className="workspace">
         <aside className={`organ-library ${mobileLibrary ? "open" : ""}`}>
           <div className="panel-heading">
@@ -362,25 +370,38 @@ export function AnatomyApp({
           onQuizExit={() => setQuizActive(false)}
         />
 
-        <aside className="info-panel" ref={contentRef}>
+        <aside className="info-panel book-story-page" ref={contentRef}>
           <div className="info-kicker" data-reveal>
             <span className="info-kicker-label"><Heart size={13} fill="currentColor" /> {format(t.info.kicker, { organ: organ.name })}</span>
-            <button
-              type="button"
-              className={`save-organ-button ${savedIds.includes(organ.id) ? "saved" : ""}`}
-              onClick={() => toggleSaved(organ.id)}
-              aria-label={t.library.saved}
-              aria-pressed={savedIds.includes(organ.id)}
-              title={t.library.saved}
-            >
-              <Bookmark size={15} fill={savedIds.includes(organ.id) ? "currentColor" : "none"} />
-            </button>
+            <div className="book-kicker-actions">
+              <span className="book-page-tag">
+                {bookUi.pageLabel} {currentIndex + 1}/{organs.length}
+              </span>
+              <button
+                type="button"
+                className={`save-organ-button ${savedIds.includes(organ.id) ? "saved" : ""}`}
+                onClick={() => toggleSaved(organ.id)}
+                aria-label={t.library.saved}
+                aria-pressed={savedIds.includes(organ.id)}
+                title={t.library.saved}
+              >
+                <Bookmark size={15} fill={savedIds.includes(organ.id) ? "currentColor" : "none"} />
+              </button>
+            </div>
           </div>
           <div className="info-title-row" data-reveal>
             <div><h1>{organ.name}</h1><em>{organ.poetic}</em></div>
             <span className="specimen-stamp">
               <OrganArt organ={organ} asset="organ" alt="" size={92} />
             </span>
+          </div>
+          <div className="book-audio-strip" data-reveal>
+            <ReadAloudButton
+              text={`${organ.name}. ${organ.description} ${t.info.didYouKnow} ${organ.funFact}`}
+              localeCode={locale.code}
+              labelRead={bookUi.readAloud}
+              labelStop={bookUi.stopReading}
+            />
           </div>
           <p className="description" data-reveal>{organ.description}</p>
           <div className="rule" />
@@ -402,6 +423,20 @@ export function AnatomyApp({
             <button onClick={() => setCompare(!compare)} className={compare ? "active" : ""}><Share2 size={15} /> {t.info.compare}</button>
           </div>
         </aside>
+      </div>
+
+      <BookPageNav
+        currentIndex={currentIndex}
+        total={organs.length}
+        prevName={prevOrgan?.name}
+        nextName={nextOrgan?.name}
+        pageLabel={bookUi.pageLabel}
+        ofLabel={bookUi.pageOf}
+        prevLabel={bookUi.prevPage}
+        nextLabel={bookUi.nextPage}
+        onPrev={() => prevOrgan && selectOrgan(prevOrgan.id)}
+        onNext={() => nextOrgan && selectOrgan(nextOrgan.id)}
+      />
       </div>
 
       {compare && (

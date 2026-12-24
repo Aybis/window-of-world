@@ -49,13 +49,13 @@
   --seed-olive: #7d8b5a;
 
   /* ---- Paper ------------------------------------------------------------- */
-  --seed-paper: #f6f2e8;
-  --paper: #f6f2e8;
-  --paper-soft: #fdfbf5;
-  --paper-raised: #ffffff;
-  --paper-viewer: #f9f5eb;
-  --paper-sunk: #f1ece0;
-  --paper-note: #fbf3d8;
+  --seed-paper: #efe4d0;
+  --paper: #efe4d0;
+  --paper-soft: #fffcf5;
+  --paper-raised: #fffdf9;
+  --paper-viewer: #faf4e6;
+  --paper-sunk: #f1e6d2;
+  --paper-note: #fef1ce;
 
   /* ---- Ink --------------------------------------------------------------- */
   --seed-ink: #2a2823;
@@ -82,8 +82,7 @@
   --r-xl: 18px;
   --r-pill: 999px;
 
-  /* ---- Type (keep Inter via --font-sans) --------------------------------- */
-  --font-serif: var(--font-sans);
+  /* ---- Type (inherit Fraunces storybook serif + Nunito body) ------------- */
 
   /* ---- Layout ------------------------------------------------------------ */
   --header-h: 88px;

@@ -2,6 +2,8 @@ import { useEffect, useRef } from 'react';
 import type { FactIcon, Seed } from '@/app/plants/data/types';
 import { useAtlas } from '@/app/plants/state/useAtlas';
 import { gsap, dur, EASE, prefersReducedMotion } from '@/app/plants/lib/motion';
+import { ReadAloudButton } from '@/app/components/ReadAloudButton';
+import { getWorldUi } from '@/app/i18n/worlds';
 import {
   IconMore, IconArrowRight, IconCube, IconHelp,
   IconFactType, IconFactStorage, IconFactGermination, IconFactImportance,
@@ -53,12 +55,23 @@ function KeyFacts({ seed }: { seed: Seed }) {
  * block cross-fades and lifts rather than swapping instantly, so the panel reads
  * as part of the same continuous transition as the specimen on stage.
  */
-export function InformationPanel({ seed }: { seed: Seed }) {
+export function InformationPanel({
+  seed,
+  localeCode = 'en',
+  pageNumber,
+  totalPages,
+}: {
+  seed: Seed;
+  localeCode?: string;
+  pageNumber?: number;
+  totalPages?: number;
+}) {
   const setLessonOpen = useAtlas((s) => s.setLessonOpen);
   const setQuizOpen = useAtlas((s) => s.setQuizOpen);
   const setLibraryOpen = useAtlas((s) => s.setLibraryOpen);
   const ref = useRef<HTMLDivElement>(null);
   const arrowRef = useRef<SVGSVGElement>(null);
+  const bookUi = getWorldUi(localeCode);
 
   useEffect(() => {
     const element = ref.current;
@@ -78,14 +91,21 @@ export function InformationPanel({ seed }: { seed: Seed }) {
     >
       <div className="flex items-center justify-between px-4 pt-3.5 pb-1">
         <p className="eyebrow" data-stagger>{seed.commonName}</p>
-        <button
-          type="button"
-          onClick={() => setLibraryOpen(true)}
-          className="-mr-1 rounded-[var(--r-sm)] p-1 text-muted-soft transition-colors hover:bg-paper-sunk hover:text-ink"
-        >
-          <IconMore size={16} />
-          <span className="sr-only">Browse other seeds</span>
-        </button>
+        <div className="flex items-center gap-2">
+          {pageNumber && totalPages && (
+            <span className="book-page-tag">
+              {bookUi.pageLabel} {pageNumber}/{totalPages}
+            </span>
+          )}
+          <button
+            type="button"
+            onClick={() => setLibraryOpen(true)}
+            className="-mr-1 rounded-[var(--r-sm)] p-1 text-muted-soft transition-colors hover:bg-paper-sunk hover:text-ink"
+          >
+            <IconMore size={16} />
+            <span className="sr-only">Browse other seeds</span>
+          </button>
+        </div>
       </div>
 
       <div className="flex-1 overflow-y-auto px-4 pb-4 scroll-thin">
@@ -109,6 +129,15 @@ export function InformationPanel({ seed }: { seed: Seed }) {
             fetchPriority="high"
             decoding="async"
             className="-mt-1 -mr-1 h-[112px] w-[112px] shrink-0 object-contain sm:h-[132px] sm:w-[132px] lg:h-[132px] lg:w-[132px] xl:h-[150px] xl:w-[150px]"
+          />
+        </div>
+
+        <div className="mt-2" data-stagger>
+          <ReadAloudButton
+            text={`${seed.commonName}. ${seed.description.join(' ')}`}
+            localeCode={localeCode}
+            labelRead={bookUi.readAloud}
+            labelStop={bookUi.stopReading}
           />
         </div>
 

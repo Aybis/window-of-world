@@ -1,5 +1,7 @@
 import {
-  Inter,
+  Fraunces,
+  Lora,
+  Nunito,
   Noto_Naskh_Arabic,
   Noto_Sans_Arabic,
   Noto_Sans_Devanagari,
@@ -7,8 +9,29 @@ import {
 } from "next/font/google";
 import type { ScriptGroup } from "./config";
 
-const inter = Inter({ variable: "--font-sans", subsets: ["latin"], display: "swap" });
-const interCyrillic = Inter({ variable: "--font-sans", subsets: ["cyrillic", "latin"], preload: false, display: "swap" });
+const fraunces = Fraunces({
+  variable: "--font-serif",
+  subsets: ["latin"],
+  display: "swap",
+});
+const nunito = Nunito({
+  variable: "--font-sans",
+  subsets: ["latin"],
+  display: "swap",
+});
+
+const loraCyrillic = Lora({
+  variable: "--font-serif",
+  subsets: ["cyrillic", "latin"],
+  preload: false,
+  display: "swap",
+});
+const nunitoCyrillic = Nunito({
+  variable: "--font-sans",
+  subsets: ["cyrillic", "latin"],
+  preload: false,
+  display: "swap",
+});
 
 const devanagariSerif = Noto_Serif_Devanagari({ variable: "--font-serif", subsets: ["devanagari", "latin"], weight: ["400", "500", "600"], preload: false, display: "swap" });
 const devanagariSans = Noto_Sans_Devanagari({ variable: "--font-sans", subsets: ["devanagari", "latin"], preload: false, display: "swap" });
@@ -17,8 +40,8 @@ const arabicSerif = Noto_Naskh_Arabic({ variable: "--font-serif", subsets: ["ara
 const arabicSans = Noto_Sans_Arabic({ variable: "--font-sans", subsets: ["arabic"], preload: false, display: "swap" });
 
 const webFonts: Partial<Record<ScriptGroup, { serif?: { variable: string }; sans: { variable: string }; unified?: boolean }>> = {
-  latin: { sans: inter, unified: true },
-  cyrillic: { sans: interCyrillic, unified: true },
+  latin: { serif: fraunces, sans: nunito },
+  cyrillic: { serif: loraCyrillic, sans: nunitoCyrillic },
   devanagari: { serif: devanagariSerif, sans: devanagariSans },
   arabic: { serif: arabicSerif, sans: arabicSans },
 };

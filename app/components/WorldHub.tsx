@@ -12,6 +12,7 @@ import {
   Heart,
   List,
   Moon,
+  Music,
   Orbit,
   PawPrint,
   Search,
@@ -28,13 +29,19 @@ import {
 } from "lucide-react";
 import type { RealmOverview } from "@/db/queries";
 import {
+  getAudioUnlockedServerSnapshot,
   getSoundEnabledServerSnapshot,
+  isAudioUnlocked,
   isSoundEnabled,
   playBackToCoverSound,
   playButtonPopSound,
+  playCtaHoverSound,
   playOpenWindowSound,
   setSoundEnabled as persistSoundEnabled,
+  startCoverMusic,
+  stopCoverMusic,
   subscribeSoundEnabled,
+  unlockAudioContext,
 } from "@/utils/soundEffects";
 import "./hub.css";
 import { type LocaleConfig } from "../i18n/config";
@@ -189,6 +196,169 @@ const REALM_COLLAGE: Record<string, { images: string[]; dark?: boolean }> = {
 
 const GROUPS = ["All Worlds", "Human & Botany", "Cosmos", "Land & Wildlife", "Ocean", "Nocturnal"] as const;
 
+interface CoverCloud {
+  id: string;
+  top: string;
+  width: number;
+  opacity: number;
+  duration: number;
+  delay: number;
+  flip?: boolean;
+}
+
+const COVER_CLOUDS: readonly CoverCloud[] = [
+  { id: "cloud-1", top: "6%", width: 220, opacity: 0.42, duration: 74, delay: -8 },
+  { id: "cloud-2", top: "17%", width: 170, opacity: 0.34, duration: 58, delay: -31, flip: true },
+  { id: "cloud-3", top: "32%", width: 260, opacity: 0.24, duration: 84, delay: -46 },
+  { id: "cloud-4", top: "54%", width: 190, opacity: 0.2, duration: 64, delay: -19, flip: true },
+];
+
+interface AmbientParticle {
+  id: string;
+  kind: "firefly" | "star";
+  left: string;
+  top: string;
+  size: number;
+  duration: number;
+  delay: number;
+  driftX: number;
+  driftY: number;
+  tone: "gold" | "amber" | "starlight" | "aqua";
+}
+
+const COVER_AMBIENT_PARTICLES: readonly AmbientParticle[] = [
+  { id: "p-01", kind: "star", left: "5%", top: "12%", size: 15, duration: 3.4, delay: -0.6, driftX: 4, driftY: -6, tone: "gold" },
+  { id: "p-02", kind: "firefly", left: "11%", top: "24%", size: 7, duration: 5.8, delay: -2.1, driftX: 16, driftY: -22, tone: "amber" },
+  { id: "p-03", kind: "star", left: "17%", top: "8%", size: 12, duration: 4.1, delay: -1.3, driftX: -5, driftY: -5, tone: "starlight" },
+  { id: "p-04", kind: "firefly", left: "8%", top: "46%", size: 9, duration: 6.4, delay: -3.2, driftX: 14, driftY: -26, tone: "gold" },
+  { id: "p-05", kind: "firefly", left: "19%", top: "58%", size: 6, duration: 5.2, delay: -0.9, driftX: -12, driftY: -18, tone: "aqua" },
+  { id: "p-06", kind: "star", left: "6%", top: "71%", size: 14, duration: 3.8, delay: -2.5, driftX: 6, driftY: -4, tone: "gold" },
+  { id: "p-07", kind: "firefly", left: "14%", top: "86%", size: 8, duration: 6.2, delay: -4.0, driftX: 18, driftY: -20, tone: "aqua" },
+  { id: "p-08", kind: "star", left: "21%", top: "92%", size: 11, duration: 4.5, delay: -1.7, driftX: 3, driftY: -6, tone: "starlight" },
+  { id: "p-09", kind: "firefly", left: "34%", top: "8%", size: 6, duration: 5.6, delay: -3.0, driftX: 14, driftY: -14, tone: "gold" },
+  { id: "p-10", kind: "star", left: "52%", top: "6%", size: 13, duration: 3.6, delay: -0.4, driftX: 0, driftY: -5, tone: "starlight" },
+  { id: "p-11", kind: "firefly", left: "67%", top: "10%", size: 7, duration: 6.0, delay: -2.8, driftX: -12, driftY: -16, tone: "amber" },
+  { id: "p-12", kind: "star", left: "82%", top: "11%", size: 16, duration: 3.9, delay: -1.1, driftX: -4, driftY: -5, tone: "gold" },
+  { id: "p-13", kind: "firefly", left: "89%", top: "26%", size: 8, duration: 5.4, delay: -3.6, driftX: -16, driftY: -22, tone: "amber" },
+  { id: "p-14", kind: "star", left: "94%", top: "19%", size: 11, duration: 4.3, delay: -2.0, driftX: -3, driftY: -6, tone: "starlight" },
+  { id: "p-15", kind: "firefly", left: "84%", top: "44%", size: 9, duration: 6.6, delay: -0.8, driftX: -18, driftY: -24, tone: "gold" },
+  { id: "p-16", kind: "firefly", left: "93%", top: "56%", size: 7, duration: 5.5, delay: -2.9, driftX: -12, driftY: -18, tone: "aqua" },
+  { id: "p-17", kind: "star", left: "87%", top: "68%", size: 14, duration: 3.5, delay: -1.5, driftX: -5, driftY: -5, tone: "gold" },
+  { id: "p-18", kind: "firefly", left: "91%", top: "82%", size: 8, duration: 6.1, delay: -4.4, driftX: -16, driftY: -20, tone: "aqua" },
+  { id: "p-19", kind: "star", left: "79%", top: "90%", size: 12, duration: 4.2, delay: -0.5, driftX: -4, driftY: -4, tone: "starlight" },
+  { id: "p-20", kind: "firefly", left: "40%", top: "94%", size: 6, duration: 5.9, delay: -1.9, driftX: 12, driftY: -16, tone: "gold" },
+  { id: "p-21", kind: "firefly", left: "62%", top: "93%", size: 7, duration: 6.3, delay: -3.3, driftX: -10, driftY: -18, tone: "aqua" },
+  { id: "p-22", kind: "star", left: "15%", top: "39%", size: 10, duration: 4.0, delay: -2.2, driftX: 4, driftY: -6, tone: "starlight" },
+];
+
+interface BurstParticle {
+  id: number;
+  tx: number;
+  ty: number;
+  rot: number;
+  scale: number;
+  size: number;
+  duration: number;
+  delay: number;
+  color: string;
+  shape: "star4" | "star5" | "sparkle";
+}
+
+const BURST_COLORS = ["#ffd43b", "#ffbe0b", "#ff7b29", "#38bdf8", "#34d399", "#fb7185", "#fff3b0"] as const;
+const BURST_SHAPES: readonly BurstParticle["shape"][] = ["star4", "star5", "sparkle"];
+
+function createBurstParticles(reducedMotion: boolean): BurstParticle[] {
+  if (reducedMotion) {
+    return Array.from({ length: 6 }, (_, i) => {
+      const angle = (i / 6) * Math.PI * 2 - Math.PI / 2;
+      const radius = 24 + (i % 3) * 6;
+      return {
+        id: i,
+        tx: Math.round(Math.cos(angle) * radius),
+        ty: Math.round(Math.sin(angle) * radius),
+        rot: 0,
+        scale: 0.9,
+        size: 13 + (i % 2) * 3,
+        duration: 260,
+        delay: (i % 3) * 15,
+        color: i % 2 === 0 ? "#ffd43b" : "#fff3b0",
+        shape: "star4",
+      };
+    });
+  }
+
+  const count = 26;
+  return Array.from({ length: count }, (_, i) => {
+    const baseAngle = (i / count) * Math.PI * 2 - Math.PI / 2;
+    const jitter = ((i * 19) % 11 - 5) * 0.04;
+    const angle = baseAngle + jitter;
+    const radius = 72 + ((i * 37) % 129);
+    const upwardBias = Math.sin(angle) < 0 ? 1.15 : 0.85;
+    const ty = Math.round(Math.sin(angle) * radius * upwardBias - 24);
+    const tx = Math.round(Math.cos(angle) * radius * 1.18);
+    const rot = ((i * 53) % 401) - 200;
+    const scale = Number((0.75 + ((i * 13) % 7) * 0.1).toFixed(2));
+    const size = 12 + (i % 4) * 4;
+    const duration = 460 + ((i * 17) % 91);
+    const delay = (i % 5) * 15;
+    return {
+      id: i,
+      tx,
+      ty,
+      rot,
+      scale,
+      size,
+      duration,
+      delay,
+      color: BURST_COLORS[i % BURST_COLORS.length],
+      shape: BURST_SHAPES[i % BURST_SHAPES.length],
+    };
+  });
+}
+
+function BurstShapeSvg({ shape, color, size }: { shape: BurstParticle["shape"]; color: string; size: number }) {
+  if (shape === "star5") {
+    return (
+      <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path
+          d="M12 1.8l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17l-6.1 3.4 1.4-6.8-5.1-4.7 6.9-.8L12 1.8z"
+          fill={color}
+        />
+      </svg>
+    );
+  }
+  if (shape === "sparkle") {
+    return (
+      <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <circle cx="12" cy="12" r="6" fill={color} />
+        <circle cx="10" cy="10" r="2.2" fill="rgba(255,255,255,0.85)" />
+      </svg>
+    );
+  }
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M12 1.5l2.7 7.8 7.8 2.7-7.8 2.7L12 22.5l-2.7-7.8L1.5 12l7.8-2.7L12 1.5z" fill={color} />
+    </svg>
+  );
+}
+
+function CloudShapeSvg({ width }: { width: number }) {
+  return (
+    <svg width={width} viewBox="0 0 200 84" fill="none" aria-hidden="true">
+      <path
+        d="M34 74h132c16.5 0 29-11.4 29-25.6 0-13.1-10.8-23.9-24.8-25.4-4.7-13.4-18.3-23-34.5-23-14.2 0-26.6 7.5-32.7 18.5-3.4-1.4-7.2-2.2-11.2-2.2-13.5 0-24.9 9.1-27.7 21.3-.9-.1-1.8-.2-2.8-.2C22.4 37.4 13 45.6 13 55.7 13 65.8 22.4 74 34 74z"
+        fill="url(#cover-cloud-grad)"
+      />
+      <defs>
+        <linearGradient id="cover-cloud-grad" x1="100" y1="0" x2="100" y2="74" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#ffffff" stopOpacity="0.96" />
+          <stop offset="100%" stopColor="#e6f5ff" stopOpacity="0.72" />
+        </linearGradient>
+      </defs>
+    </svg>
+  );
+}
+
 function specimenHref(realm: RealmOverview, localeCode: string, specSlug: string): string {
   if (realm.slug === "anatomy") return `/${localeCode}/anatomy?organ=${specSlug}`;
   if (realm.slug === "seeds") return `/${localeCode}/seeds?seed=${specSlug}`;
@@ -256,6 +426,13 @@ export function WorldHub({
     initialOpen ? "world" : "cover",
   );
   const [videoFailed, setVideoFailed] = useState(false);
+  const [portalBloomOut, setPortalBloomOut] = useState(false);
+  const [burstState, setBurstState] = useState<{
+    key: number;
+    x: number;
+    y: number;
+    particles: BurstParticle[];
+  } | null>(null);
 
   const prefersReducedMotion = useSyncExternalStore(
     subscribeReducedMotion,
@@ -267,9 +444,97 @@ export function WorldHub({
     isSoundEnabled,
     getSoundEnabledServerSnapshot,
   );
+  const audioUnlocked = useSyncExternalStore(
+    subscribeSoundEnabled,
+    isAudioUnlocked,
+    getAudioUnlockedServerSnapshot,
+  );
 
   const transitionTimerRef = useRef<number | null>(null);
+  const bloomTimerRef = useRef<number | null>(null);
+  const burstTimerRef = useRef<number | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
+  const dioramaRef = useRef<HTMLDivElement | null>(null);
+  const tiltRef = useRef<HTMLDivElement | null>(null);
+  const ctaButtonRef = useRef<HTMLButtonElement | null>(null);
+  const tiltStateRef = useRef({
+    targetX: 0,
+    targetY: 0,
+    currentX: 0,
+    currentY: 0,
+    glareX: 50,
+    glareY: 50,
+    rafId: 0,
+  });
+
+  const startTiltLoop = () => {
+    const state = tiltStateRef.current;
+    if (state.rafId) return;
+
+    const step = () => {
+      const node = tiltRef.current;
+      state.currentX += (state.targetX - state.currentX) * 0.13;
+      state.currentY += (state.targetY - state.currentY) * 0.13;
+
+      if (node) {
+        node.style.setProperty("--tilt-rx", `${state.currentX.toFixed(3)}deg`);
+        node.style.setProperty("--tilt-ry", `${state.currentY.toFixed(3)}deg`);
+        node.style.setProperty("--glare-x", `${state.glareX.toFixed(1)}%`);
+        node.style.setProperty("--glare-y", `${state.glareY.toFixed(1)}%`);
+      }
+
+      if (
+        Math.abs(state.targetX - state.currentX) < 0.008 &&
+        Math.abs(state.targetY - state.currentY) < 0.008
+      ) {
+        state.currentX = state.targetX;
+        state.currentY = state.targetY;
+        if (node) {
+          node.style.setProperty("--tilt-rx", `${state.targetX.toFixed(3)}deg`);
+          node.style.setProperty("--tilt-ry", `${state.targetY.toFixed(3)}deg`);
+        }
+        state.rafId = 0;
+        return;
+      }
+
+      state.rafId = window.requestAnimationFrame(step);
+    };
+
+    state.rafId = window.requestAnimationFrame(step);
+  };
+
+  const resetTilt = () => {
+    const state = tiltStateRef.current;
+    state.targetX = 0;
+    state.targetY = 0;
+    state.glareX = 50;
+    state.glareY = 50;
+    if (typeof window !== "undefined") {
+      startTiltLoop();
+    }
+  };
+
+  const handleCoverPointerMove = (e: React.PointerEvent<HTMLElement>) => {
+    if (prefersReducedMotion || viewState !== "cover" || e.pointerType === "touch") return;
+    const rect = dioramaRef.current?.getBoundingClientRect();
+    if (!rect || rect.width === 0 || rect.height === 0) return;
+
+    const rawX = (e.clientX - (rect.left + rect.width / 2)) / (rect.width / 2);
+    const rawY = (e.clientY - (rect.top + rect.height / 2)) / (rect.height / 2);
+    const nx = Math.max(-1, Math.min(1, rawX));
+    const ny = Math.max(-1, Math.min(1, rawY));
+
+    const state = tiltStateRef.current;
+    state.targetY = nx * 4;
+    state.targetX = -ny * 4;
+    state.glareX = 50 + nx * 26;
+    state.glareY = 50 + ny * 26;
+    startTiltLoop();
+  };
+
+  const handleCoverPointerLeave = () => {
+    resetTilt();
+  };
 
   const group = useAppSelector((s) => s.hub.group);
   const query = useAppSelector((s) => s.hub.query);
@@ -309,18 +574,80 @@ export function WorldHub({
     }
   };
 
+  const handleCoverMusicPillClick = () => {
+    // If browser autoplay blocked the AudioContext while sound preference is ON,
+    // clicking the "Ketuk untuk Musik" pill unlocks and starts playback instead of muting.
+    if (soundOn && !audioUnlocked) {
+      void unlockAudioContext().then((unlocked) => {
+        if (unlocked) {
+          startCoverMusic();
+          playButtonPopSound(3);
+        }
+      });
+      return;
+    }
+    handleToggleSound();
+  };
+
+  const clearTransitionTimers = () => {
+    if (transitionTimerRef.current !== null) {
+      window.clearTimeout(transitionTimerRef.current);
+      transitionTimerRef.current = null;
+    }
+    if (bloomTimerRef.current !== null) {
+      window.clearTimeout(bloomTimerRef.current);
+      bloomTimerRef.current = null;
+    }
+    if (burstTimerRef.current !== null) {
+      window.clearTimeout(burstTimerRef.current);
+      burstTimerRef.current = null;
+    }
+  };
+
   const handleOpenWindow = () => {
     if (viewState !== "cover") return;
+    resetTilt();
+
+    if (typeof window !== "undefined") {
+      const rect = ctaButtonRef.current?.getBoundingClientRect();
+      const x = rect ? rect.left + rect.width / 2 : window.innerWidth / 2;
+      const y = rect ? rect.top + rect.height / 2 : window.innerHeight * 0.82;
+      setBurstState({
+        key: Date.now(),
+        x,
+        y,
+        particles: createBurstParticles(prefersReducedMotion),
+      });
+      if (burstTimerRef.current !== null) {
+        window.clearTimeout(burstTimerRef.current);
+      }
+      burstTimerRef.current = window.setTimeout(() => {
+        burstTimerRef.current = null;
+        setBurstState(null);
+      }, 580);
+    }
+
     playOpenWindowSound();
+    setPortalBloomOut(false);
     setViewState("entering");
 
-    const duration = prefersReducedMotion ? 260 : 650;
+    const duration = prefersReducedMotion ? 280 : 750;
     if (transitionTimerRef.current !== null) {
       window.clearTimeout(transitionTimerRef.current);
     }
     transitionTimerRef.current = window.setTimeout(() => {
       transitionTimerRef.current = null;
       setViewState("world");
+      if (!prefersReducedMotion) {
+        setPortalBloomOut(true);
+        if (bloomTimerRef.current !== null) {
+          window.clearTimeout(bloomTimerRef.current);
+        }
+        bloomTimerRef.current = window.setTimeout(() => {
+          bloomTimerRef.current = null;
+          setPortalBloomOut(false);
+        }, 360);
+      }
       if (typeof window !== "undefined") {
         window.history.replaceState(null, "", `/${locale.code}?open=1`);
       }
@@ -328,10 +655,9 @@ export function WorldHub({
   };
 
   const handleBackToCover = () => {
-    if (transitionTimerRef.current !== null) {
-      window.clearTimeout(transitionTimerRef.current);
-      transitionTimerRef.current = null;
-    }
+    clearTransitionTimers();
+    setPortalBloomOut(false);
+    setBurstState(null);
     playBackToCoverSound();
     dispatch(setHubQuery(""));
     setViewState("cover");
@@ -362,9 +688,34 @@ export function WorldHub({
   }, [prefersReducedMotion, videoFailed, viewState]);
 
   useEffect(() => {
+    if (viewState === "cover" && soundOn) {
+      startCoverMusic();
+    } else {
+      stopCoverMusic(viewState === "entering" ? 0.55 : 0.35);
+    }
+  }, [viewState, soundOn]);
+
+  useEffect(() => {
+    return () => {
+      stopCoverMusic(0.2);
+    };
+  }, []);
+
+  useEffect(() => {
+    const tiltState = tiltStateRef.current;
     return () => {
       if (transitionTimerRef.current !== null) {
         window.clearTimeout(transitionTimerRef.current);
+      }
+      if (bloomTimerRef.current !== null) {
+        window.clearTimeout(bloomTimerRef.current);
+      }
+      if (burstTimerRef.current !== null) {
+        window.clearTimeout(burstTimerRef.current);
+      }
+      if (tiltState.rafId) {
+        window.cancelAnimationFrame(tiltState.rafId);
+        tiltState.rafId = 0;
       }
     };
   }, []);
@@ -485,142 +836,278 @@ export function WorldHub({
 
   const isCoverView = viewState !== "world";
   const showVideo = !prefersReducedMotion && !videoFailed;
+  const ambientParticles = prefersReducedMotion
+    ? COVER_AMBIENT_PARTICLES.slice(0, 6)
+    : COVER_AMBIENT_PARTICLES;
 
   return (
     <main className={`hub-shell ${isCoverView ? "is-cover-mode" : "is-world-mode"}`}>
       {/* =====================================================================
-          TOP NAVIGATION BAR (Clean & unobtrusive on cover, lively inside world)
+          TOP NAVIGATION BAR (Shown ONLY after entering the Categories world)
          ===================================================================== */}
-      <header
-        className={`hub-topbar ${isCoverView ? "is-cover-topbar" : ""} ${
-          viewState === "entering" ? "is-fading-out" : ""
-        }`}
-      >
-        <div className="hub-brand">
-          <span className="book-emblem" aria-hidden>
-            <Sun size={20} strokeWidth={2.4} />
-          </span>
-          <div>
-            <strong>
-              {ui.brandTitle}
-              <sup>✦</sup>
-            </strong>
-            <em>{ui.tagline}</em>
-          </div>
-        </div>
-
-        <label className="hub-search">
-          <Search size={17} aria-hidden />
-          <input
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder={ui.searchPlaceholder}
-            aria-label={ui.searchPlaceholder}
-          />
-          {query && (
-            <button
-              type="button"
-              className="hub-search-clear"
-              onClick={() => {
-                playButtonPopSound(-2);
-                setQuery("");
-              }}
-              aria-label={ui.close}
-            >
-              <X size={15} />
-            </button>
-          )}
-        </label>
-
-        <div className="hub-header-right">
-          <button
-            type="button"
-            className={`hub-sound-toggle ${soundOn ? "is-on" : "is-off"}`}
-            onClick={handleToggleSound}
-            aria-pressed={soundOn}
-            aria-label={soundOn ? ui.soundOn : ui.soundOff}
-            title={soundOn ? ui.soundOn : ui.soundOff}
-          >
-            {soundOn ? <Volume2 size={19} aria-hidden /> : <VolumeX size={19} aria-hidden />}
-          </button>
-
-          <div className="lang-toggle" role="group" aria-label="Language">
-            <Link
-              href={viewState === "world" ? "/en?open=1" : "/en"}
-              className={lang === "en" ? "active" : ""}
-              onClick={() => playButtonPopSound(0)}
-            >
-              EN
-            </Link>
-            <Link
-              href={viewState === "world" ? "/id?open=1" : "/id"}
-              className={lang === "id" ? "active" : ""}
-              onClick={() => playButtonPopSound(0)}
-            >
-              ID
-            </Link>
-          </div>
-        </div>
-      </header>
-
-      {/* =====================================================================
-          STEP 1: ILLUSTRATED COVER EXPERIENCE ("JENDELA DUNIA")
-         ===================================================================== */}
-      {isCoverView && (
-        <section
-          className={`window-cover-stage ${viewState === "entering" ? "is-entering" : ""}`}
-          aria-label={ui.brandTitle}
-        >
-          <div className="window-cover-card">
-            <div className="window-cover-media-wrap">
-              {/* Guaranteed instant-paint poster base & reduced-motion / error fallback */}
-              <img
-                src="/assets/cover-poster.jpg"
-                alt={ui.brandTitle}
-                className="window-cover-poster"
-                width={2304}
-                height={1728}
-                fetchPriority="high"
-              />
-
-              {/* Animated illustrated window video when motion is allowed & playable */}
-              {showVideo && (
-                <video
-                  ref={videoRef}
-                  className="window-cover-video"
-                  src="/assets/cover-video.mp4"
-                  poster="/assets/cover-poster.jpg"
-                  autoPlay
-                  loop
-                  muted
-                  playsInline
-                  preload="auto"
-                  onError={() => setVideoFailed(true)}
-                  aria-hidden="true"
-                />
-              )}
-
-              {/* Warm sunlit portal flash synced with zoom-in entering transition */}
-              <div className="window-portal-bloom" aria-hidden="true" />
+      {viewState === "world" && (
+        <header className="hub-topbar">
+          <div className="hub-brand">
+            <span className="book-emblem" aria-hidden>
+              <Sun size={20} strokeWidth={2.4} />
+            </span>
+            <div>
+              <strong>
+                {ui.brandTitle}
+                <sup>✦</sup>
+              </strong>
+              <em>{ui.tagline}</em>
             </div>
+          </div>
 
-            {/* Compact Lower Safe-Area UI Overlay (never blocks center characters) */}
-            <div className="window-cover-overlay">
-              <p className="window-cover-welcome">{ui.coverWelcome}</p>
-
+          <label className="hub-search">
+            <Search size={17} aria-hidden />
+            <input
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder={ui.searchPlaceholder}
+              aria-label={ui.searchPlaceholder}
+            />
+            {query && (
               <button
                 type="button"
-                className="window-open-cta"
-                onClick={handleOpenWindow}
-                disabled={viewState === "entering"}
+                className="hub-search-clear"
+                onClick={() => {
+                  playButtonPopSound(-2);
+                  setQuery("");
+                }}
+                aria-label={ui.close}
               >
-                <Sparkles size={20} className="cta-icon-left" aria-hidden />
-                <span>{ui.openCoverBtn}</span>
-                <Compass size={20} className="cta-icon-right" aria-hidden />
+                <X size={15} />
               </button>
+            )}
+          </label>
+
+          <div className="hub-header-right">
+            <button
+              type="button"
+              className={`hub-sound-toggle ${soundOn ? "is-on" : "is-off"}`}
+              onClick={handleToggleSound}
+              aria-pressed={soundOn}
+              aria-label={soundOn ? ui.soundOn : ui.soundOff}
+              title={soundOn ? ui.soundOn : ui.soundOff}
+            >
+              {soundOn ? <Volume2 size={19} aria-hidden /> : <VolumeX size={19} aria-hidden />}
+            </button>
+
+            <div className="lang-toggle" role="group" aria-label="Language">
+              <Link
+                href="/en?open=1"
+                className={lang === "en" ? "active" : ""}
+                onClick={() => playButtonPopSound(0)}
+              >
+                EN
+              </Link>
+              <Link
+                href="/id?open=1"
+                className={lang === "id" ? "active" : ""}
+                onClick={() => playButtonPopSound(0)}
+              >
+                ID
+              </Link>
             </div>
           </div>
-        </section>
+        </header>
+      )}
+
+      {/* =====================================================================
+          STEP 1: FULL-SCREEN MAGICAL 3D DIORAMA COVER ("JENDELA DUNIA")
+         ===================================================================== */}
+      {isCoverView && (
+        <>
+          {/* Living Atmospheric Sky-to-Ocean Ambient Backdrop */}
+          <div className="cover-ambient-backdrop" aria-hidden="true">
+            <div className="cover-ambient-echo" />
+            <div className="cover-ambient-sunlight" />
+            <div className="cover-clouds-layer">
+              {COVER_CLOUDS.map((cloud) => (
+                <div
+                  key={cloud.id}
+                  className={`cover-cloud ${cloud.flip ? "is-flipped" : ""}`}
+                  style={
+                    {
+                      top: cloud.top,
+                      opacity: cloud.opacity,
+                      "--cloud-dur": `${cloud.duration}s`,
+                      "--cloud-delay": `${cloud.delay}s`,
+                    } as React.CSSProperties
+                  }
+                >
+                  <CloudShapeSvg width={cloud.width} />
+                </div>
+              ))}
+            </div>
+            <div className="cover-particles-layer">
+              {ambientParticles.map((p) => (
+                <span
+                  key={p.id}
+                  className={`cover-particle is-${p.kind} tone-${p.tone}`}
+                  style={
+                    {
+                      left: p.left,
+                      top: p.top,
+                      width: p.size,
+                      height: p.size,
+                      "--p-dur": `${p.duration}s`,
+                      "--p-delay": `${p.delay}s`,
+                      "--p-dx": `${p.driftX}px`,
+                      "--p-dy": `${p.driftY}px`,
+                    } as React.CSSProperties
+                  }
+                >
+                  {p.kind === "star" ? (
+                    <BurstShapeSvg
+                      shape="star4"
+                      color={p.tone === "gold" ? "#ffe066" : "#fff9db"}
+                      size={p.size}
+                    />
+                  ) : null}
+                </span>
+              ))}
+            </div>
+          </div>
+
+          {/* Floating Compact Glossy Top-Right Pills ONLY */}
+          <div
+            className={`cover-floating-controls ${viewState === "entering" ? "is-fading-out" : ""}`}
+          >
+            {(() => {
+              const musicPlaying = soundOn && audioUnlocked;
+              const musicAwaiting = soundOn && !audioUnlocked;
+              const pillLabel = musicPlaying
+                ? ui.coverMusicOn
+                : musicAwaiting
+                  ? ui.coverMusicTap
+                  : ui.coverMusicOff;
+              return (
+                <button
+                  type="button"
+                  className={`cover-glass-pill cover-sound-pill ${
+                    musicPlaying ? "is-playing" : musicAwaiting ? "is-awaiting" : "is-off"
+                  }`}
+                  onClick={handleCoverMusicPillClick}
+                  aria-pressed={soundOn}
+                  aria-label={pillLabel}
+                  title={pillLabel}
+                >
+                  {soundOn ? <Music size={16} aria-hidden /> : <VolumeX size={17} aria-hidden />}
+                  <span className="cover-sound-label">{pillLabel}</span>
+                  {musicPlaying && (
+                    <span className="cover-eq-bars" aria-hidden="true">
+                      <i />
+                      <i />
+                      <i />
+                    </span>
+                  )}
+                </button>
+              );
+            })()}
+
+            <div className="cover-glass-pill cover-lang-pill" role="group" aria-label="Language">
+              <Link
+                href="/en"
+                className={lang === "en" ? "active" : ""}
+                onClick={() => playButtonPopSound(0)}
+              >
+                EN
+              </Link>
+              <span className="cover-lang-sep" aria-hidden="true">
+                |
+              </span>
+              <Link
+                href="/id"
+                className={lang === "id" ? "active" : ""}
+                onClick={() => playButtonPopSound(0)}
+              >
+                ID
+              </Link>
+            </div>
+          </div>
+
+          {/* Centered 4:3 Interactive 3D Pop-Up Diorama Stage */}
+          <section
+            className={`window-cover-stage ${viewState === "entering" ? "is-entering" : ""}`}
+            aria-label={ui.brandTitle}
+            onPointerMove={handleCoverPointerMove}
+            onPointerLeave={handleCoverPointerLeave}
+          >
+            <div ref={dioramaRef} className="window-cover-diorama">
+              <div ref={tiltRef} className="window-cover-tilt">
+                <div className="window-golden-halo" aria-hidden="true" />
+
+                <div className="window-cover-frame">
+                  <div className="window-cover-media-wrap">
+                    {/* Guaranteed instant-paint poster base & reduced-motion / error fallback */}
+                    <img
+                      src="/assets/cover-poster.jpg"
+                      alt={ui.brandTitle}
+                      className="window-cover-poster"
+                      width={2304}
+                      height={1728}
+                      fetchPriority="high"
+                    />
+
+                    {/* Animated illustrated window video when motion is allowed & playable */}
+                    {showVideo && (
+                      <video
+                        ref={videoRef}
+                        className="window-cover-video"
+                        src="/assets/cover-video.mp4"
+                        poster="/assets/cover-poster.jpg"
+                        autoPlay
+                        loop
+                        muted
+                        playsInline
+                        preload="auto"
+                        onError={() => setVideoFailed(true)}
+                        aria-hidden="true"
+                      />
+                    )}
+
+                    {/* Subtle specular sheen synced to 3D pointer tilt */}
+                    <div className="window-parallax-sheen" aria-hidden="true" />
+
+                    {/* Warm sunlit portal flash synced with zoom-in entering transition */}
+                    <div className="window-portal-bloom" aria-hidden="true" />
+                  </div>
+                </div>
+
+                {/* Docked Floating Storybook Ribbon & Tactile 3D CTA Button (outside frame clip) */}
+                <div className="window-cover-dock">
+                  <p className="window-cover-welcome-pill">
+                    <span className="welcome-sparkle" aria-hidden="true">
+                      ✦
+                    </span>
+                    <span>{ui.coverWelcome}</span>
+                    <span className="welcome-sparkle" aria-hidden="true">
+                      ✦
+                    </span>
+                  </p>
+
+                  <button
+                    ref={ctaButtonRef}
+                    type="button"
+                    className="window-open-cta"
+                    onClick={handleOpenWindow}
+                    onPointerEnter={() => playCtaHoverSound()}
+                    disabled={viewState === "entering"}
+                  >
+                    <span className="cta-gloss" aria-hidden="true" />
+                    <span className="cta-shimmer-track" aria-hidden="true" />
+                    <Sparkles size={21} className="cta-icon-left" aria-hidden />
+                    <span className="cta-label">{ui.openCoverBtn}</span>
+                    <Compass size={21} className="cta-icon-right" aria-hidden />
+                  </button>
+                </div>
+              </div>
+            </div>
+          </section>
+        </>
       )}
 
       {/* =====================================================================
@@ -1154,6 +1641,43 @@ export function WorldHub({
             })()}
           </section>
         </div>
+      )}
+      {/* =====================================================================
+          CELEBRATION SPARKLE BURST & FULL-VIEWPORT PORTAL BLOOM OVERLAYS
+         ===================================================================== */}
+      {burstState && (
+        <div
+          key={burstState.key}
+          className="cover-burst-overlay"
+          style={{ left: burstState.x, top: burstState.y }}
+          aria-hidden="true"
+        >
+          {burstState.particles.map((p) => (
+            <span
+              key={p.id}
+              className="cover-burst-particle"
+              style={
+                {
+                  "--tx": `${p.tx}px`,
+                  "--ty": `${p.ty}px`,
+                  "--rot": `${p.rot}deg`,
+                  "--scale": p.scale,
+                  "--dur": `${p.duration}ms`,
+                  "--delay": `${p.delay}ms`,
+                } as React.CSSProperties
+              }
+            >
+              <BurstShapeSvg shape={p.shape} color={p.color} size={p.size} />
+            </span>
+          ))}
+        </div>
+      )}
+
+      {(viewState === "entering" || portalBloomOut) && !prefersReducedMotion && (
+        <div
+          className={`cover-portal-flash ${portalBloomOut ? "is-dissolving" : "is-blooming"}`}
+          aria-hidden="true"
+        />
       )}
     </main>
   );

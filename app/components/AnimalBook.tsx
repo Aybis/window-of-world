@@ -8,6 +8,7 @@ import { localizeSpecimenName } from "../i18n/worlds";
 type Credit = {
   page: string;
   name: string;
+  caption?: { id: string; en: string };
   by?: string;
   license?: string;
   link?: string;
@@ -137,9 +138,15 @@ export function AnimalBook({ specimen: s, id }: { specimen: SpecimenRow; id: boo
             )}
             {credit && (
               <small className="book-credit">
-                <a href={credit.page} target="_blank" rel="noreferrer">
+                {credit.caption && (
+                  <>
+                    <span>{id ? credit.caption.id : credit.caption.en}</span>
+                    <br />
+                  </>
+                )}
+                <a href={credit.page} target="_blank" rel="noreferrer" title={credit.name}>
                   {credit.by || credit.name}
-                  {credit.original && " · " + credit.name}
+                  {credit.original && !credit.caption && " · " + credit.name}
                 </a>{" "}
                 ·{" "}
                 {credit.link ? (

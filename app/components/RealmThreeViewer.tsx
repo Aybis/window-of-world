@@ -568,7 +568,8 @@ export function RealmThreeViewer({ specimen, onShowSystem, autoRotate, onAutoRot
 
   useEffect(() => {
     quizActiveRef.current = quizActive;
-  }, [quizActive]);
+    if (animal && quizActive) controlsRef.current?.reset();
+  }, [animal, quizActive]);
 
   useEffect(() => {
     autoRotateRef.current = autoRotate;
@@ -695,7 +696,7 @@ export function RealmThreeViewer({ specimen, onShowSystem, autoRotate, onAutoRot
       pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
       pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
       raycaster.setFromCamera(pointer, camera);
-      const sprites = markersRef.current.map((m) => m.sprite);
+      const sprites = markersRef.current.map((m) => m.sprite).filter((sprite) => sprite.visible);
       const hits = raycaster.intersectObjects(sprites, false);
       if (hits.length) {
         const match = markersRef.current.find((m) => m.sprite === hits[0].object);
@@ -731,6 +732,20 @@ export function RealmThreeViewer({ specimen, onShowSystem, autoRotate, onAutoRot
       if (container.parentElement?.querySelector("dialog[open]")) return;
       controls.autoRotate = autoRotateRef.current && !quizActiveRef.current && !selectedRef.current;
       controls.update();
+      // All four animal anchors were picked from the source camera (+Z).
+      // Fade them out in profile so front features never float over the back.
+      if (animal) {
+        const facing = camera.position.z / camera.position.length();
+        const opacity = THREE.MathUtils.smoothstep(facing, 0.12, 0.45);
+        for (const { sprite } of markersRef.current) {
+          sprite.visible = opacity > 0;
+          sprite.material.opacity = opacity;
+        }
+        if (!opacity && selectedRef.current) {
+          selectedRef.current = null;
+          setSelected(null);
+        }
+      }
       renderer.render(scene, camera);
 
       const sel = selectedRef.current;

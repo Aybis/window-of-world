@@ -34,6 +34,28 @@ test("Indonesian entries include localized educational copy and preserve hotspot
     );
   }
 });
+// A boundary edge with no opposing triangle leaves a visible hole when rotating.
+function checkAnimalSurface(geometry, slug) {
+  const { position, normal, color, uv } = geometry.attributes;
+  assert.equal(normal.count, position.count, slug);
+  assert.equal(color.count, position.count, slug);
+  if (uv) {
+    assert.equal(uv.count, position.count, slug);
+    assert.ok(uv.array.every(Number.isFinite), slug);
+  }
+  const indices = geometry.index.array;
+  const edges = new Set();
+  for (let i = 0; i < indices.length; i += 3) {
+    for (let j = 0; j < 3; j++) {
+      const a = indices[i + j];
+      const b = indices[i + (j + 1) % 3];
+      const key = Math.min(a, b) * position.count + Math.max(a, b);
+      if (!edges.delete(key)) edges.add(key);
+    }
+  }
+  assert.equal(edges.size, 0, slug + " has open edges");
+}
+
 test("Bundled art, 3D landmarks and audio cover the animal catalogue", async () => {
   const animals = items.filter(isAnimal);
   for (const s of items) {
@@ -47,6 +69,7 @@ test("Bundled art, 3D landmarks and audio cover the animal catalogue", async () 
     const mesh = group.getObjectByProperty("isMesh", true);
     assert.ok(mesh.geometry.attributes.position.count > 1000 && mesh.geometry.attributes.color, s.slug);
     assert.equal(mesh.geometry.attributes.color.itemSize, 4, s.slug);
+    checkAnimalSurface(mesh.geometry, s.slug);
     for (const node of ["camera", "uvScale", "uvOffset"]) assert.ok(group.getObjectByName(node), s.slug);
     assert.equal(points.length, s.hotspots.length, s.slug);
     assert.ok(points.flat().every(Number.isFinite), s.slug);
@@ -62,6 +85,13 @@ test("Bundled art, 3D landmarks and audio cover the animal catalogue", async () 
       continue;
     }
     if (credit.license.startsWith("CC BY")) assert.ok(credit.by && credit.link, slug);
+    if (credit.name.startsWith("TSA:")) {
+      const source = new URL(credit.page);
+      assert.equal(source.hostname, "suche.tierstimmenarchiv.de");
+      assert.equal(source.searchParams.get("unique_identifier"), credit.name);
+      assert.ok(credit.caption.id && credit.caption.en, slug);
+      assert.equal(credit.original, true, slug);
+    }
     const audio = readFileSync("public/calls/" + slug + "." + (credit.extension ?? "mp3"));
     assert.ok(audio.length > 4000, slug);
     assert.ok(

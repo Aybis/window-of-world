@@ -13,13 +13,14 @@ export function isAnimal(s: SpecimenRow) {
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 
 export async function animalModel(s: SpecimenRow) {
-  const response = await fetch(`/models/animals/${s.slug}.glb`);
+  // /models is cached as immutable for a year. Bump the revision with the GLBs.
+  const response = await fetch(`/models/animals/${s.slug}.glb?v=2`);
   if (!response.ok) throw new Error(`Cannot load model for ${s.slug}`);
   const model = await parseAnimal(s, await response.arrayBuffer());
   const url = s.modelConfig.imageUrl;
   if (url && model.group.getObjectByName("uvScale")) {
     const detail = await new THREE.TextureLoader().loadAsync(url).catch(() => null);
-    if (detail) applyDetail(model.group, detail);
+    if (detail) applyDetail(model.group, detail, s.slug);
   }
   return model;
 }
@@ -36,26 +37,31 @@ export async function parseAnimal(s: SpecimenRow, glb: ArrayBuffer) {
   return { group, spots };
 }
 
-// The mesh carries inferred colours on every surface. Bake-time visibility
-// weights in COLOR_0.a confine fine photographic details to the visible skin.
-function applyDetail(group: THREE.Group, detail: THREE.Texture) {
+// COLOR_0.a controls how much photographic detail the surface can support.
+// Models with a matched opposite flank carry their own UVs for both sides.
+function applyDetail(group: THREE.Group, detail: THREE.Texture, slug: string) {
   const camera = group.getObjectByName("camera")!.position;
   const scale = group.getObjectByName("uvScale")!.position;
   const offset = group.getObjectByName("uvOffset")!.position;
   detail.flipY = false;
   detail.colorSpace = THREE.SRGBColorSpace;
   detail.anisotropy = 4;
+  const length = coatLength.get(slug);
+  const coat = new THREE.Group();
   group.traverse((mesh) => {
     if (!(mesh instanceof THREE.Mesh)) return;
     const geo = mesh.geometry;
-    const position = geo.getAttribute("position");
-    const uv = new THREE.BufferAttribute(new Float32Array(position.count * 2), 2);
-    const v = new THREE.Vector3();
-    for (let i = 0; i < position.count; i++) {
-      v.fromBufferAttribute(position, i).applyMatrix4(mesh.matrixWorld).sub(camera);
-      uv.setXY(i, offset.x - (scale.x * v.x) / v.z, offset.y - (scale.y * v.y) / v.z);
+    if (!geo.hasAttribute("uv")) {
+      const position = geo.getAttribute("position");
+      const uv = new THREE.BufferAttribute(new Float32Array(position.count * 2), 2);
+      const v = new THREE.Vector3();
+      for (let i = 0; i < position.count; i++) {
+        v.fromBufferAttribute(position, i).applyMatrix4(mesh.matrixWorld).sub(camera);
+        uv.setXY(i, offset.x - (scale.x * v.x) / v.z, offset.y - (scale.y * v.y) / v.z);
+      }
+      geo.setAttribute("uv", uv);
     }
-    geo.setAttribute("uv", uv);
+    if (length) coat.add(makeCoat(mesh, length));
     mesh.material.dispose();
     const mat = new THREE.MeshStandardMaterial({ map: detail, roughness: 0.91, vertexColors: true });
     mat.onBeforeCompile = (shader) => {
@@ -70,4 +76,66 @@ function applyDetail(group: THREE.Group, detail: THREE.Texture) {
     };
     mesh.material = mat;
   });
+  if (coat.children.length) group.add(coat);
+}
+
+// Lengths are in specimen space, where the longest dimension is 3.05.
+const coatLength = new Map<string, number>();
+for (const [length, species] of [
+  [0.17, "bornean-orangutan sumatran-orangutan"],
+  [0.09, "brown-bear american-bison european-bison brown-throated-sloth llama giant-anteater"],
+  [0.06, "eastern-gorilla chimpanzee red-panda giant-panda polar-bear koala grey-wolf red-fox raccoon bactrian-camel"],
+  [0.035, "snow-leopard iberian-lynx ring-tailed-lemur proboscis-monkey silvery-gibbon goodfellows-tree-kangaroo fennec-fox aye-aye"],
+] as const) {
+  for (const slug of species.split(" ")) coatLength.set(slug, length);
+}
+
+// A tapered tuft per surface sample gives long coats a soft silhouette even
+// in profile. Work in specimen space to undo GLB position quantization.
+function makeCoat(mesh: THREE.Mesh, length: number) {
+  const { position, normal, color } = mesh.geometry.attributes;
+  const positions = new Float32Array(position.count * 9);
+  const colors = new Float32Array(positions.length);
+  const normals = new Float32Array(positions.length);
+  const root = new THREE.Vector3();
+  const n = new THREE.Vector3();
+  const offset = new THREE.Vector3();
+  const tangent = new THREE.Vector3();
+  const tint = new THREE.Vector3();
+  // Stable across reloads and independent of camera motion.
+  let seed = 17;
+  const random = () => ((seed = Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
+  let count = 0;
+  for (let i = 0; i < position.count; i++) {
+    const hidden = 1 - color.getW(i);
+    if (hidden < 0.28) continue;
+    root.fromBufferAttribute(position, i).applyMatrix4(mesh.matrixWorld);
+    n.fromBufferAttribute(normal, i).transformDirection(mesh.matrixWorld);
+    // Keep the face, hands and ground contact clear. Comb along the surface,
+    // adding lift and a small correlated curl to break up the outline.
+    const size =
+      length * hidden * THREE.MathUtils.smoothstep(root.y, -1.48, -1.05) *
+      (1 - 0.65 * THREE.MathUtils.smoothstep(root.z, 0.1, 0.85));
+    if (size < 0.006) continue;
+    const curl = Math.sin(root.y * 9 + root.z * 5) * 0.19;
+    // Sweep hair back over the crown where gravity has no tangential component.
+    offset.set(curl + random() * 0.24 - 0.12, -1, Math.sin(root.x * 6) * 0.21 - Math.max(0, n.y) ** 4 * 0.58);
+    offset.addScaledVector(n, 0.24 + random() * 0.23 - offset.dot(n));
+    tangent.crossVectors(offset, n).normalize().multiplyScalar(0.004 + random() * 0.006);
+    offset.multiplyScalar(size * (0.55 + random() * 0.6));
+    tint.fromBufferAttribute(color, i).multiplyScalar(0.55 + random() * 0.78);
+    root.addScaledVector(tangent, -1).toArray(positions, count);
+    root.addScaledVector(tangent, 2).toArray(positions, count + 3);
+    root.sub(tangent).add(offset).toArray(positions, count + 6);
+    tint.toArray(colors, count);
+    tint.toArray(colors, count + 3);
+    tint.multiplyScalar(1.3).toArray(colors, count + 6);
+    for (let j = 0; j < 9; j += 3) n.toArray(normals, count + j);
+    count += 9;
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.BufferAttribute(positions.subarray(0, count), 3));
+  geo.setAttribute("normal", new THREE.BufferAttribute(normals.subarray(0, count), 3));
+  geo.setAttribute("color", new THREE.BufferAttribute(colors.subarray(0, count), 3));
+  return new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ vertexColors: true }));
 }

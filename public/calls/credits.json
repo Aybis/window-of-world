@@ -468,5 +468,149 @@
     "page": "https://www.inaturalist.org/observations/212564830",
     "license": "CC BY-NC 4.0",
     "link": "https://creativecommons.org/licenses/by-nc/4.0/"
+  },
+  "black-rhinoceros": {
+    "name": "TSA:Diceros_bicornis_V_1701_27_1",
+    "by": "Günter Tembrock · Tierstimmenarchiv, Museum für Naturkunde Berlin",
+    "page": "https://suche.tierstimmenarchiv.de/search/showdetails.html?unique_identifier=TSA:Diceros_bicornis_V_1701_27_1&language=english",
+    "license": "CC BY-SA 3.0",
+    "link": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "original": true,
+    "caption": {
+      "id": "Panggilan pendek badak hitam jantan, 1987",
+      "en": "Short calls of a male black rhino, 1987"
+    }
+  },
+  "clouded-leopard": {
+    "name": "TSA:Neofelis_nebulosa_V_1564_26_2",
+    "by": "Günter Tembrock · Tierstimmenarchiv, Museum für Naturkunde Berlin",
+    "page": "https://suche.tierstimmenarchiv.de/search/showdetails.html?unique_identifier=TSA:Neofelis_nebulosa_V_1564_26_2&language=english",
+    "license": "CC BY-SA 3.0",
+    "link": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "original": true,
+    "caption": {
+      "id": "Meongan macan dahan betina, 1982",
+      "en": "A female clouded leopard meowing, 1982"
+    }
+  },
+  "european-bison": {
+    "name": "TSA:Bison_bonasus_S_1044_9_1",
+    "by": "Dagmar Altmann · Tierstimmenarchiv, Museum für Naturkunde Berlin",
+    "page": "https://suche.tierstimmenarchiv.de/search/showdetails.html?unique_identifier=TSA:Bison_bonasus_S_1044_9_1&language=english",
+    "license": "CC BY-SA 3.0",
+    "link": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "original": true,
+    "caption": {
+      "id": "Panggilan bison Eropa betina, 1965",
+      "en": "Calls of a female European bison, 1965"
+    }
+  },
+  "giant-panda": {
+    "name": "TSA:Ailuropoda_melanoleuca_S_43_1_1",
+    "by": "Günter Tembrock · Tierstimmenarchiv, Museum für Naturkunde Berlin",
+    "page": "https://suche.tierstimmenarchiv.de/search/showdetails.html?unique_identifier=TSA:Ailuropoda_melanoleuca_S_43_1_1&language=english",
+    "license": "CC BY-SA 3.0",
+    "link": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "original": true,
+    "caption": {
+      "id": "Suara panda betina berusia sekitar dua tahun, 1958",
+      "en": "A female panda about two years old, 1958"
+    }
+  },
+  "maleo": {
+    "name": "TSA:Macrocephalon_maleo_Lue_65_1_1",
+    "by": "Hans Lütgens · Tierstimmenarchiv, Museum für Naturkunde Berlin",
+    "page": "https://suche.tierstimmenarchiv.de/search/showdetails.html?unique_identifier=TSA:Macrocephalon_maleo_Lue_65_1_1&language=english",
+    "license": "CC BY-SA 3.0",
+    "link": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "original": true,
+    "caption": {
+      "id": "Panggilan maleo di Taman Burung Walsrode",
+      "en": "Maleo calls at Walsrode Bird Park"
+    }
+  },
+  "okapi": {
+    "name": "TSA:Okapia_johnstoni_S_1424_2_1",
+    "by": "Christiane Knechtel · Tierstimmenarchiv, Museum für Naturkunde Berlin",
+    "page": "https://suche.tierstimmenarchiv.de/search/showdetails.html?unique_identifier=TSA:Okapia_johnstoni_S_1424_2_1&language=english",
+    "license": "CC BY-NC-SA 3.0",
+    "link": "https://creativecommons.org/licenses/by-nc-sa/3.0/",
+    "original": true,
+    "caption": {
+      "id": "Embusan napas pendek okapi, 1986",
+      "en": "Short snorts of an okapi, 1986"
+    }
+  },
+  "polar-bear": {
+    "name": "TSA:Ursus_maritimus_V_2075_27_2",
+    "by": "Günter Tembrock · Tierstimmenarchiv, Museum für Naturkunde Berlin",
+    "page": "https://suche.tierstimmenarchiv.de/search/showdetails.html?unique_identifier=TSA:Ursus_maritimus_V_2075_27_2&language=english",
+    "license": "CC BY-SA 3.0",
+    "link": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "original": true,
+    "caption": {
+      "id": "Suara dua beruang kutub yang berselisih, 1999",
+      "en": "Two polar bears confronting each other, 1999"
+    }
+  },
+  "red-kangaroo": {
+    "name": "TSA:Macropus_rufus_S_1044_2_1",
+    "by": "Dagmar Altmann · Tierstimmenarchiv, Museum für Naturkunde Berlin",
+    "page": "https://suche.tierstimmenarchiv.de/search/showdetails.html?unique_identifier=TSA:Macropus_rufus_S_1044_2_1&language=english",
+    "license": "CC BY-SA 3.0",
+    "link": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "original": true,
+    "caption": {
+      "id": "Panggilan kanguru merah berusia sekitar satu tahun, 1965",
+      "en": "A young red kangaroo calling, 1965"
+    }
+  },
+  "snow-leopard": {
+    "name": "TSA:Uncia_uncia_S_1301_15_1",
+    "by": "Günter Tembrock · Tierstimmenarchiv, Museum für Naturkunde Berlin",
+    "page": "https://suche.tierstimmenarchiv.de/search/showdetails.html?unique_identifier=TSA:Uncia_uncia_S_1301_15_1&language=english",
+    "license": "CC BY-SA 3.0",
+    "link": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "original": true,
+    "caption": {
+      "id": "Suara macan tutul salju saat membela diri, 1973",
+      "en": "Defensive calls of a snow leopard, 1973"
+    }
+  },
+  "sulawesi-babirusa": {
+    "name": "TSA:Babyrousa_babyrussa_V_2118_14_2",
+    "by": "Günter Tembrock · Tierstimmenarchiv, Museum für Naturkunde Berlin",
+    "page": "https://suche.tierstimmenarchiv.de/search/showdetails.html?unique_identifier=TSA:Babyrousa_babyrussa_V_2118_14_2&language=english",
+    "license": "CC BY-SA 3.0",
+    "link": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "original": true,
+    "caption": {
+      "id": "Suara babirusa betina di Kebun Binatang Berlin, 2004",
+      "en": "A female babirusa at Zoo Berlin, 2004"
+    }
+  },
+  "sumatran-orangutan": {
+    "name": "TSA:Pongo_pygmaeus_V_1978_4_1",
+    "by": "Günter Tembrock · Tierstimmenarchiv, Museum für Naturkunde Berlin",
+    "page": "https://suche.tierstimmenarchiv.de/search/showdetails.html?unique_identifier=TSA:Pongo_pygmaeus_V_1978_4_1&language=english",
+    "license": "CC BY-SA 3.0",
+    "link": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "original": true,
+    "caption": {
+      "id": "Bunyi bibir Bini, orangutan Sumatra di Kebun Binatang Berlin, 1995",
+      "en": "Lip sounds of Bini, a Sumatran orangutan at Zoo Berlin, 1995"
+    }
+  },
+  "galapagos-tortoise": {
+    "name": "TSA:0255_Elefantenschildkroete_Kopulation",
+    "by": "Günter Tembrock · Tierstimmenarchiv, Museum für Naturkunde Berlin",
+    "page": "https://suche.tierstimmenarchiv.de/search/showdetails.html?unique_identifier=TSA:0255_Elefantenschildkroete_Kopulation&language=english",
+    "license": "CC BY-SA 3.0",
+    "link": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "original": true,
+    "caption": {
+      "id": "Suara kura-kura Galápagos saat kawin",
+      "en": "A Galápagos tortoise vocalizing during mating"
+    }
   }
 }

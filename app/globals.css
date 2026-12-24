@@ -1543,6 +1543,7 @@ button.organ-card-image:focus-visible { outline: 2px solid #8b6fc4; outline-offs
 .book-close { position:absolute; top:10px; right:10px; z-index:2; }
 .book-credit { margin-top:12px; font-size:10px; line-height:1.5; color:#705e4a; }
 .book-credit a { text-decoration:underline; }
+.book-credit span { font-size:13px; color:#44372d; }
 .book-leaf { align-items:stretch; text-align:left; justify-content:space-between; background:linear-gradient(90deg,#5b32182b,transparent 10%); }
 .book-leaf article { margin:auto 0; padding:14px 0; animation:turn-leaf .32s ease-out; transform-origin:left; }
 @keyframes turn-leaf { from { transform:perspective(700px) rotateY(-38deg); opacity:0; } }

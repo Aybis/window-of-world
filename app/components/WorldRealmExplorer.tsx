@@ -19,6 +19,8 @@ import {
   Moon,
   NotebookPen,
   Orbit,
+  PanelLeftClose,
+  PanelLeftOpen,
   PawPrint,
   Search,
   Sparkles,
@@ -105,6 +107,29 @@ export function WorldRealmExplorer({
   const [notesBySlug, setNotesBySlug] = useState<Record<string, string>>({});
   const [modal, setModal] = useState<"lesson" | "notes" | "library" | null>(null);
   const [mobileLibrary, setMobileLibrary] = useState(false);
+  const [collapsed, setCollapsed] = useState(false);
+  const sidebarKey = `world.sidebar.collapsed.${realm.slug}`;
+  const sidebarLabel = collapsed
+    ? (lang === "id" ? "Tampilkan daftar" : "Show list")
+    : (lang === "id" ? "Sembunyikan daftar" : "Hide list");
+
+  useEffect(() => {
+    try {
+      setCollapsed(localStorage.getItem(sidebarKey) === "true");
+    } catch {
+      // The toggle also works when browser storage is disabled.
+    }
+  }, [sidebarKey]);
+
+  function changeSidebar(next: boolean) {
+    setCollapsed(next);
+    try {
+      localStorage.setItem(sidebarKey, String(next));
+    } catch {
+      // Keep the current page preference in memory.
+    }
+  }
+
   const [noteStatus, setNoteStatus] = useState<string | null>(null);
 
   const specimen = specimens.find((item) => item.slug === activeSlug) ?? specimens[0];
@@ -290,7 +315,10 @@ export function WorldRealmExplorer({
           <Search size={17} />
           <input
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            onChange={(e) => {
+              setQuery(e.target.value);
+              if (collapsed && e.target.value) changeSidebar(false);
+            }}
             placeholder={`${ui.realmSearchPlaceholder} ${locRealm.title.toLowerCase()}…`}
           />
         </label>
@@ -329,7 +357,7 @@ export function WorldRealmExplorer({
         </button>
       </header>
 
-      <div className="workspace">
+      <div className={`workspace${collapsed ? " list-collapsed" : ""}`}>
         <aside className={`organ-library ${mobileLibrary ? "open" : ""}`}>
           <div className="panel-heading">
             <span>{locRealm.title} ({filtered.length})</span>
@@ -344,6 +372,17 @@ export function WorldRealmExplorer({
               title={lang === "id" ? "Penanda" : "Bookmark"}
             >
               <Bookmark size={17} fill={savedOnly ? "currentColor" : "none"} />
+            </button>
+            <button
+              type="button"
+              className="list-toggle"
+              aria-label={sidebarLabel}
+              title={sidebarLabel}
+              aria-expanded={!collapsed}
+              aria-controls="world-list"
+              onClick={() => changeSidebar(!collapsed)}
+            >
+              {collapsed ? <PanelLeftOpen size={17} /> : <PanelLeftClose size={17} />}
             </button>
           </div>
 
@@ -366,7 +405,7 @@ export function WorldRealmExplorer({
             </div>
           )}
 
-          <div className="organ-list">
+          <div className="organ-list" id="world-list">
             {groupedFiltered.map(([groupTitle, items]) => (
               <div key={groupTitle} className="library-group">
                 {groupedFiltered.length > 1 && (

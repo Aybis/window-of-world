@@ -185,7 +185,7 @@ body.font-unified-sans {
   min-height: 620px;
   margin: 12px auto 0;
   display: grid;
-  grid-template-columns: 285px minmax(620px, 1fr) 330px;
+  grid-template-columns: var(--list-width, 285px) minmax(620px, 1fr) 330px;
   gap: 18px;
 }
 
@@ -205,7 +205,22 @@ body.font-unified-sans {
   font-weight: 600;
 }
 .panel-heading button { border: 1px solid var(--line); background: rgba(255,255,255,.3); width: 32px; height: 32px; border-radius: 9px; display: grid; place-items: center; cursor: pointer; }
-.panel-heading .mobile-close { display: none; }
+.panel-heading .mobile-close, .panel-heading .list-toggle { display: none; }
+@media (width > 760px) {
+  .world-explorer .panel-heading { gap: 6px; min-height: 38px; }
+  .world-explorer .panel-heading button { flex-shrink: 0; }
+  .panel-heading .list-toggle { display: grid; }
+  .panel-heading .list-toggle:hover { color: var(--coral); border-color: currentColor; }
+  .world-explorer .saved-toggle { margin-inline-start: auto; }
+  .list-collapsed { --list-width: 36px; }
+  .list-collapsed .organ-library {
+    height: auto; align-self: start; padding: 0; border: 0; border-radius: 12px;
+  }
+  .list-collapsed .organ-library > :not(.panel-heading),
+  .list-collapsed .panel-heading > :not(.list-toggle) { display: none; }
+  .list-collapsed .panel-heading { padding: 0; min-height: 36px; }
+  .list-collapsed .list-toggle { width: 36px; height: 36px; border-radius: 12px; }
+}
 .organ-list { display: flex; flex-direction: column; gap: 4px; min-height: 0; overflow: auto; scrollbar-width: none; }
 .organ-item {
   width: 100%;
@@ -1160,7 +1175,7 @@ button.organ-card-image:focus-visible { outline: 2px solid #8b6fc4; outline-offs
   .app-shell { padding: 16px; }
   .topbar { grid-template-columns: 1fr auto auto auto; gap: 12px; }
   .search-box { display: none; }
-  .workspace { grid-template-columns: 250px minmax(500px,1fr) 300px; height: min(700px, calc(100vh - 105px)); }
+  .workspace { grid-template-columns: var(--list-width, 250px) minmax(500px,1fr) 300px; height: min(700px, calc(100vh - 105px)); }
   .learning-cards { grid-template-columns: repeat(3, 1fr); --art-max: 300px; }
 }
 
@@ -1168,7 +1183,7 @@ button.organ-card-image:focus-visible { outline: 2px solid #8b6fc4; outline-offs
   .topbar { grid-template-columns: 1fr auto auto auto; }
   .main-nav button span { display: none; }
   .main-nav button { padding: 10px; }
-  .workspace { grid-template-columns: 210px minmax(450px,1fr); height: 690px; }
+  .workspace { grid-template-columns: var(--list-width, 210px) minmax(450px,1fr); height: 690px; }
   .info-panel { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1.2fr; gap: 12px 22px; max-height: none; }
   .info-panel .description, .info-panel .rule, .info-panel h2, .key-facts, .medical-note { grid-column: 2; }
   .info-kicker, .info-title-row { grid-column: 1; }

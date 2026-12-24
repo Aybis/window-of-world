@@ -2,9 +2,19 @@ import { asc, eq } from "drizzle-orm";
 import { getDb } from "../index";
 import { getSupabaseClient } from "../supabase";
 import { atlasCountries, atlasRegions } from "../schema";
+import { getCapitalCoords } from "./capital-coords";
 import { buildAtlasCountries } from "./countries";
 import { ATLAS_REGIONS } from "./regions";
 import type { AtlasCountry, AtlasRegion } from "./types";
+
+/** Ensures rows read from pre-seeded Postgres/Supabase always carry accurate capital coordinates. */
+function withCapitalCoords(country: AtlasCountry): AtlasCountry {
+  if (Number.isFinite(country.capitalLat) && Number.isFinite(country.capitalLon)) {
+    return country;
+  }
+  const [capitalLat, capitalLon] = getCapitalCoords(country.code, country.lat, country.lon);
+  return { ...country, capitalLat, capitalLon };
+}
 
 /**
  * Atlas reads. Postgres / Supabase is the source when reachable and seeded;
@@ -37,7 +47,7 @@ export async function getAtlasCountries(): Promise<AtlasCountry[]> {
     const db = getDb();
     if (db) {
       const rows = await db.select().from(atlasCountries).orderBy(asc(atlasCountries.sortOrder));
-      if (rows.length) return rows.map((r) => r.data);
+      if (rows.length) return rows.map((r) => withCapitalCoords(r.data));
     }
 
     const supabase = getSupabaseClient();
@@ -46,7 +56,7 @@ export async function getAtlasCountries(): Promise<AtlasCountry[]> {
         .from("atlas_countries")
         .select("data")
         .order("sort_order", { ascending: true });
-      if (!error && rows?.length) return (rows as Array<{ data: AtlasCountry }>).map((r) => r.data);
+      if (!error && rows?.length) return (rows as Array<{ data: AtlasCountry }>).map((r) => withCapitalCoords(r.data));
     }
   } catch {
     // fall through to bundled content
@@ -60,7 +70,7 @@ export async function getAtlasCountry(code: string): Promise<AtlasCountry | null
     const db = getDb();
     if (db) {
       const [row] = await db.select().from(atlasCountries).where(eq(atlasCountries.code, key)).limit(1);
-      if (row) return row.data;
+      if (row) return withCapitalCoords(row.data);
     }
 
     const supabase = getSupabaseClient();
@@ -70,7 +80,7 @@ export async function getAtlasCountry(code: string): Promise<AtlasCountry | null
         .select("data")
         .eq("code", key)
         .maybeSingle();
-      if (!error && row) return (row as { data: AtlasCountry }).data;
+      if (!error && row) return withCapitalCoords((row as { data: AtlasCountry }).data);
     }
   } catch {
     // fall through to bundled content

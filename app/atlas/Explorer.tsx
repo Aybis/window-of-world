@@ -18,7 +18,20 @@ export function Explorer({ countries, lang, locale }: { countries: AtlasCountry[
   const [query, setQuery] = useState("");
 
   const globeCountries = useMemo(
-    () => countries.map((c) => ({ code: c.code, numeric: c.numeric, name: c.name[lang], regionSlug: c.regionSlug })),
+    () =>
+      countries.map((c) => ({
+        code: c.code,
+        numeric: c.numeric,
+        name: c.name[lang],
+        regionSlug: c.regionSlug,
+        lat: c.lat,
+        lon: c.lon,
+        capital: c.capital[0]?.[lang],
+        capitalLat: c.capitalLat,
+        capitalLon: c.capitalLon,
+        areaKm2: c.areaKm2,
+        flag: c.flag,
+      })),
     [countries, lang],
   );
   const country = countries.find((c) => c.code === code) ?? countries[0];
@@ -66,6 +79,7 @@ export function Explorer({ countries, lang, locale }: { countries: AtlasCountry[
           countries={globeCountries}
           selected={code}
           focus={focus}
+          lang={lang}
           onSelect={(next) => select(next, false)}
           label={ui.globeLabel}
           errorText={ui.globeError}

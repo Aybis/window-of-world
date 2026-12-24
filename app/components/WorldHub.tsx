@@ -64,11 +64,6 @@ import {
   setHubGroup,
   setHubQuery,
 } from "../store/slices/hubSlice";
-import {
-  hydrateLearningLevel,
-  setLearningLevel,
-  type LearningLevel,
-} from "../store/slices/preferencesSlice";
 
 const REALM_ICONS: Record<string, typeof Heart> = {
   Heart,
@@ -99,14 +94,14 @@ const REALM_KID_THEME: Record<string, { accent: string; soft: string; glow: stri
   "night-life": { accent: "#0f766e", soft: "#e6faf7", glow: "#b3efe7" },
 };
 
-/** Verified multi-item illustration collages for each category card. */
-const REALM_COLLAGE: Record<string, { images: string[]; dark?: boolean }> = {
+/** Verified transparent cutout illustration collages for each category card. */
+const REALM_COLLAGE: Record<string, { images: string[] }> = {
   anatomy: {
     images: [
-      "/anatomy/heart/organ.webp",
-      "/anatomy/brain/organ.webp",
-      "/anatomy/lungs/organ.webp",
-      "/anatomy/eyeball/organ.webp",
+      "/assets/hub-cutouts/anatomy-heart.webp",
+      "/assets/hub-cutouts/anatomy-brain.webp",
+      "/assets/hub-cutouts/anatomy-lungs.webp",
+      "/assets/hub-cutouts/anatomy-eyeball.webp",
     ],
   },
   seeds: {
@@ -119,77 +114,74 @@ const REALM_COLLAGE: Record<string, { images: string[]; dark?: boolean }> = {
   },
   plants: {
     images: [
-      "/worlds/plants/angiosperm-flower.jpg",
-      "/worlds/plants/leaf-section.jpg",
-      "/worlds/plants/fern-frond.jpg",
-      "/worlds/plants/pine-cone.jpg",
+      "/assets/hub-cutouts/plants-angiosperm-flower.webp",
+      "/assets/hub-cutouts/plants-leaf-section.webp",
+      "/assets/hub-cutouts/plants-fern-frond.webp",
+      "/assets/hub-cutouts/plants-pine-cone.webp",
     ],
   },
   planets: {
-    dark: true,
     images: [
-      "/worlds/planets/earth.jpg",
-      "/worlds/planets/jupiter.jpg",
-      "/worlds/planets/mars.jpg",
-      "/worlds/planets/neptune.jpg",
+      "/assets/hub-cutouts/planets-earth.webp",
+      "/assets/hub-cutouts/planets-jupiter.webp",
+      "/assets/hub-cutouts/planets-mars.webp",
+      "/assets/hub-cutouts/planets-neptune.webp",
     ],
   },
   astrology: {
-    dark: true,
     images: [
-      "/worlds/astrology/cassiopeia.jpg",
-      "/worlds/astrology/leo.jpg",
-      "/worlds/astrology/aries.jpg",
-      "/worlds/astrology/gemini.jpg",
+      "/assets/hub-cutouts/astrology-cassiopeia.webp",
+      "/assets/hub-cutouts/astrology-leo.webp",
+      "/assets/hub-cutouts/astrology-aries.webp",
+      "/assets/hub-cutouts/astrology-gemini.webp",
     ],
   },
   animals: {
     images: [
-      "/worlds/animals/emperor-penguin.jpg",
-      "/worlds/animals/peregrine-falcon.jpg",
-      "/worlds/animals/poison-dart-frog.jpg",
-      "/worlds/animals/honeybee.jpg",
+      "/assets/hub-cutouts/animals-emperor-penguin.webp",
+      "/assets/hub-cutouts/animals-peregrine-falcon.webp",
+      "/assets/hub-cutouts/animals-poison-dart-frog.webp",
+      "/assets/hub-cutouts/animals-honeybee.webp",
     ],
   },
   "ground-animals": {
     images: [
-      "/worlds/ground-animals/african-elephant.jpg",
-      "/worlds/ground-animals/bengal-tiger.jpg",
-      "/worlds/ground-animals/komodo-dragon.jpg",
-      "/worlds/ground-animals/sunda-pangolin.jpg",
+      "/assets/hub-cutouts/ground-animals-african-elephant.webp",
+      "/assets/hub-cutouts/ground-animals-bengal-tiger.webp",
+      "/assets/hub-cutouts/ground-animals-komodo-dragon.webp",
+      "/assets/hub-cutouts/ground-animals-sunda-pangolin.webp",
     ],
   },
   "sea-animals": {
     images: [
-      "/worlds/sea-animals/blue-whale.jpg",
-      "/worlds/sea-animals/great-white-shark.jpg",
-      "/worlds/sea-animals/giant-pacific-octopus.jpg",
-      "/worlds/sea-animals/manta-ray.jpg",
+      "/assets/hub-cutouts/sea-animals-blue-whale.webp",
+      "/assets/hub-cutouts/sea-animals-great-white-shark.webp",
+      "/assets/hub-cutouts/sea-animals-giant-pacific-octopus.webp",
+      "/assets/hub-cutouts/sea-animals-manta-ray.webp",
     ],
   },
   "sea-life": {
     images: [
-      "/worlds/sea-life/coral-reef.jpg",
-      "/worlds/sea-life/giant-kelp.jpg",
-      "/worlds/sea-life/chambered-nautilus.jpg",
-      "/worlds/sea-life/mangrove-roots.jpg",
+      "/assets/hub-cutouts/sea-life-coral-reef.webp",
+      "/assets/hub-cutouts/sea-life-giant-kelp.webp",
+      "/assets/hub-cutouts/sea-life-chambered-nautilus.webp",
+      "/assets/hub-cutouts/sea-life-mangrove-roots.webp",
     ],
   },
   "night-animals": {
     images: [
-      "/worlds/night-animals/barn-owl.jpg",
-      "/worlds/night-animals/fennec-fox.jpg",
-      "/worlds/night-animals/horseshoe-bat.jpg",
-      "/worlds/night-animals/philippine-tarsier.jpg",
+      "/assets/hub-cutouts/night-animals-barn-owl.webp",
+      "/assets/hub-cutouts/night-animals-fennec-fox.webp",
+      "/assets/hub-cutouts/night-animals-horseshoe-bat.webp",
+      "/assets/hub-cutouts/night-animals-philippine-tarsier.webp",
     ],
   },
   "night-life": {
-    dark: true,
     images: [
-      "/worlds/night-life/aurora-borealis.jpg",
-      "/worlds/night-life/bioluminescent-bay.jpg",
-      "/worlds/night-life/night-water-lily.jpg",
-      "/worlds/night-life/ghost-fungus.jpg",
+      "/assets/hub-cutouts/night-life-aurora-borealis.webp",
+      "/assets/hub-cutouts/night-life-queen-of-night.webp",
+      "/assets/hub-cutouts/night-life-night-water-lily.webp",
+      "/assets/hub-cutouts/night-life-ghost-fungus.webp",
     ],
   },
 };
@@ -371,16 +363,9 @@ function specimenSearchText(spec: RealmOverview["specimenPreviews"][number]): st
   return `${spec.name} ${idName} ${spec.scientificName} ${spec.systemCategory} ${spec.subGroup} ${idSub}`.toLowerCase();
 }
 
-function PopupCollage({
-  images,
-  dark = false,
-}: {
-  images: string[];
-  dark?: boolean;
-}) {
+function PopupCollage({ images }: { images: string[] }) {
   return (
-    <div className={`popup-collage ${dark ? "dark" : ""}`} aria-hidden>
-      <div className="popup-floor-shadow" />
+    <div className="popup-collage" aria-hidden>
       {images.slice(0, 4).map((src, idx) => (
         <span key={src} className={`popup-cutout cutout-${idx}`}>
           <img src={src} alt="" width={110} height={110} loading="eager" decoding="async" />
@@ -541,7 +526,6 @@ export function WorldHub({
   const directoryRealmSlug = useAppSelector((s) => s.hub.directoryRealmSlug);
   const directoryQuery = useAppSelector((s) => s.hub.directoryQuery);
   const directorySubGroup = useAppSelector((s) => s.hub.directorySubGroup);
-  const learningLevel = useAppSelector((s) => s.preferences.learningLevel);
 
   const setGroup = (value: string) => {
     playButtonPopSound(1);
@@ -670,10 +654,6 @@ export function WorldHub({
   useEffect(() => {
     document.title = ui.metaTitle;
   }, [ui.metaTitle]);
-
-  useEffect(() => {
-    dispatch(hydrateLearningLevel());
-  }, [dispatch]);
 
   useEffect(() => {
     const video = videoRef.current;
@@ -808,12 +788,6 @@ export function WorldHub({
     const pick = pool[Math.floor(Math.random() * pool.length)];
     router.push(pick);
   };
-
-  const readerLevels: Array<{ id: LearningLevel; label: string; emoji: string }> = [
-    { id: "explorer", label: ui.readerExplorer, emoji: "🌱" },
-    { id: "student", label: ui.readerStudent, emoji: "🔭" },
-    { id: "teacher", label: ui.readerTeacher, emoji: "📚" },
-  ];
 
   const showAnimalsAtlasCard =
     (group === "All Worlds" || group === "Land & Wildlife") &&
@@ -1144,24 +1118,6 @@ export function WorldHub({
               </div>
 
               <div className="world-banner-controls">
-                <div className="book-reader-pills" role="group" aria-label={ui.readerModeLabel}>
-                  {readerLevels.map((lvl) => (
-                    <button
-                      key={lvl.id}
-                      type="button"
-                      className={`book-reader-pill ${learningLevel === lvl.id ? "active" : ""}`}
-                      aria-pressed={learningLevel === lvl.id}
-                      onClick={() => {
-                        playButtonPopSound(2);
-                        dispatch(setLearningLevel(lvl.id));
-                      }}
-                    >
-                      <span aria-hidden>{lvl.emoji}</span>
-                      <span>{lvl.label}</span>
-                    </button>
-                  ))}
-                </div>
-
                 <button type="button" className="book-cta-surprise" onClick={openSurprisePage}>
                   <Shuffle size={17} aria-hidden />
                   <span>{ui.surpriseMe}</span>
@@ -1239,7 +1195,7 @@ export function WorldHub({
                       aria-label={displayTitle}
                       onClick={() => playButtonPopSound(index % 5)}
                     >
-                      {collage && <PopupCollage images={collage.images} dark={collage.dark} />}
+                      {collage && <PopupCollage images={collage.images} />}
                     </Link>
 
                     <div className="book-cover-titles">
@@ -1326,10 +1282,10 @@ export function WorldHub({
                   >
                     <PopupCollage
                       images={[
-                        "/animals/ailuropoda-melanoleuca.jpg",
-                        "/animals/acinonyx-jubatus.jpg",
-                        "/animals/ara-macao.jpg",
-                        "/animals/amphiprion-ocellaris.jpg",
+                        "/assets/hub-cutouts/global-animals-ailuropoda-melanoleuca.webp",
+                        "/assets/hub-cutouts/global-animals-acinonyx-jubatus.webp",
+                        "/assets/hub-cutouts/global-animals-ara-macao.webp",
+                        "/assets/hub-cutouts/global-animals-amphiprion-ocellaris.webp",
                       ]}
                     />
                   </Link>
@@ -1419,10 +1375,10 @@ export function WorldHub({
                   >
                     <PopupCollage
                       images={[
-                        "/atlas/asia.jpg",
-                        "/atlas/africa.jpg",
-                        "/atlas/europe.jpg",
-                        "/atlas/pacific.jpg",
+                        "/assets/hub-cutouts/atlas-asia.webp",
+                        "/assets/hub-cutouts/atlas-africa.webp",
+                        "/assets/hub-cutouts/atlas-europe.webp",
+                        "/assets/hub-cutouts/atlas-pacific.webp",
                       ]}
                     />
                   </Link>

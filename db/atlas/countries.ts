@@ -3,6 +3,7 @@
  * Indonesian names supplied by the platform's own Intl data.
  */
 import raw from "world-countries/countries.json";
+import { getCapitalCoords } from "./capital-coords";
 import { ATLAS_STORIES } from "./stories";
 import type { AtlasCountry, Localized } from "./types";
 
@@ -139,6 +140,7 @@ export function buildAtlasCountries(): AtlasCountry[] {
       const regSlug = regionSlug(c);
       const name: Localized = { en: c.name.common, id: idName(regionNames, c.cca2, c.name.common) };
       const capital: Localized[] = (c.capital ?? []).filter(Boolean).map((en) => ({ en, id: CAPITAL_ID[en] ?? en }));
+      const [capitalLat, capitalLon] = getCapitalCoords(c.cca3, c.latlng[0], c.latlng[1]);
       return {
         code: c.cca3,
         iso2: c.cca2,
@@ -154,6 +156,8 @@ export function buildAtlasCountries(): AtlasCountry[] {
         borders: c.borders ?? [],
         lat: c.latlng[0],
         lon: c.latlng[1],
+        capitalLat,
+        capitalLon,
         landlocked: c.landlocked,
         unMember: c.unMember,
         flag: c.flag,

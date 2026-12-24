@@ -44,7 +44,19 @@ export default async function RegionPage({ params }: Props) {
         <p>{region.tagline[lang]}</p>
         <div className="bv-globe-stage">
           <RegionGlobe
-            countries={countries.map((c) => ({ code: c.code, numeric: c.numeric, name: c.name[lang], regionSlug: c.regionSlug }))}
+            countries={countries.map((c) => ({
+              code: c.code,
+              numeric: c.numeric,
+              name: c.name[lang],
+              regionSlug: c.regionSlug,
+              lat: c.lat,
+              lon: c.lon,
+              capital: c.capital[0]?.[lang],
+              capitalLat: c.capitalLat,
+              capitalLon: c.capitalLon,
+              areaKm2: c.areaKm2,
+              flag: c.flag,
+            }))}
             focus={{ lat: region.lat, lon: region.lon }}
             region={region.kind === "continent" ? slug : undefined}
             locale={locale}

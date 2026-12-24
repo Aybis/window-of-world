@@ -72,7 +72,19 @@ export default async function CountryPage({ params }: Props) {
         <div className="bv-globe-stage">
           <RegionGlobe
             key={country.code}
-            countries={countries.map((c) => ({ code: c.code, numeric: c.numeric, name: c.name[lang], regionSlug: c.regionSlug }))}
+            countries={countries.map((c) => ({
+              code: c.code,
+              numeric: c.numeric,
+              name: c.name[lang],
+              regionSlug: c.regionSlug,
+              lat: c.lat,
+              lon: c.lon,
+              capital: c.capital[0]?.[lang],
+              capitalLat: c.capitalLat,
+              capitalLon: c.capitalLon,
+              areaKm2: c.areaKm2,
+              flag: c.flag,
+            }))}
             focus={{ lat: country.lat, lon: country.lon }}
             selected={country.code}
             locale={locale}

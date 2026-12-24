@@ -29,6 +29,8 @@ export function RegionGlobe({
     <Globe
       countries={countries}
       focus={focus}
+      zoomTarget={selected ? 1.72 : 2.55}
+      lang={lang}
       highlightRegion={region}
       selected={selected}
       onSelect={(code) => router.push(`/${locale}/atlas/country/${code.toLowerCase()}`)}

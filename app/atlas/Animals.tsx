@@ -8,7 +8,6 @@ import { BookPageNav } from "../components/BookPageNav";
 import { BookPageStrip, type BookPageStripItem } from "../components/BookPageStrip";
 import { ReadAloudButton } from "../components/ReadAloudButton";
 import { getWorldUi } from "../i18n/worlds";
-import { LevelTabs, useLevel } from "./Learn";
 import type { AtlasLang } from "./ui";
 
 type Words = Record<string, { en: string; id: string }>;
@@ -81,7 +80,6 @@ export function AnimalList({ animals, lang, pages }: { animals: Animal[]; lang: 
   const [query, setQuery] = useState("");
   const [region, setRegion] = useState("ALL");
   const [group, setGroup] = useState("ALL");
-  const [level, setLevel] = useLevel();
   const [activeSlug, setActiveSlug] = useState(animals[0]?.slug ?? "");
   const [turnDir, setTurnDir] = useState<"next" | "prev">("next");
   const [viewMode, setViewMode] = useState<"book" | "grid">("book");
@@ -256,19 +254,14 @@ export function AnimalList({ animals, lang, pages }: { animals: Animal[]; lang: 
 
               <div className="book-audio-strip" style={{ alignItems: "center" }}>
                 <ReadAloudButton
-                  text={`${activeAnimal.name[lang]}. ${
-                    level === "explorer" ? activeAnimal.explorer[lang] : activeAnimal.student[lang]
-                  }`}
+                  text={`${activeAnimal.name[lang]}. ${activeAnimal.explorer[lang]}`}
                   localeCode={lang}
                   labelRead={bookUi.readAloud}
                   labelStop={bookUi.stopReading}
                 />
-                <LevelTabs level={level} onChange={setLevel} lang={lang} />
               </div>
 
-              <p className="description">
-                {level === "explorer" ? activeAnimal.explorer[lang] : activeAnimal.student[lang]}
-              </p>
+              <p className="description">{activeAnimal.explorer[lang]}</p>
 
               <div className="rule" />
               <h2>{bookUi.keyFacts}</h2>
@@ -352,7 +345,7 @@ export function AnimalList({ animals, lang, pages }: { animals: Animal[]; lang: 
                   <h3>{a.name[lang]}</h3>
                 </button>
                 <i>{a.scientificName}</i>
-                <p>{level === "explorer" ? a.explorer[lang] : a.student[lang]}</p>
+                <p>{a.explorer[lang]}</p>
                 <div className="bv-tags">
                   {a.regions.map((r) => <span key={r}>{REGIONS[r][lang]}</span>)}
                   {a.status && <span data-status={a.status}>{STATUS[a.status][lang]}</span>}

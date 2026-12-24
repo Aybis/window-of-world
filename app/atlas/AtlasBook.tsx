@@ -10,6 +10,9 @@ import { regionVisual } from "./emoji";
 import { atlasUi, formatArea, type AtlasLang } from "./ui";
 
 const Globe = dynamic(() => import("./Globe").then((m) => m.Globe), { ssr: false });
+const ZOOM_CONTINENT = 4.1;
+const ZOOM_COUNTRY = 2.55;
+const ZOOM_CAPITAL = 1.62;
 
 const CONTINENT_LEGEND: Array<{ slug: string; color: string; en: string; id: string }> = [
   { slug: "asia", color: "#f2c6b4", en: "Asia", id: "Asia" },
@@ -35,7 +38,8 @@ export function AtlasBook({
   const ui = atlasUi(lang);
 
   const [selectedCode, setSelectedCode] = useState("IDN");
-  const [focus, setFocus] = useState<{ lat: number; lon: number }>({ lat: -2, lon: 118 });
+  const [focus, setFocus] = useState<{ lat: number; lon: number; seq?: number }>({ lat: -2, lon: 118, seq: 0 });
+  const [zoomTarget, setZoomTarget] = useState<{ z: number; seq: number }>({ z: ZOOM_CONTINENT, seq: 0 });
   const [activeRegionSlug, setActiveRegionSlug] = useState<string | null>(null);
   const [query, setQuery] = useState("");
   const [gazetteerRegion, setGazetteerRegion] = useState("ALL");
@@ -48,12 +52,28 @@ export function AtlasBook({
         numeric: c.numeric,
         name: c.name[lang],
         regionSlug: c.regionSlug,
+        lat: c.lat,
+        lon: c.lon,
+        capital: c.capital[0]?.[lang],
+        capitalLat: c.capitalLat,
+        capitalLon: c.capitalLon,
+        areaKm2: c.areaKm2,
+        flag: c.flag,
       })),
     [countries, lang],
   );
 
   const country = countries.find((c) => c.code === selectedCode) ?? countries[0];
   const activeRegion = regions.find((r) => r.slug === activeRegionSlug) ?? null;
+  const countryRegion = regions.find((r) => r.slug === country.regionSlug) ?? null;
+
+  const regionTopCountries = useMemo(() => {
+    if (!activeRegion || activeRegion.kind !== "continent") return [];
+    return countries
+      .filter((c) => c.regionSlug === activeRegion.slug)
+      .sort((a, b) => b.areaKm2 - a.areaKm2)
+      .slice(0, 8);
+  }, [activeRegion, countries]);
 
   const continents = useMemo(() => regions.filter((r) => r.kind === "continent"), [regions]);
   const oceans = useMemo(() => regions.filter((r) => r.kind === "ocean"), [regions]);
@@ -70,17 +90,35 @@ export function AtlasBook({
       .slice(0, 7);
   }, [countries, query]);
 
-  const selectCountry = (code: string, rotate: boolean) => {
+  const selectCountry = (code: string, rotate: boolean, zoomZ?: number) => {
     const found = countries.find((c) => c.code === code);
     if (!found) return;
     setSelectedCode(code);
     setActiveRegionSlug(null);
-    if (rotate) setFocus({ lat: found.lat, lon: found.lon });
+    if (rotate) {
+      setFocus((prev) => ({ lat: found.lat, lon: found.lon, seq: (prev.seq ?? 0) + 1 }));
+    }
+    if (zoomZ !== undefined) {
+      setZoomTarget((prev) => ({ z: zoomZ, seq: prev.seq + 1 }));
+    }
+  };
+
+  const focusCapital = (target: AtlasCountry) => {
+    setSelectedCode(target.code);
+    setActiveRegionSlug(null);
+    setFocus((prev) => ({ lat: target.capitalLat, lon: target.capitalLon, seq: (prev.seq ?? 0) + 1 }));
+    setZoomTarget((prev) => ({ z: ZOOM_CAPITAL, seq: prev.seq + 1 }));
   };
 
   const focusRegion = (region: AtlasRegion) => {
     setActiveRegionSlug(region.slug);
-    setFocus({ lat: region.lat, lon: region.lon });
+    setFocus((prev) => ({ lat: region.lat, lon: region.lon, seq: (prev.seq ?? 0) + 1 }));
+    setZoomTarget((prev) => ({ z: region.kind === "continent" ? ZOOM_COUNTRY : 3.2, seq: prev.seq + 1 }));
+  };
+
+  const showWholeWorld = () => {
+    setActiveRegionSlug(null);
+    setZoomTarget((prev) => ({ z: ZOOM_CONTINENT, seq: prev.seq + 1 }));
   };
 
   const alphabet = useMemo(() => {
@@ -153,7 +191,7 @@ export function AtlasBook({
                       <button
                         type="button"
                         onClick={() => {
-                          selectCountry(c.code, true);
+                          selectCountry(c.code, true, 1.78);
                           setQuery("");
                         }}
                       >
@@ -172,7 +210,7 @@ export function AtlasBook({
             <button
               type="button"
               className={`atlas-jump-pill ${activeRegionSlug === null ? "active" : ""}`}
-              onClick={() => setActiveRegionSlug(null)}
+              onClick={showWholeWorld}
             >
               🌍 {lang === "id" ? "Seluruh Dunia" : "Whole World"}
             </button>
@@ -194,6 +232,13 @@ export function AtlasBook({
             <aside className="atlas-info-card" aria-live="polite">
               {activeRegion ? (
                 <>
+                  <nav className="atlas-drill-crumbs" aria-label={lang === "id" ? "Hierarki peta" : "Map hierarchy"}>
+                    <button type="button" onClick={showWholeWorld}>
+                      {lang === "id" ? "Dunia" : "World"}
+                    </button>
+                    <span aria-hidden>›</span>
+                    <strong>{activeRegion.name[lang]}</strong>
+                  </nav>
                   <span className="atlas-card-kicker">
                     {activeRegion.kind === "ocean" ? ui.oceans : ui.continents}
                   </span>
@@ -207,6 +252,24 @@ export function AtlasBook({
                     </div>
                   </div>
                   <p className="atlas-card-story">{activeRegion.explorer[lang]}</p>
+                  {regionTopCountries.length > 0 && (
+                    <div className="atlas-region-picks">
+                      <span className="atlas-picks-label">
+                        {lang === "id" ? "Pilih Negara:" : "Pick a Country:"}
+                      </span>
+                      <div className="atlas-picks-row">
+                        {regionTopCountries.map((rc) => (
+                          <button
+                            key={rc.code}
+                            type="button"
+                            onClick={() => selectCountry(rc.code, true, ZOOM_COUNTRY)}
+                          >
+                            <span aria-hidden>{rc.flag}</span> {rc.name[lang]}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
                   <dl className="atlas-mini-facts">
                     {activeRegion.facts.slice(0, 3).map((f) => (
                       <div key={f.label.en}>
@@ -227,6 +290,31 @@ export function AtlasBook({
                 </>
               ) : (
                 <>
+                  <nav className="atlas-drill-crumbs" aria-label={lang === "id" ? "Hierarki peta" : "Map hierarchy"}>
+                    {countryRegion && (
+                      <>
+                        <button type="button" onClick={() => focusRegion(countryRegion)}>
+                          {countryRegion.name[lang]}
+                        </button>
+                        <span aria-hidden>›</span>
+                      </>
+                    )}
+                    <button type="button" onClick={() => selectCountry(country.code, true, ZOOM_COUNTRY)}>
+                      {country.name[lang]}
+                    </button>
+                    {country.capital[0] && (
+                      <>
+                        <span aria-hidden>›</span>
+                        <button
+                          type="button"
+                          className="is-capital"
+                          onClick={() => focusCapital(country)}
+                        >
+                          ★ {country.capital[0][lang]}
+                        </button>
+                      </>
+                    )}
+                  </nav>
                   <span className="atlas-card-kicker">
                     <MapPin size={12} aria-hidden />{" "}
                     {lang === "id" ? "Negara Terpilih di Peta" : "Selected Country on Globe"}
@@ -244,7 +332,19 @@ export function AtlasBook({
                   <dl className="atlas-mini-facts">
                     <div>
                       <dt>{ui.capital}</dt>
-                      <dd>{country.capital.map((c) => c[lang]).join(", ") || "—"}</dd>
+                      <dd>
+                        {country.capital[0] ? (
+                          <button
+                            type="button"
+                            className="atlas-capital-link"
+                            onClick={() => focusCapital(country)}
+                          >
+                            ★ {country.capital.map((c) => c[lang]).join(", ")}
+                          </button>
+                        ) : (
+                          "—"
+                        )}
+                      </dd>
                     </div>
                     <div>
                       <dt>{ui.languages}</dt>
@@ -279,17 +379,27 @@ export function AtlasBook({
                   countries={globeCountries}
                   selected={selectedCode}
                   focus={focus}
+                  zoomTarget={zoomTarget}
+                  lang={lang}
                   highlightRegion={
                     activeRegion && activeRegion.kind === "continent" ? activeRegion.slug : undefined
                   }
                   onSelect={(next) => selectCountry(next, false)}
+                  onSelectRegion={(slug) => {
+                    const found = regions.find((r) => r.slug === slug);
+                    if (found) focusRegion(found);
+                  }}
                   label={ui.globeLabel}
                   errorText={ui.globeError}
                   zoomInLabel={ui.zoomIn}
                   zoomOutLabel={ui.zoomOut}
                 />
               </div>
-              <p className="atlas-globe-hint">{ui.globeHint}</p>
+              <p className="atlas-globe-hint">
+                {lang === "id"
+                  ? "Geser untuk memutar · gulir atau klik tingkat zoom: Benua → Negara → ★ Ibu Kota"
+                  : "Drag to turn · scroll or click zoom tier: Continents → Countries → ★ Capitals"}
+              </p>
             </div>
           </div>
 

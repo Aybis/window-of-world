@@ -1,8 +1,8 @@
 import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
 
-export type LearningLevel = "explorer" | "student" | "teacher";
+export type LearningLevel = "explorer";
 
-export const LEARNING_LEVELS: LearningLevel[] = ["explorer", "student", "teacher"];
+export const LEARNING_LEVELS: LearningLevel[] = ["explorer"];
 const STORAGE_KEY = "atlas-level";
 
 export interface PreferencesState {
@@ -18,21 +18,20 @@ const preferencesSlice = createSlice({
   initialState,
   reducers: {
     hydrateLearningLevel(state) {
+      state.learningLevel = "explorer";
       if (typeof window === "undefined") return;
       try {
-        const saved = window.localStorage.getItem(STORAGE_KEY) as LearningLevel | null;
-        if (saved && LEARNING_LEVELS.includes(saved)) {
-          state.learningLevel = saved;
-        }
+        window.localStorage.setItem(STORAGE_KEY, "explorer");
       } catch {
         // Storage can be blocked; keep default in memory.
       }
     },
-    setLearningLevel(state, action: PayloadAction<LearningLevel>) {
-      state.learningLevel = action.payload;
+    setLearningLevel(state, _action: PayloadAction<LearningLevel>) {
+      void _action;
+      state.learningLevel = "explorer";
       if (typeof window !== "undefined") {
         try {
-          window.localStorage.setItem(STORAGE_KEY, action.payload);
+          window.localStorage.setItem(STORAGE_KEY, "explorer");
         } catch {
           // Keep preference in memory when storage is disabled.
         }

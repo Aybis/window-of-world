@@ -174,12 +174,181 @@
 .bv-results button:hover, .bv-results button:focus-visible { background: var(--card-warm); }
 .bv-results small { margin-left: auto; color: var(--secondary); }
 .bv-empty { padding: 10px 12px; font-size: 15px; }
-.bv-globe-stage { width: 100%; height: clamp(360px, 58vw, 620px); }
-.bv-globe { position: relative; width: 100%; height: 100%; }
-.bv-globe canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
-.bv-globe-zoom { position: absolute; right: 8px; bottom: 8px; display: flex; flex-direction: column; gap: 8px; }
-.bv-globe-zoom button { width: 42px; height: 42px; border: 1px solid var(--rule); border-radius: 50%; background: rgba(255, 252, 245, 0.9); font-size: 20px; cursor: pointer; color: var(--ink); }
-.bv-globe-tip { position: absolute; left: 0; top: 0; padding: 5px 12px; border-radius: 999px; background: var(--charcoal); color: #fffdf8; font-size: 13.5px; font-weight: 700; white-space: nowrap; opacity: 0; pointer-events: none; }
+.bv-globe-stage { width: 100%; height: clamp(380px, 58vw, 620px); }
+.bv-globe { position: relative; width: 100%; height: 100%; overflow: hidden; }
+.bv-globe canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; position: relative; z-index: 1; }
+.bv-globe-labels { position: absolute; inset: 0; z-index: 2; pointer-events: none; overflow: hidden; }
+
+.bv-label {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: none;
+  align-items: center;
+  gap: 4px;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  margin: 0;
+  white-space: nowrap;
+  line-height: 1;
+  user-select: none;
+  will-change: transform;
+}
+
+.bv-label-continent {
+  pointer-events: auto;
+  cursor: pointer;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(36, 80, 68, 0.28);
+  background: rgba(255, 253, 248, 0.92);
+  color: #1f3c34;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  box-shadow: 0 4px 12px rgba(25, 62, 92, 0.16);
+  backdrop-filter: blur(6px);
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.bv-label-continent:hover,
+.bv-label-continent.is-active {
+  background: #245044;
+  border-color: #17362d;
+  color: #fffdf8;
+}
+
+.bv-label-ocean {
+  pointer-events: none;
+  font-size: 11px;
+  font-weight: 700;
+  font-style: italic;
+  letter-spacing: 0.06em;
+  color: rgba(31, 82, 130, 0.72);
+  text-shadow: 0 1px 3px rgba(255, 255, 255, 0.92);
+}
+
+.bv-label-country {
+  pointer-events: auto;
+  cursor: pointer;
+  padding: 3px 7px;
+  border-radius: 999px;
+  color: #1e2f2a;
+  font-size: 11px;
+  font-weight: 800;
+  text-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.95),
+    0 -1px 0 rgba(255, 255, 255, 0.95),
+    1px 0 0 rgba(255, 255, 255, 0.95),
+    -1px 0 0 rgba(255, 255, 255, 0.95),
+    0 2px 4px rgba(255, 255, 255, 0.75);
+  transition: background-color 0.12s ease, color 0.12s ease;
+}
+
+.bv-label-country:hover {
+  background: rgba(255, 253, 248, 0.92);
+  color: #154034;
+}
+
+.bv-label-country.is-subtle {
+  font-size: 10px;
+  font-weight: 700;
+  color: rgba(31, 47, 42, 0.85);
+}
+
+.bv-label-country.is-selected {
+  padding: 4px 10px;
+  background: #236d59;
+  color: #fffdf8;
+  text-shadow: none;
+  border: 1.5px solid #fffdf8;
+  box-shadow: 0 4px 10px rgba(17, 56, 45, 0.28);
+}
+
+.bv-label-capital {
+  pointer-events: auto;
+  cursor: pointer;
+  padding: 3px 8px 3px 6px;
+  border-radius: 999px;
+  border: 1px solid rgba(36, 80, 68, 0.26);
+  background: rgba(255, 253, 248, 0.94);
+  color: #1f2e3a;
+  font-size: 10.5px;
+  font-weight: 800;
+  box-shadow: 0 3px 8px rgba(20, 48, 72, 0.2);
+}
+
+.bv-label-capital .bv-cap-star {
+  color: #d97706;
+  font-size: 11px;
+  line-height: 1;
+}
+
+.bv-label-capital:hover {
+  border-color: #236d59;
+  background: #eef7f3;
+}
+
+.bv-label-capital.is-selected {
+  padding: 4px 10px 4px 7px;
+  background: #1d5d4b;
+  border: 1.5px solid #fde68a;
+  color: #fffdf8;
+  box-shadow: 0 5px 14px rgba(17, 56, 45, 0.34);
+}
+
+.bv-label-capital.is-selected .bv-cap-star {
+  color: #fcd34d;
+}
+
+.bv-globe-tier-bar {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 4px;
+  border-radius: 999px;
+  border: 1px solid rgba(114, 86, 56, 0.24);
+  background: rgba(255, 252, 245, 0.92);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 6px 18px rgba(34, 62, 86, 0.14);
+}
+
+.bv-globe-tier-bar button {
+  min-height: 30px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #4a3f35;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.bv-globe-tier-bar button:hover {
+  background: rgba(36, 80, 68, 0.08);
+  color: #1f3c34;
+}
+
+.bv-globe-tier-bar button.active {
+  background: #245044;
+  color: #fffdf8;
+  box-shadow: 0 3px 8px rgba(36, 80, 68, 0.28);
+}
+
+.bv-globe-zoom { position: absolute; right: 8px; bottom: 8px; z-index: 4; display: flex; flex-direction: column; gap: 7px; }
+.bv-globe-zoom button { width: 42px; height: 42px; border: 1px solid var(--rule); border-radius: 50%; background: rgba(255, 252, 245, 0.94); font-size: 20px; font-weight: 700; cursor: pointer; color: var(--ink); box-shadow: 0 4px 12px rgba(48, 36, 20, 0.12); display: grid; place-items: center; }
+.bv-globe-zoom button:hover { background: #ffffff; border-color: #245044; color: #245044; }
+.bv-globe-zoom .bv-globe-reset { font-size: 17px; }
+.bv-globe-tip { position: absolute; left: 0; top: 0; z-index: 5; padding: 5px 12px; border-radius: 999px; background: var(--charcoal); color: #fffdf8; font-size: 13px; font-weight: 700; white-space: nowrap; opacity: 0; pointer-events: none; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2); }
 .bv-globe-error { margin: 0; padding: 120px 24px; }
 .bv-float {
   position: absolute;
@@ -665,6 +834,105 @@ a.bv-card:hover {
   gap: 10px;
 }
 
+.atlas-drill-crumbs {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding-bottom: 8px;
+  border-bottom: 1px dashed rgba(114, 86, 56, 0.2);
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #7c6f62;
+}
+
+.atlas-drill-crumbs button {
+  padding: 3px 8px;
+  border: 1px solid rgba(114, 86, 56, 0.18);
+  border-radius: 999px;
+  background: #fffdf8;
+  color: #245044;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background-color 0.14s ease, border-color 0.14s ease;
+}
+
+.atlas-drill-crumbs button:hover {
+  background: #e9f3ee;
+  border-color: #245044;
+}
+
+.atlas-drill-crumbs button.is-capital {
+  background: #fff6db;
+  border-color: rgba(217, 119, 6, 0.38);
+  color: #9a5204;
+}
+
+.atlas-drill-crumbs button.is-capital:hover {
+  background: #ffecb3;
+}
+
+.atlas-drill-crumbs strong {
+  color: #1f3c34;
+}
+
+.atlas-capital-link {
+  border: 0;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #fff5d6;
+  color: #9a5204;
+  font-size: 12.5px;
+  font-weight: 800;
+  cursor: pointer;
+  text-align: left;
+  transition: background-color 0.14s ease;
+}
+
+.atlas-capital-link:hover {
+  background: #ffe8a3;
+}
+
+.atlas-region-picks {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.atlas-picks-label {
+  font-size: 10.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #7c6f62;
+}
+
+.atlas-picks-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.atlas-picks-row button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(114, 86, 56, 0.2);
+  background: #fffdf8;
+  color: #2c231c;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.atlas-picks-row button:hover {
+  border-color: #245044;
+  background: #e9f3ee;
+}
+
 .atlas-card-kicker {
   display: inline-flex;
   align-items: center;
@@ -765,6 +1033,8 @@ a.bv-card:hover {
 .atlas-globe-box {
   width: 100%;
   height: clamp(360px, 50vh, 520px);
+  border-radius: 20px;
+  overflow: hidden;
 }
 
 .atlas-globe-hint {

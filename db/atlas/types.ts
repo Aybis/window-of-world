@@ -49,6 +49,8 @@ export type AtlasCountry = {
   borders: string[];
   lat: number;
   lon: number;
+  capitalLat: number;
+  capitalLon: number;
   landlocked: boolean;
   unMember: boolean;
   flag: string;

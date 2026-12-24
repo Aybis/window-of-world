@@ -7,14 +7,14 @@ export function resolveWorldLang(code: string): WorldLang {
 
 export const WORLD_UI = {
   en: {
-    metaTitle: "Window of the World — Interactive Digital Picture Book & 3D Encyclopedia",
+    metaTitle: "Window of the World — Interactive 3D Picture Book for Young Explorers",
     metaDescription:
-      "An illustrated digital book for curious kids and learners of every age — discover animals, human anatomy, plants, seeds, planets, oceans, and geography in 3D.",
-    tagline: "Illustrated 3D Digital Book for Curious Minds",
+      "An illustrated 3D digital picture book made just for young explorers — discover animals, human anatomy, plants, seeds, planets, oceans, and geography!",
+    tagline: "Illustrated 3D Digital Book for Young Explorers",
     searchPlaceholder: "Search animals, organs, plants, planets…",
     dbConnected: "Library Ready",
     dbFallback: "Offline Book",
-    eyebrow: "Interactive 3D Illustrated Encyclopedia · Ages 5 to 99",
+    eyebrow: "Interactive 3D Illustrated Encyclopedia · Young Explorers",
     heroTitle: "Open a Window to the World!",
     heroDesc:
       "Flip through living 3D picture pages! Meet wild animals, peek inside the human body, watch seeds sprout, sail across oceans, and visit the stars.",
@@ -124,14 +124,14 @@ export const WORLD_UI = {
     closeCallout: "Close note",
   },
   id: {
-    metaTitle: "Window of the World — Buku Digital Bergambar & Ensiklopedia 3D Interaktif",
+    metaTitle: "Jendela Dunia — Buku Digital Bergambar 3D untuk Penjelajah Cilik",
     metaDescription:
-      "Buku digital bergambar untuk anak-anak dan semua pembaca yang ingin tahu — jelajahi hewan, tubuh manusia, tumbuhan, benih, planet, laut, dan geografi dalam 3D.",
-    tagline: "Buku Digital Bergambar 3D untuk Anak & Keluarga",
+      "Buku digital bergambar 3D khusus untuk penjelajah cilik — jelajahi hewan, tubuh manusia, tumbuhan, benih, planet, laut, dan geografi dengan seru!",
+    tagline: "Buku Digital Bergambar 3D untuk Penjelajah Cilik",
     searchPlaceholder: "Cari hewan, organ, tumbuhan, planet…",
     dbConnected: "Pustaka Siap",
     dbFallback: "Buku Luring",
-    eyebrow: "Ensiklopedia Bergambar 3D Interaktif · Usia 5–99 Tahun",
+    eyebrow: "Ensiklopedia Bergambar 3D Interaktif · Penjelajah Cilik",
     heroTitle: "Buka Jendela ke Seluruh Dunia!",
     heroDesc:
       "Balik halaman bergambar 3D yang hidup! Kenali hewan liar, intip isi tubuh manusia, lihat biji tumbuh, jelajahi samudra, dan kunjungi bintang-bintang.",

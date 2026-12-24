@@ -5,11 +5,11 @@ export const atlasLang = (locale: string): AtlasLang => (locale === "id" ? "id" 
 
 const en = {
   metaTitle: "Window of the World · A learning atlas",
-  metaDescription: "Explore continents, oceans and countries on a 3D globe. For children, students and teachers.",
+  metaDescription: "Explore continents, oceans, countries, and capitals on a 3D globe made for young explorers.",
   navAtlas: "World Atlas",
   navWorlds: "Bookshelf",
   heroTitle: "The whole world, ready to explore",
-  heroSupport: "Spin the globe, tap a country, and learn at your own level.",
+  heroSupport: "Spin the globe, tap a country, and discover amazing places around the world!",
   start: "Start exploring",
   search: "Find a country or capital",
   noMatch: "No country matches that.",
@@ -63,11 +63,11 @@ const en = {
 
 const id: typeof en = {
   metaTitle: "Jendela Dunia · Atlas belajar",
-  metaDescription: "Jelajahi benua, samudra, dan negara di globe 3D. Untuk anak, pelajar, dan guru.",
+  metaDescription: "Jelajahi benua, samudra, negara, dan ibu kota di globe 3D khusus untuk penjelajah cilik.",
   navAtlas: "Atlas Dunia",
   navWorlds: "Rak Buku",
   heroTitle: "Seluruh dunia, siap dijelajahi",
-  heroSupport: "Putar globe, ketuk sebuah negara, dan belajar sesuai tingkatmu.",
+  heroSupport: "Putar globe, ketuk sebuah negara, dan temukan keajaiban di seluruh dunia!",
   start: "Mulai menjelajah",
   search: "Cari negara atau ibu kota",
   noMatch: "Tidak ada negara yang cocok.",

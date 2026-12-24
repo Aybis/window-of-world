@@ -1,89 +1,36 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useState } from "react";
 import type { AtlasRegion, AtlasStory, QuizQuestion } from "@/db/atlas/types";
 import { ReadAloudButton } from "../components/ReadAloudButton";
 import { getWorldUi } from "../i18n/worlds";
-import { useAppDispatch, useAppSelector } from "../store/hooks";
-import {
-  LEARNING_LEVELS,
-  setLearningLevel,
-  type LearningLevel,
-} from "../store/slices/preferencesSlice";
 import { atlasUi, type AtlasLang } from "./ui";
 
-export type Level = LearningLevel;
-const LEVELS = LEARNING_LEVELS;
+export type Level = "explorer";
 
-/** The reader's chosen level, backed by Redux preferencesSlice and localStorage. */
-export function useLevel() {
-  const dispatch = useAppDispatch();
-  const level = useAppSelector((s) => s.preferences.learningLevel);
-  const choose = useCallback(
-    (next: Level) => {
-      dispatch(setLearningLevel(next));
-    },
-    [dispatch],
-  );
-  return [level, choose] as const;
-}
-
-export function LevelTabs({ level, onChange, lang }: { level: Level; onChange: (l: Level) => void; lang: AtlasLang }) {
-  const ui = atlasUi(lang);
-  return (
-    <div className="bv-tabs" role="group" aria-label={ui.levels}>
-      {LEVELS.map((l) => (
-        <button key={l} type="button" aria-pressed={level === l} onClick={() => onChange(l)}>
-          {ui[l]}
-        </button>
-      ))}
-    </div>
-  );
-}
-
+/** Explorer-focused story body with read-aloud narration for young explorers. */
 export function RegionLessonBody({
   explorer,
-  student,
-  discussion,
-  activity,
   lang,
 }: {
   explorer: string;
-  student: string;
-  discussion: string[];
-  activity: string;
+  student?: string;
+  discussion?: string[];
+  activity?: string;
   lang: AtlasLang;
 }) {
-  const ui = atlasUi(lang);
   const bookUi = getWorldUi(lang);
-  const [level, setLevel] = useLevel();
-  const storyText = level === "explorer" ? explorer : student;
   return (
     <div className="bv-lesson">
       <div className="bv-lesson-controls">
-        <LevelTabs level={level} onChange={setLevel} lang={lang} />
         <ReadAloudButton
-          text={storyText}
+          text={explorer}
           localeCode={lang}
           labelRead={bookUi.readAloud}
           labelStop={bookUi.stopReading}
         />
       </div>
-      <p className={level === "explorer" ? "bv-lead bv-lead-big" : "bv-lead"}>
-        {storyText}
-      </p>
-      {level === "teacher" && (
-        <div className="bv-teacher">
-          <section>
-            <h3>{ui.discussion}</h3>
-            <ol>{discussion.map((d) => <li key={d}>{d}</li>)}</ol>
-          </section>
-          <section>
-            <h3>{ui.activity}</h3>
-            <p>{activity}</p>
-          </section>
-        </div>
-      )}
+      <p className="bv-lead bv-lead-big">{explorer}</p>
     </div>
   );
 }
@@ -92,22 +39,17 @@ export function RegionLesson({ region, lang }: { region: AtlasRegion; lang: Atla
   return (
     <RegionLessonBody
       explorer={region.explorer[lang]}
-      student={region.student[lang]}
-      discussion={region.teacher.discussion.map((d) => d[lang])}
-      activity={region.teacher.activity[lang]}
       lang={lang}
     />
   );
 }
 
 export function CountryStory({ story, lang }: { story: AtlasStory; lang: AtlasLang }) {
-  const [level, setLevel] = useLevel();
   const bookUi = getWorldUi(lang);
-  const storyText = level === "explorer" ? story.explorer[lang] : story.student[lang];
+  const storyText = story.explorer[lang];
   return (
     <div className="bv-lesson">
       <div className="bv-lesson-controls">
-        <LevelTabs level={level} onChange={setLevel} lang={lang} />
         <ReadAloudButton
           text={storyText}
           localeCode={lang}
@@ -115,9 +57,7 @@ export function CountryStory({ story, lang }: { story: AtlasStory; lang: AtlasLa
           labelStop={bookUi.stopReading}
         />
       </div>
-      <p className={level === "explorer" ? "bv-lead bv-lead-big" : "bv-lead"}>
-        {storyText}
-      </p>
+      <p className="bv-lead bv-lead-big">{storyText}</p>
     </div>
   );
 }

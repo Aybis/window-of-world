@@ -375,13 +375,15 @@
     "name": "Odro-Multisound-DFO-Sjare-04-walrus-clip.mp3",
     "page": "https://www.fisheries.noaa.gov/national/science-data/sounds-ocean-mammals",
     "by": "DFO / Sjare",
-    "stream": "https://www.fisheries.noaa.gov/s3/2023-04/Odro-Multisound-DFO-Sjare-04-walrus-clip.mp3"
+    "stream": "https://www.fisheries.noaa.gov/s3/2023-04/Odro-Multisound-DFO-Sjare-04-walrus-clip.mp3",
+    "provider": "NOAA Fisheries"
   },
   "weddell-seal": {
     "name": "Terhune-Lewe-Trill-UnivNewBruns-weddell-seal-clip.mp3",
     "page": "https://www.fisheries.noaa.gov/national/science-data/sounds-ocean-mammals",
     "by": "University of New Brunswick / Terhune",
-    "stream": "https://www.fisheries.noaa.gov/s3/2023-04/Terhune-Lewe-Trill-UnivNewBruns-weddell-seal-clip.mp3"
+    "stream": "https://www.fisheries.noaa.gov/s3/2023-04/Terhune-Lewe-Trill-UnivNewBruns-weddell-seal-clip.mp3",
+    "provider": "NOAA Fisheries"
   },
   "common-ostrich": {
     "name": "Struthio camelus · XC1080577",
@@ -611,6 +613,39 @@
     "caption": {
       "id": "Suara kura-kura Galápagos saat kawin",
       "en": "A Galápagos tortoise vocalizing during mating"
+    }
+  },
+  "platypus": {
+    "name": "Platypus in Tasmania",
+    "by": "NRE Tasmania",
+    "provider": "Tasmania",
+    "page": "https://nre.tas.gov.au/wildlife-management/fauna-of-tasmania/mammals/echidnas-and-platypus/platypus/platypus-in-tasmania",
+    "stream": "https://nre.tas.gov.au/Documents/platypus.mp3",
+    "caption": {
+      "id": "Geraman platipus saat merasa terganggu.",
+      "en": "A platypus growling when disturbed."
+    }
+  },
+  "nile-crocodile": {
+    "name": "Nile crocodile call",
+    "by": "Nicolas Mathevon et al.",
+    "provider": "Explore Sound",
+    "page": "https://exploresound.org/2017/01/crocodilian-language-crocodiles-caimans-share-acoustic-code/",
+    "stream": "https://exploresound.org/wp-content/uploads/2017/01/1pAB1_Mathevon_Nile_call.wav",
+    "caption": {
+      "id": "Panggilan singkat anak buaya Nil.",
+      "en": "A juvenile Nile crocodile calling."
+    }
+  },
+  "aye-aye": {
+    "name": "Daubentonia madagascariensis",
+    "by": "Naturalis Biodiversity Center",
+    "provider": "Lemurs of Madagascar and the Comoros",
+    "page": "https://lemurs.linnaeus.naturalis.nl/linnaeus_ng/app/views/species/nsr_taxon.php?cat=CTAB_MEDIA&id=112647",
+    "stream": "https://resourcespace.naturalis.nl/filestore/1/0/8/3/5/9_9c5e72e240813c4/108359_e94df6f33439eef.mp3?v=2016-08-17+14%3A13%3A22",
+    "caption": {
+      "id": "Panggilan aye-aye untuk menandai wilayah dan berkomunikasi di Mahambo.",
+      "en": "Territorial and contact calls at Mahambo."
     }
   }
 }

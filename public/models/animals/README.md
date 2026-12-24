@@ -31,3 +31,8 @@ The viewer uses TEXCOORD_0 when present. It maps both sides to the catalog
 image, with a low-confidence border between regions. Otherwise the scene
 nodes named camera, uvScale and uvOffset define the front projection.
 Regions with low confidence use the inferred vertex colors.
+
+Revision 3 adjusts back and shoulder contours for selected primates and
+bears, and refines opposite-side UVs for 17 other animals. The viewer grows
+curved, tapered tufts from low-confidence areas on selected mammals.
+Rear views still approximate geometry and markings hidden in the source image.

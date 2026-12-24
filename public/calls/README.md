@@ -19,8 +19,10 @@ synthesised or habitat substitutes.
   and ShareAlike restrictions where indicated. See the
   [xeno-canto terms](https://xeno-canto.org/about/terms).
 - Entries marked `stream` play unmodified recordings hosted by NOAA
-  Fisheries and credited to the listed contributors. These two recordings
-  require internet access and are not redistributed here.
+  Fisheries, NRE Tasmania, Explore Sound and Naturalis. These require
+  internet access and are not redistributed here.
+- Separate links to Phil Torres’ video and the Mongabay podcast open the
+  original programmes. They are excluded from the playable recording count.
 
 The narwhal excerpt is from [Blackwell et al., PLOS ONE, S7 Audio](https://doi.org/10.1371/journal.pone.0198295.s007).
 The star-nosed mole and brown-throated sloth clips from iNaturalist also

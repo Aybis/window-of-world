@@ -42,3 +42,20 @@ test("books without a recording display a localized notice and no playback contr
     assert.doesNotMatch(html, /book-audio|book-credit|aria-pressed=/);
   }
 });
+
+test("online recordings credit their own provider in both languages", () => {
+  for (const id of [true, false]) {
+    const html = book("platypus", id);
+    assert.match(html, id ? /Geraman platipus/ : /A platypus growling/);
+    assert.match(html, /NRE Tasmania/);
+    assert.doesNotMatch(html, /NOAA/);
+    assert.equal(html.match(/aria-pressed=/g)?.length, 2);
+  }
+});
+
+test("the rhino interview opens externally without claiming in-app playback", () => {
+  const html = book("javan-rhinoceros", true);
+  assert.match(html, /rekaman suara badak jawa/);
+  assert.match(html, /href="https:\/\/news\.mongabay\.com\/podcast\//);
+  assert.doesNotMatch(html, /aria-pressed=|Belum ada rekaman/);
+});

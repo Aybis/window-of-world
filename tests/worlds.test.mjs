@@ -81,7 +81,19 @@ test("Bundled art, 3D landmarks and audio cover the animal catalogue", async () 
     );
     assert.ok(credit.page && (credit.license || credit.stream), slug);
     if (credit.stream) {
-      assert.match(credit.stream, /^https:\/\/www\.fisheries\.noaa\.gov\/s3\/.*\.mp3$/);
+      const hosts = {
+        walrus: "www.fisheries.noaa.gov",
+        "weddell-seal": "www.fisheries.noaa.gov",
+        platypus: "nre.tas.gov.au",
+        "nile-crocodile": "exploresound.org",
+        "aye-aye": "resourcespace.naturalis.nl",
+      };
+      const url = new URL(credit.stream);
+      assert.equal(url.protocol, "https:");
+      assert.equal(url.host, hosts[slug], slug);
+      assert.match(url.pathname, /\.(mp3|wav)$/);
+      if (url.host === "www.fisheries.noaa.gov") assert.ok(url.pathname.startsWith("/s3/"));
+      assert.ok(credit.by && credit.provider, slug);
       continue;
     }
     if (credit.license.startsWith("CC BY")) assert.ok(credit.by && credit.link, slug);

@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
-import { BookOpen, ChevronLeft, ChevronRight, Square, Volume2, X } from "lucide-react";
+import { BookOpen, ChevronLeft, ChevronRight, ExternalLink, Square, Volume2, X } from "lucide-react";
 import type { SpecimenRow } from "@/db/schema";
 import recordings from "../../public/calls/credits.json";
 import { localizeSpecimenName } from "../i18n/worlds";
@@ -14,10 +14,29 @@ type Credit = {
   link?: string;
   speed?: number;
   stream?: string;
+  provider?: string;
   original?: boolean;
   extension?: string;
 };
 const credits: Record<string, Credit> = recordings;
+
+// These sources contain commentary alongside the animal sounds.
+const listening: Record<string, { url: string; kind: string; by: string; id: string; en: string }> = {
+  "monarch-butterfly": {
+    url: "https://www.youtube.com/watch?v=u7SSt0hqu6Y",
+    kind: "Video",
+    by: "Phil Torres",
+    id: "Dengarkan kepakan sayap ribuan kupu-kupu di Meksiko.",
+    en: "Listen to thousands of butterflies beating their wings in Mexico.",
+  },
+  "javan-rhinoceros": {
+    url: "https://news.mongabay.com/podcast/2017/10/audio-taking-a-closer-look-at-the-evidence-for-conservation-effectiveness/",
+    kind: "Podcast",
+    by: "Mongabay",
+    id: "Dalam wawancara ini, peneliti memutar rekaman suara badak jawa.",
+    en: "The researcher plays Javan rhino calls during this interview.",
+  },
+};
 
 export function AnimalBook({ specimen: s, id }: { specimen: SpecimenRow; id: boolean }) {
   const name = localizeSpecimenName(s.slug, s.name, id ? "id" : "en");
@@ -27,6 +46,12 @@ export function AnimalBook({ specimen: s, id }: { specimen: SpecimenRow; id: boo
   const [failed, setFailed] = useState(false);
   const [page, setPage] = useState(0);
   const credit = credits[s.slug];
+  const source = listening[s.slug];
+  const sourceLink = source && (
+    <a href={source.url} target="_blank" rel="noreferrer">
+      {source.kind} <ExternalLink size={14} />
+    </a>
+  );
   function audioLabel() {
     if (!credit) return id ? "Belum ada rekaman" : "No recording yet";
     if (credit.stream) return id ? "Rekaman daring" : "Online recording";
@@ -51,18 +76,21 @@ export function AnimalBook({ specimen: s, id }: { specimen: SpecimenRow; id: boo
     try {
       const player = new Audio(credit.stream ?? `/calls/${s.slug}.${credit.extension ?? "mp3"}`);
       cancel.current = () => {
+        player.onerror = null;
         player.onended = null;
         player.pause();
         player.removeAttribute("src");
         player.load();
       };
       player.onended = stop;
-      void player.play().catch(() => {
+      const fail = () => {
         if (player.onended) {
           stop();
           setFailed(true);
         }
-      });
+      };
+      player.onerror = fail;
+      void player.play().catch(fail);
     } catch {
       stop();
       setFailed(true);
@@ -100,8 +128,8 @@ export function AnimalBook({ specimen: s, id }: { specimen: SpecimenRow; id: boo
           <BookOpen size={16} />
           {id ? "Buku" : "Book"}
         </button>
-        {credit && audioButton(true)}
-        <small aria-live="polite">{failed ? (id ? "Gagal memutar" : "Playback failed") : label}</small>
+        {credit ? audioButton(true) : sourceLink}
+        <small aria-live="polite">{failed ? (id ? "Gagal memutar" : "Playback failed") : source?.by ?? label}</small>
       </div>
       <dialog
         ref={book}
@@ -130,7 +158,12 @@ export function AnimalBook({ specimen: s, id }: { specimen: SpecimenRow; id: boo
             <div className="paper-animal">
               <Image src={s.modelConfig.imageUrl!} alt={name} width={500} height={500} unoptimized />
             </div>
-            {credit ? audioButton() : <small>{label}</small>}
+            {credit ? audioButton() : source ? (
+              <small className="book-credit">
+                {id ? source.id : source.en}<br />
+                {sourceLink} · {source.by}
+              </small>
+            ) : <small>{label}</small>}
             {failed && (
               <small role="alert">
                 {id ? "Suara gagal diputar. Coba lagi." : "Playback failed. Try again."}
@@ -154,7 +187,7 @@ export function AnimalBook({ specimen: s, id }: { specimen: SpecimenRow; id: boo
                     {credit.license}
                   </a>
                 ) : (
-                  (credit.license ?? "NOAA Fisheries")
+                  (credit.license ?? credit.provider)
                 )}
                 {!credit.original &&
                   !credit.stream &&

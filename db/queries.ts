@@ -1,9 +1,88 @@
 import { asc, eq } from "drizzle-orm";
 import { getDb } from "./index";
-import { realms, specimens, type RealmRow, type SpecimenRow } from "./schema";
+import { getSupabaseClient } from "./supabase";
+import { realms, specimens, type ModelConfig, type RealmRow, type SpecimenFact, type SpecimenHotspot, type SpecimenRow } from "./schema";
 import { SEED_REALMS, SEED_SPECIMENS } from "./seed-data";
 
 import { animalSlug } from "./animals";
+
+type SupabaseRealmRow = {
+  id: number;
+  slug: string;
+  title: string;
+  subtitle: string;
+  description: string;
+  group_name: string;
+  icon_name: string;
+  accent_color: string;
+  bg_tint: string;
+  route_path: string;
+  render_mode: string;
+  sort_order: number;
+  created_at: string;
+};
+
+type SupabaseSpecimenRow = {
+  id: number;
+  realm_slug: string;
+  slug: string;
+  name: string;
+  scientific_name: string;
+  subtitle: string;
+  system_category: string;
+  sub_group: string;
+  description: string;
+  accent_color: string;
+  archetype: string;
+  model_config: ModelConfig;
+  facts: SpecimenFact[];
+  hotspots: SpecimenHotspot[];
+  traits: string[];
+  deep_note: string;
+  fun_fact: string;
+  sort_order: number;
+};
+
+function mapSupabaseRealm(r: SupabaseRealmRow): RealmRow {
+  return {
+    id: r.id,
+    slug: r.slug,
+    title: r.title,
+    subtitle: r.subtitle,
+    description: r.description,
+    groupName: r.group_name,
+    iconName: r.icon_name,
+    accentColor: r.accent_color,
+    bgTint: r.bg_tint,
+    routePath: r.route_path,
+    renderMode: r.render_mode,
+    sortOrder: r.sort_order,
+    createdAt: new Date(r.created_at),
+  };
+}
+
+function mapSupabaseSpecimen(s: SupabaseSpecimenRow): SpecimenRow {
+  return {
+    id: s.id,
+    realmSlug: s.realm_slug,
+    slug: s.slug,
+    name: s.name,
+    scientificName: s.scientific_name,
+    subtitle: s.subtitle,
+    systemCategory: s.system_category,
+    subGroup: s.sub_group,
+    description: s.description,
+    accentColor: s.accent_color,
+    archetype: s.archetype,
+    modelConfig: s.model_config,
+    facts: s.facts,
+    hotspots: s.hotspots,
+    traits: s.traits,
+    deepNote: s.deep_note,
+    funFact: s.fun_fact,
+    sortOrder: s.sort_order,
+  };
+}
 
 // Resolve bundled artwork even when Postgres is offline or predates the images.
 const studioScenes = new Set([
@@ -99,50 +178,98 @@ function fallbackRealm(slug: string): RealmWithSpecimens | null {
 export async function getRealmsOverview(): Promise<{ realms: RealmOverview[]; source: "postgres" | "fallback" }> {
   try {
     const db = getDb();
-    if (!db) return { realms: fallbackOverview(), source: "fallback" };
+    if (db) {
+      const [realmRows, specimenRows] = await Promise.all([
+        db.select().from(realms).orderBy(asc(realms.sortOrder)),
+        db
+          .select({
+            realmSlug: specimens.realmSlug,
+            slug: specimens.slug,
+            name: specimens.name,
+            scientificName: specimens.scientificName,
+            systemCategory: specimens.systemCategory,
+            subGroup: specimens.subGroup,
+            sortOrder: specimens.sortOrder,
+          })
+          .from(specimens)
+          .orderBy(asc(specimens.sortOrder)),
+      ]);
 
-    const [realmRows, specimenRows] = await Promise.all([
-      db.select().from(realms).orderBy(asc(realms.sortOrder)),
-      db
-        .select({
-          realmSlug: specimens.realmSlug,
-          slug: specimens.slug,
-          name: specimens.name,
-          scientificName: specimens.scientificName,
-          systemCategory: specimens.systemCategory,
-          subGroup: specimens.subGroup,
-          sortOrder: specimens.sortOrder,
-        })
-        .from(specimens)
-        .orderBy(asc(specimens.sortOrder)),
-    ]);
+      if (realmRows.length) {
+        const byRealm = new Map<string, RealmOverview["specimenPreviews"]>();
+        for (const s of specimenRows) {
+          const list = byRealm.get(s.realmSlug) ?? [];
+          list.push({
+            slug: s.slug,
+            name: s.name,
+            scientificName: s.scientificName,
+            systemCategory: s.systemCategory,
+            subGroup: s.subGroup,
+          });
+          byRealm.set(s.realmSlug, list);
+        }
 
-    if (!realmRows.length) return { realms: fallbackOverview(), source: "fallback" };
-
-    const byRealm = new Map<string, RealmOverview["specimenPreviews"]>();
-    for (const s of specimenRows) {
-      const list = byRealm.get(s.realmSlug) ?? [];
-      list.push({
-        slug: s.slug,
-        name: s.name,
-        scientificName: s.scientificName,
-        systemCategory: s.systemCategory,
-        subGroup: s.subGroup,
-      });
-      byRealm.set(s.realmSlug, list);
+        return {
+          realms: realmRows.map((r) => {
+            const previews = byRealm.get(r.slug) ?? [];
+            return {
+              ...r,
+              specimenCount: previews.length,
+              specimenPreviews: previews,
+            };
+          }),
+          source: "postgres",
+        };
+      }
     }
 
-    return {
-      realms: realmRows.map((r) => {
-        const previews = byRealm.get(r.slug) ?? [];
+    const supabase = getSupabaseClient();
+    if (supabase) {
+      const [realmRes, specimenRes] = await Promise.all([
+        supabase.from("realms").select("*").order("sort_order", { ascending: true }),
+        supabase
+          .from("specimens")
+          .select("realm_slug, slug, name, scientific_name, system_category, sub_group, sort_order")
+          .order("sort_order", { ascending: true }),
+      ]);
+
+      if (!realmRes.error && !specimenRes.error && realmRes.data?.length) {
+        const byRealm = new Map<string, RealmOverview["specimenPreviews"]>();
+        for (const s of specimenRes.data as Array<{
+          realm_slug: string;
+          slug: string;
+          name: string;
+          scientific_name: string;
+          system_category: string;
+          sub_group: string;
+        }>) {
+          const list = byRealm.get(s.realm_slug) ?? [];
+          list.push({
+            slug: s.slug,
+            name: s.name,
+            scientificName: s.scientific_name,
+            systemCategory: s.system_category,
+            subGroup: s.sub_group,
+          });
+          byRealm.set(s.realm_slug, list);
+        }
+
         return {
-          ...r,
-          specimenCount: previews.length,
-          specimenPreviews: previews,
+          realms: (realmRes.data as SupabaseRealmRow[]).map((r) => {
+            const mapped = mapSupabaseRealm(r);
+            const previews = byRealm.get(mapped.slug) ?? [];
+            return {
+              ...mapped,
+              specimenCount: previews.length,
+              specimenPreviews: previews,
+            };
+          }),
+          source: "postgres",
         };
-      }),
-      source: "postgres",
-    };
+      }
+    }
+
+    return { realms: fallbackOverview(), source: "fallback" };
   } catch {
     return { realms: fallbackOverview(), source: "fallback" };
   }
@@ -151,19 +278,38 @@ export async function getRealmsOverview(): Promise<{ realms: RealmOverview[]; so
 export async function getRealmWithSpecimens(slug: string): Promise<RealmWithSpecimens | null> {
   try {
     const db = getDb();
-    if (!db) return fallbackRealm(slug);
+    if (db) {
+      const [realmRow] = await db.select().from(realms).where(eq(realms.slug, slug)).limit(1);
+      if (realmRow) {
+        const specimenRows = await db
+          .select()
+          .from(specimens)
+          .where(eq(specimens.realmSlug, slug))
+          .orderBy(asc(specimens.sortOrder));
 
-    const [realmRow] = await db.select().from(realms).where(eq(realms.slug, slug)).limit(1);
-    if (!realmRow) return fallbackRealm(slug);
+        if (specimenRows.length) {
+          return { realm: realmRow, specimens: specimenRows.map(withArtwork), source: "postgres" };
+        }
+      }
+    }
 
-    const specimenRows = await db
-      .select()
-      .from(specimens)
-      .where(eq(specimens.realmSlug, slug))
-      .orderBy(asc(specimens.sortOrder));
+    const supabase = getSupabaseClient();
+    if (supabase) {
+      const [realmRes, specimenRes] = await Promise.all([
+        supabase.from("realms").select("*").eq("slug", slug).maybeSingle(),
+        supabase.from("specimens").select("*").eq("realm_slug", slug).order("sort_order", { ascending: true }),
+      ]);
 
-    if (!specimenRows.length) return fallbackRealm(slug);
-    return { realm: realmRow, specimens: specimenRows.map(withArtwork), source: "postgres" };
+      if (!realmRes.error && !specimenRes.error && realmRes.data && specimenRes.data?.length) {
+        return {
+          realm: mapSupabaseRealm(realmRes.data as SupabaseRealmRow),
+          specimens: (specimenRes.data as SupabaseSpecimenRow[]).map((row) => withArtwork(mapSupabaseSpecimen(row))),
+          source: "postgres",
+        };
+      }
+    }
+
+    return fallbackRealm(slug);
   } catch {
     return fallbackRealm(slug);
   }

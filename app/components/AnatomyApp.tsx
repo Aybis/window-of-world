@@ -40,11 +40,13 @@ import type { LocaleConfig } from "../i18n/config";
 import { locales } from "../i18n/config";
 import { buildOrgans, indexOrgans, type Organ } from "../i18n/merge";
 import { format, type Dictionary, type UiDictionary } from "../i18n/types";
+import { useAppDispatch, useAppSelector } from "../store/hooks";
+import { hydrateRealmStudy, saveRealmNote, toggleRealmBookmark } from "../store/slices/studySlice";
 
 type Modal = "lesson" | "quiz" | "animation" | "system" | "systems" | "library" | "notes" | "profile" | null;
 
-const SAVED_STORAGE_KEY = "wow-saved-organs";
-const NOTES_STORAGE_KEY = "wow-organ-notes";
+const EMPTY_SAVED: string[] = ["heart"];
+const EMPTY_NOTES: Record<string, string> = {};
 
 /**
  * Renders an organ illustration, or its accent glyph for organs that ship as a
@@ -143,6 +145,7 @@ export function AnatomyApp({
   const organs = useMemo(() => buildOrgans(dictionary.organs), [dictionary.organs]);
   const organById = useMemo(() => indexOrgans(organs), [organs]);
 
+  const dispatch = useAppDispatch();
   const [organId, setOrganId] = useState<OrganId>(
     initialOrganId && initialOrganId in organById ? (initialOrganId as OrganId) : "heart",
   );
@@ -153,53 +156,24 @@ export function AnatomyApp({
   const [mobileLibrary, setMobileLibrary] = useState(false);
   const [quizActive, setQuizActive] = useState(false);
   const [savedOnly, setSavedOnly] = useState(false);
-  const [savedIds, setSavedIds] = useState<OrganId[]>(["heart"]);
-  const [notesByOrgan, setNotesByOrgan] = useState<Partial<Record<OrganId, string>>>({});
+
+  const rawSavedIds = useAppSelector((s) => s.study.bookmarksByRealm.anatomy ?? EMPTY_SAVED);
+  const rawNotesByOrgan = useAppSelector((s) => s.study.notesByRealm.anatomy ?? EMPTY_NOTES);
+
+  const savedIds = useMemo(
+    () => rawSavedIds.filter((id): id is OrganId => id in organById),
+    [rawSavedIds, organById],
+  );
+  const notesByOrgan = rawNotesByOrgan as Partial<Record<OrganId, string>>;
+
   const contentRef = useRef<HTMLDivElement>(null);
   const prefetched = useRef(new Set<OrganId>());
   const organ = organById[organId];
   const reference = organById[organId === "heart" ? "brain" : "heart"];
 
   useEffect(() => {
-    try {
-      const rawSaved = window.localStorage.getItem(SAVED_STORAGE_KEY);
-      if (rawSaved) {
-        const parsed = JSON.parse(rawSaved);
-        if (Array.isArray(parsed)) setSavedIds(parsed.filter((id): id is OrganId => id in organById));
-      }
-      const rawNotes = window.localStorage.getItem(NOTES_STORAGE_KEY);
-      if (rawNotes) {
-        const parsed = JSON.parse(rawNotes);
-        if (parsed && typeof parsed === "object") setNotesByOrgan(parsed as Partial<Record<OrganId, string>>);
-      }
-    } catch {
-      // Ignore storage errors in restricted browsing contexts.
-    }
-
-    // Hydrate from PostgreSQL if available
-    void Promise.all([
-      fetch("/api/bookmarks?clientId=default-learner&realmSlug=anatomy").then((r) => (r.ok ? r.json() : null)),
-      fetch("/api/notes?clientId=default-learner&realmSlug=anatomy").then((r) => (r.ok ? r.json() : null)),
-    ])
-      .then(([bmData, notesData]) => {
-        const bmList = (bmData as { bookmarks?: Array<{ specimenSlug: string }> } | null)?.bookmarks;
-        if (Array.isArray(bmList) && bmList.length > 0) {
-          const ids = bmList.map((b) => b.specimenSlug).filter((id): id is OrganId => id in organById);
-          if (ids.length > 0) setSavedIds(ids);
-        }
-        const noteList = (notesData as { notes?: Array<{ specimenSlug: string; content: string }> } | null)?.notes;
-        if (Array.isArray(noteList) && noteList.length > 0) {
-          setNotesByOrgan((prev) => {
-            const merged = { ...prev };
-            for (const row of noteList) {
-              if (row.specimenSlug in organById) merged[row.specimenSlug as OrganId] = row.content;
-            }
-            return merged;
-          });
-        }
-      })
-      .catch(() => {});
-  }, [organById]);
+    void dispatch(hydrateRealmStudy({ realmSlug: "anatomy", defaultBookmarks: ["heart"] }));
+  }, [dispatch]);
 
   useEffect(() => {
     if (!modal) return;
@@ -211,33 +185,11 @@ export function AnatomyApp({
   }, [modal]);
 
   const toggleSaved = (id: OrganId) => {
-    setSavedIds((prev) => {
-      const next = prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id];
-      try {
-        window.localStorage.setItem(SAVED_STORAGE_KEY, JSON.stringify(next));
-      } catch {}
-      return next;
-    });
-    void fetch("/api/bookmarks", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ clientId: "default-learner", realmSlug: "anatomy", specimenSlug: id }),
-    }).catch(() => {});
+    void dispatch(toggleRealmBookmark({ realmSlug: "anatomy", specimenSlug: id }));
   };
 
   const updateNote = (id: OrganId, text: string) => {
-    setNotesByOrgan((prev) => {
-      const next = { ...prev, [id]: text };
-      try {
-        window.localStorage.setItem(NOTES_STORAGE_KEY, JSON.stringify(next));
-      } catch {}
-      return next;
-    });
-    void fetch("/api/notes", {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ clientId: "default-learner", realmSlug: "anatomy", specimenSlug: id, content: text }),
-    }).catch(() => {});
+    void dispatch(saveRealmNote({ realmSlug: "anatomy", specimenSlug: id, content: text }));
   };
 
   const filteredOrgans = useMemo(

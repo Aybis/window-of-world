@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -34,6 +34,15 @@ import {
   SPECIMEN_ID,
   SUBGROUP_ID,
 } from "../i18n/worlds";
+import { useAppDispatch, useAppSelector } from "../store/hooks";
+import {
+  closeDirectory,
+  openDirectory as openDirectoryAction,
+  setDirectoryQuery as setDirectoryQueryAction,
+  setDirectorySubGroup as setDirectorySubGroupAction,
+  setHubGroup,
+  setHubQuery,
+} from "../store/slices/hubSlice";
 
 const REALM_ICONS: Record<string, typeof Heart> = {
   Heart,
@@ -74,12 +83,20 @@ export function WorldHub({
 }) {
   const lang = resolveWorldLang(locale.code);
   const ui = getWorldUi(lang);
+  const dispatch = useAppDispatch();
 
-  const [group, setGroup] = useState<string>("All Worlds");
-  const [query, setQuery] = useState("");
-  const [directoryRealmSlug, setDirectoryRealmSlug] = useState<string | null>(null);
-  const [directoryQuery, setDirectoryQuery] = useState("");
-  const [directorySubGroup, setDirectorySubGroup] = useState<string>("ALL");
+  const group = useAppSelector((s) => s.hub.group);
+  const query = useAppSelector((s) => s.hub.query);
+  const directoryRealmSlug = useAppSelector((s) => s.hub.directoryRealmSlug);
+  const directoryQuery = useAppSelector((s) => s.hub.directoryQuery);
+  const directorySubGroup = useAppSelector((s) => s.hub.directorySubGroup);
+
+  const setGroup = (value: string) => dispatch(setHubGroup(value));
+  const setQuery = (value: string) => dispatch(setHubQuery(value));
+  const setDirectoryRealmSlug = (value: string | null) =>
+    value ? dispatch(openDirectoryAction(value)) : dispatch(closeDirectory());
+  const setDirectoryQuery = (value: string) => dispatch(setDirectoryQueryAction(value));
+  const setDirectorySubGroup = (value: string) => dispatch(setDirectorySubGroupAction(value));
 
   useEffect(() => {
     document.title = ui.metaTitle;
@@ -88,11 +105,11 @@ export function WorldHub({
   useEffect(() => {
     if (!directoryRealmSlug) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setDirectoryRealmSlug(null);
+      if (e.key === "Escape") dispatch(closeDirectory());
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [directoryRealmSlug]);
+  }, [directoryRealmSlug, dispatch]);
 
   const totalSpecimens = useMemo(
     () => realms.reduce((sum, realm) => sum + realm.specimenCount, 0),
@@ -150,9 +167,7 @@ export function WorldHub({
   }, [directoryRealm, directoryQuery, directorySubGroup]);
 
   const openDirectory = (realmSlug: string) => {
-    setDirectoryRealmSlug(realmSlug);
-    setDirectoryQuery("");
-    setDirectorySubGroup("ALL");
+    dispatch(openDirectoryAction(realmSlug));
   };
 
   return (

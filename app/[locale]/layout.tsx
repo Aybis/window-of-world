@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { getLocale, isLocale, localeCodes, locales } from "../i18n/config";
 import { fontClassName } from "../i18n/fonts";
 import { getDictionary } from "../i18n/dictionaries";
+import { StoreProvider } from "../store/StoreProvider";
 import "../globals.css";
 
 export function generateStaticParams() {
@@ -82,7 +83,9 @@ export default async function LocaleLayout({
 
   return (
     <html lang={config.code} dir={config.dir}>
-      <body className={fontClassName(config.script)}>{children}</body>
+      <body className={fontClassName(config.script)}>
+        <StoreProvider>{children}</StoreProvider>
+      </body>
     </html>
   );
 }

@@ -44,6 +44,13 @@ import {
   SUBGROUP_ID,
 } from "../i18n/worlds";
 import { LessonDock } from "../learn/LessonDock";
+import { useAppDispatch, useAppSelector } from "../store/hooks";
+import {
+  hydrateRealmStudy,
+  saveRealmNote,
+  setSidebarCollapsed,
+  toggleRealmBookmark,
+} from "../store/slices/studySlice";
 
 const SolarSystem = dynamic(() => import("./SolarSystem"), { ssr: false });
 
@@ -69,7 +76,8 @@ const REALM_ICONS: Record<string, typeof Heart> = {
   Stars,
 };
 
-const CLIENT_ID = "default-learner";
+const EMPTY_SLUGS: string[] = [];
+const EMPTY_NOTES: Record<string, string> = {};
 
 type Props = {
   locale: LocaleConfig;
@@ -95,6 +103,7 @@ export function WorldRealmExplorer({
   const initial =
     specimens.find((item) => item.slug === initialSpecimenSlug) ?? specimens[0];
 
+  const dispatch = useAppDispatch();
   const planets = realm.slug === "planets";
   const [systemOpen, setSystemOpen] = useState(planets && !initialSpecimenSlug);
   const [activeSlug, setActiveSlug] = useState(initial?.slug ?? "");
@@ -103,34 +112,30 @@ export function WorldRealmExplorer({
   const [autoRotate, setAutoRotate] = useState(true);
   const [quizActive, setQuizActive] = useState(false);
   const [savedOnly, setSavedOnly] = useState(false);
-  const [savedSlugs, setSavedSlugs] = useState<string[]>([]);
-  const [notesBySlug, setNotesBySlug] = useState<Record<string, string>>({});
   const [modal, setModal] = useState<"lesson" | "notes" | "library" | null>(null);
   const [mobileLibrary, setMobileLibrary] = useState(false);
-  const [collapsed, setCollapsed] = useState(false);
-  const sidebarKey = `world.sidebar.collapsed.${realm.slug}`;
+
+  const savedSlugs = useAppSelector((s) => s.study.bookmarksByRealm[realm.slug] ?? EMPTY_SLUGS);
+  const notesBySlug = useAppSelector((s) => s.study.notesByRealm[realm.slug] ?? EMPTY_NOTES);
+  const collapsed = useAppSelector((s) => s.study.sidebarCollapsedByRealm[realm.slug] ?? false);
+  const noteStatusKey = useAppSelector((s) => s.study.noteStatusByRealm[realm.slug] ?? "idle");
+
   const sidebarLabel = collapsed
     ? (lang === "id" ? "Tampilkan daftar" : "Show list")
     : (lang === "id" ? "Sembunyikan daftar" : "Hide list");
 
-  useEffect(() => {
-    try {
-      setCollapsed(localStorage.getItem(sidebarKey) === "true");
-    } catch {
-      // The toggle also works when browser storage is disabled.
-    }
-  }, [sidebarKey]);
-
   function changeSidebar(next: boolean) {
-    setCollapsed(next);
-    try {
-      localStorage.setItem(sidebarKey, String(next));
-    } catch {
-      // Keep the current page preference in memory.
-    }
+    dispatch(setSidebarCollapsed({ realmSlug: realm.slug, collapsed: next }));
   }
 
-  const [noteStatus, setNoteStatus] = useState<string | null>(null);
+  const noteStatus =
+    noteStatusKey === "saving"
+      ? ui.saving
+      : noteStatusKey === "savedDb"
+        ? ui.savedToDb
+        : noteStatusKey === "savedLocal"
+          ? ui.savedLocally
+          : null;
 
   const specimen = specimens.find((item) => item.slug === activeSlug) ?? specimens[0];
   const selection = systemOpen ? "" : `?specimen=${specimen.slug}`;
@@ -143,40 +148,10 @@ export function WorldRealmExplorer({
     ? localizeSpecimenSubtitle(specimen.slug, specimen.subtitle, lang)
     : "";
 
-
-  // Hydrate bookmarks & notes from PostgreSQL (with localStorage fallback)
+  // Hydrate bookmarks, notes, and sidebar state via Redux studySlice
   useEffect(() => {
-    let active = true;
-    const loadFromDb = async () => {
-      try {
-        const [bmRes, notesRes] = await Promise.all([
-          fetch(`/api/bookmarks?clientId=${CLIENT_ID}&realmSlug=${encodeURIComponent(realm.slug)}`),
-          fetch(`/api/notes?clientId=${CLIENT_ID}&realmSlug=${encodeURIComponent(realm.slug)}`),
-        ]);
-        if (!active) return;
-        if (bmRes.ok) {
-          const data = (await bmRes.json()) as { bookmarks?: Array<{ specimenSlug: string }> };
-          if (Array.isArray(data.bookmarks)) {
-            setSavedSlugs(data.bookmarks.map((b) => b.specimenSlug));
-          }
-        }
-        if (notesRes.ok) {
-          const data = (await notesRes.json()) as { notes?: Array<{ specimenSlug: string; content: string }> };
-          if (Array.isArray(data.notes)) {
-            const map: Record<string, string> = {};
-            for (const row of data.notes) map[row.specimenSlug] = row.content;
-            setNotesBySlug(map);
-          }
-        }
-      } catch {
-        // Ignore network issues in offline mode
-      }
-    };
-    void loadFromDb();
-    return () => {
-      active = false;
-    };
-  }, [realm.slug]);
+    void dispatch(hydrateRealmStudy({ realmSlug: realm.slug }));
+  }, [dispatch, realm.slug]);
 
   useEffect(() => {
     document.title = `${specimenDisplayName || locRealm.title} · Window of the World`;
@@ -214,33 +189,12 @@ export function WorldRealmExplorer({
     });
   }, [specimens, query, savedOnly, savedSlugs, subGroupFilter]);
 
-  const toggleSaved = async (slug: string) => {
-    const currentlySaved = savedSlugs.includes(slug);
-    setSavedSlugs((prev) =>
-      currentlySaved ? prev.filter((s) => s !== slug) : [...prev, slug],
-    );
-    try {
-      await fetch("/api/bookmarks", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ clientId: CLIENT_ID, realmSlug: realm.slug, specimenSlug: slug }),
-      });
-    } catch {}
+  const toggleSaved = (slug: string) => {
+    void dispatch(toggleRealmBookmark({ realmSlug: realm.slug, specimenSlug: slug }));
   };
 
-  const saveNote = async (slug: string, content: string) => {
-    setNotesBySlug((prev) => ({ ...prev, [slug]: content }));
-    setNoteStatus(ui.saving);
-    try {
-      const res = await fetch("/api/notes", {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ clientId: CLIENT_ID, realmSlug: realm.slug, specimenSlug: slug, content }),
-      });
-      setNoteStatus(res.ok ? ui.savedToDb : ui.savedLocally);
-    } catch {
-      setNoteStatus(ui.savedLocally);
-    }
+  const saveNote = (slug: string, content: string) => {
+    void dispatch(saveRealmNote({ realmSlug: realm.slug, specimenSlug: slug, content }));
   };
 
   const groupedFiltered = useMemo(() => {

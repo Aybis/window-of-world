@@ -1,7 +1,7 @@
 import type { Animal } from "./animals/types";
 import type { Lesson } from "./lessons/types";
 import type { AtlasCountry, AtlasRegion } from "./atlas/types";
-import { integer, jsonb, pgTable, serial, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
+import { index, integer, jsonb, pgTable, serial, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
 
 export type SpecimenFact = {
   label: string;
@@ -163,14 +163,18 @@ export const atlasRegions = pgTable("atlas_regions", {
   data: jsonb("data").$type<AtlasRegion>().notNull(),
 });
 
-export const atlasCountries = pgTable("atlas_countries", {
-  code: text("code").primaryKey(),
-  regionSlug: text("region_slug")
-    .notNull()
-    .references(() => atlasRegions.slug, { onDelete: "cascade" }),
-  sortOrder: integer("sort_order").notNull().default(0),
-  data: jsonb("data").$type<AtlasCountry>().notNull(),
-});
+export const atlasCountries = pgTable(
+  "atlas_countries",
+  {
+    code: text("code").primaryKey(),
+    regionSlug: text("region_slug")
+      .notNull()
+      .references(() => atlasRegions.slug, { onDelete: "cascade" }),
+    sortOrder: integer("sort_order").notNull().default(0),
+    data: jsonb("data").$type<AtlasCountry>().notNull(),
+  },
+  (table) => [index("atlas_countries_region_slug_idx").on(table.regionSlug)],
+);
 
 export const atlasAnimals = pgTable("atlas_animals", {
   slug: text("slug").primaryKey(),

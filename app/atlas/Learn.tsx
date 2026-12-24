@@ -1,44 +1,28 @@
 "use client";
 
-import { useState, useSyncExternalStore } from "react";
+import { useCallback, useState } from "react";
 import type { AtlasRegion, AtlasStory, QuizQuestion } from "@/db/atlas/types";
+import { useAppDispatch, useAppSelector } from "../store/hooks";
+import {
+  LEARNING_LEVELS,
+  setLearningLevel,
+  type LearningLevel,
+} from "../store/slices/preferencesSlice";
 import { atlasUi, type AtlasLang } from "./ui";
 
-export type Level = "explorer" | "student" | "teacher";
-const LEVELS: Level[] = ["explorer", "student", "teacher"];
-const STORAGE_KEY = "atlas-level";
+export type Level = LearningLevel;
+const LEVELS = LEARNING_LEVELS;
 
-const listeners = new Set<() => void>();
-let memory: Level = "explorer";
-
-function readLevel(): Level {
-  try {
-    const saved = localStorage.getItem(STORAGE_KEY) as Level | null;
-    if (saved && LEVELS.includes(saved)) return saved;
-  } catch {
-    // Storage can be blocked; the in-memory choice still works.
-  }
-  return memory;
-}
-
-function subscribe(listener: () => void) {
-  listeners.add(listener);
-  return () => listeners.delete(listener);
-}
-
-function choose(next: Level) {
-  memory = next;
-  try {
-    localStorage.setItem(STORAGE_KEY, next);
-  } catch {
-    // Not remembered across visits, which is fine.
-  }
-  listeners.forEach((listener) => listener());
-}
-
-/** The reader's chosen level, remembered on this device. */
+/** The reader's chosen level, backed by Redux preferencesSlice and localStorage. */
 export function useLevel() {
-  const level = useSyncExternalStore(subscribe, readLevel, () => "explorer" as Level);
+  const dispatch = useAppDispatch();
+  const level = useAppSelector((s) => s.preferences.learningLevel);
+  const choose = useCallback(
+    (next: Level) => {
+      dispatch(setLearningLevel(next));
+    },
+    [dispatch],
+  );
   return [level, choose] as const;
 }
 

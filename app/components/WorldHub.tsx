@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "reac
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
+  Apple,
   ArrowLeft,
   ArrowRight,
   Compass,
@@ -15,6 +16,7 @@ import {
   Music,
   Orbit,
   PawPrint,
+  Rocket,
   Search,
   Shuffle,
   Sparkles,
@@ -69,6 +71,8 @@ const REALM_ICONS: Record<string, typeof Heart> = {
   Heart,
   Wheat,
   Sprout,
+  Apple,
+  Rocket,
   Orbit,
   Sparkles,
   Feather,
@@ -92,6 +96,8 @@ const REALM_KID_THEME: Record<string, { accent: string; soft: string; glow: stri
   "sea-life": { accent: "#0d9488", soft: "#e6fbf8", glow: "#b2f0e8" },
   "night-animals": { accent: "#6366f1", soft: "#eef0ff", glow: "#cfd3ff" },
   "night-life": { accent: "#0f766e", soft: "#e6faf7", glow: "#b3efe7" },
+  fruits: { accent: "#e11d48", soft: "#fff1f2", glow: "#fecdd3" },
+  vehicles: { accent: "#7c3aed", soft: "#f5f3ff", glow: "#ddd6fe" },
 };
 
 /** Verified transparent cutout illustration collages for each category card. */
@@ -184,9 +190,25 @@ const REALM_COLLAGE: Record<string, { images: string[] }> = {
       "/assets/hub-cutouts/night-life-ghost-fungus.webp",
     ],
   },
+  fruits: {
+    images: [
+      "/worlds/fruits/mango.svg",
+      "/worlds/fruits/durian.svg",
+      "/worlds/fruits/watermelon.svg",
+      "/worlds/fruits/strawberry.svg",
+    ],
+  },
+  vehicles: {
+    images: [
+      "/worlds/vehicles/high-speed-train.svg",
+      "/worlds/vehicles/pinisi.svg",
+      "/worlds/vehicles/jet-airliner.svg",
+      "/worlds/vehicles/rocket.svg",
+    ],
+  },
 };
 
-const GROUPS = ["All Worlds", "Human & Botany", "Cosmos", "Land & Wildlife", "Ocean", "Nocturnal"] as const;
+const GROUPS = ["All Worlds", "Human & Botany", "Transport & Aerospace", "Cosmos", "Land & Wildlife", "Ocean", "Nocturnal"] as const;
 
 interface CoverCloud {
   id: string;
@@ -721,6 +743,11 @@ export function WorldHub({
       if (!q) return true;
       const loc = localizeRealm(realm, lang);
       const extraSeedsTerms = realm.slug === "seeds" ? "vegetables sayuran veggies crops" : "";
+      const extraFruitsTerms = realm.slug === "fruits" ? "buah buahan fruit fruits tropis sitrus tropical citrus" : "";
+      const extraVehiclesTerms =
+        realm.slug === "vehicles"
+          ? "kendaraan transportasi darat air laut udara pesawat roket kereta kapal aerospace transport vehicle"
+          : "";
       const extraAstroTerms =
         realm.slug === "planets" || realm.slug === "astrology"
           ? "astronomy astronomi space luar angkasa stars bintang"
@@ -735,6 +762,8 @@ export function WorldHub({
         loc.description,
         loc.groupName,
         extraSeedsTerms,
+        extraFruitsTerms,
+        extraVehiclesTerms,
         extraAstroTerms,
         ...realm.specimenPreviews.map(specimenSearchText),
       ]
@@ -1269,7 +1298,7 @@ export function WorldHub({
                     <span className="book-vol-badge">
                       <PawPrint size={15} aria-hidden />
                       <span>
-                        {ui.volPrefix} 12 · {lang === "id" ? "Satwa Global" : "Global Wildlife"}
+                        {ui.volPrefix} {realms.length + 1} · {lang === "id" ? "Satwa Global" : "Global Wildlife"}
                       </span>
                     </span>
                     <span className="hub-card-count">94 {lang === "id" ? "spesies" : "species"}</span>
@@ -1362,7 +1391,7 @@ export function WorldHub({
                     <span className="book-vol-badge">
                       <Compass size={15} aria-hidden />
                       <span>
-                        {ui.volPrefix} 13 · {lang === "id" ? "Atlas Dunia" : "World Atlas"}
+                        {ui.volPrefix} {realms.length + 2} · {lang === "id" ? "Atlas Dunia" : "World Atlas"}
                       </span>
                     </span>
                     <span className="hub-card-count">250 {lang === "id" ? "negara" : "countries"}</span>

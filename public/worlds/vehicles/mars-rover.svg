@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="Mars Rover">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="42%" r="65%">
+      <stop offset="0%" stop-color="#111827"/>
+      <stop offset="100%" stop-color="#1e1b4b"/>
+    </radialGradient>
+    <linearGradient id="fg" x1="15%" y1="10%" x2="85%" y2="90%">
+      <stop offset="0%" stop-color="#7c3aed"/>
+      <stop offset="100%" stop-color="#a855f7"/>
+    </linearGradient>
+  </defs>
+  <rect width="256" height="256" rx="44" fill="url(#bg)"/>
+  <circle cx="128" cy="134" r="88" fill="#7c3aed" opacity="0.2"/>
+  <g fill="#ffffff" opacity="0.65"><circle cx="38" cy="46" r="2.2"/><circle cx="212" cy="54" r="2.6"/><circle cx="194" cy="198" r="2"/><circle cx="54" cy="194" r="1.8"/><circle cx="88" cy="34" r="1.5"/></g>
+  
+    <rect x="78" y="114" width="100" height="44" rx="10" fill="#f8fafc"/>
+    <line x1="156" y1="114" x2="156" y2="72" stroke="#cbd5e1" stroke-width="8"/>
+    <rect x="142" y="60" width="30" height="18" rx="4" fill="#f8fafc"/>
+    <circle cx="162" cy="69" r="5" fill="#38bdf8"/>
+    <circle cx="82" cy="176" r="16" fill="#475569"/>
+    <circle cx="128" cy="176" r="16" fill="#475569"/>
+    <circle cx="174" cy="176" r="16" fill="#475569"/>
+  
+</svg>

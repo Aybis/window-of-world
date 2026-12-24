@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="Sweet Orange">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="42%" r="65%">
+      <stop offset="0%" stop-color="#fffbf5"/>
+      <stop offset="100%" stop-color="#fef3e7"/>
+    </radialGradient>
+    <linearGradient id="fg" x1="15%" y1="10%" x2="85%" y2="90%">
+      <stop offset="0%" stop-color="#f97316"/>
+      <stop offset="100%" stop-color="#fed7aa"/>
+    </linearGradient>
+  </defs>
+  <rect width="256" height="256" rx="44" fill="url(#bg)"/>
+  <circle cx="128" cy="134" r="88" fill="#f97316" opacity="0.12"/>
+  
+  
+    <circle cx="128" cy="138" r="66" fill="url(#fg)"/>
+    <circle cx="128" cy="138" r="50" fill="#fff7ed" opacity="0.92"/>
+    <circle cx="128" cy="138" r="43" fill="#fb923c"/>
+    <path d="M128 92 L128 184 M82 138 L174 138 M96 106 L160 170 M160 106 L96 170" stroke="#fff7ed" stroke-width="5"/>
+    <path d="M134 72 C154 54 176 58 180 72 C164 82 146 82 134 72 Z" fill="#16a34a"/>
+  
+</svg>

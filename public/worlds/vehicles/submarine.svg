@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="Submarine">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="42%" r="65%">
+      <stop offset="0%" stop-color="#fffbf5"/>
+      <stop offset="100%" stop-color="#fef3e7"/>
+    </radialGradient>
+    <linearGradient id="fg" x1="15%" y1="10%" x2="85%" y2="90%">
+      <stop offset="0%" stop-color="#0284c7"/>
+      <stop offset="100%" stop-color="#38bdf8"/>
+    </linearGradient>
+  </defs>
+  <rect width="256" height="256" rx="44" fill="url(#bg)"/>
+  <circle cx="128" cy="134" r="88" fill="#0284c7" opacity="0.12"/>
+  
+  
+    <ellipse cx="130" cy="148" rx="76" ry="30" fill="#1e293b"/>
+    <rect x="118" y="98" width="32" height="28" rx="6" fill="#334155"/>
+    <path d="M134 98 L134 74 L148 74" stroke="#94a3b8" stroke-width="6" stroke-linecap="round" fill="none"/>
+    <circle cx="102" cy="148" r="9" fill="#38bdf8"/>
+    <circle cx="132" cy="148" r="9" fill="#38bdf8"/>
+    <circle cx="162" cy="148" r="9" fill="#38bdf8"/>
+  
+</svg>

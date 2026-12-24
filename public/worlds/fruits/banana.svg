@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="Banana">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="42%" r="65%">
+      <stop offset="0%" stop-color="#fffbf5"/>
+      <stop offset="100%" stop-color="#fef3e7"/>
+    </radialGradient>
+    <linearGradient id="fg" x1="15%" y1="10%" x2="85%" y2="90%">
+      <stop offset="0%" stop-color="#facc15"/>
+      <stop offset="100%" stop-color="#fef9c3"/>
+    </linearGradient>
+  </defs>
+  <rect width="256" height="256" rx="44" fill="url(#bg)"/>
+  <circle cx="128" cy="134" r="88" fill="#facc15" opacity="0.12"/>
+  
+  
+    <path d="M68 176 C126 196 196 150 184 74 C178 62 164 62 160 74 C156 126 116 154 70 154 C56 156 54 170 68 176 Z" fill="#facc15" stroke="#ca8a04" stroke-width="5"/>
+    <path d="M84 196 C142 212 208 164 192 86" stroke="#fde047" stroke-width="20" stroke-linecap="round" fill="none"/>
+    <rect x="166" y="56" width="20" height="20" rx="6" fill="#65a30d"/>
+  
+</svg>

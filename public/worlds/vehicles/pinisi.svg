@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="Pinisi Ship">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="42%" r="65%">
+      <stop offset="0%" stop-color="#fffbf5"/>
+      <stop offset="100%" stop-color="#fef3e7"/>
+    </radialGradient>
+    <linearGradient id="fg" x1="15%" y1="10%" x2="85%" y2="90%">
+      <stop offset="0%" stop-color="#0284c7"/>
+      <stop offset="100%" stop-color="#38bdf8"/>
+    </linearGradient>
+  </defs>
+  <rect width="256" height="256" rx="44" fill="url(#bg)"/>
+  <circle cx="128" cy="134" r="88" fill="#0284c7" opacity="0.12"/>
+  
+  
+    <path d="M48 164 L206 164 L184 190 L66 190 Z" fill="#7c4a24"/>
+    <line x1="100" y1="68" x2="100" y2="164" stroke="#451a03" stroke-width="6"/>
+    <line x1="150" y1="54" x2="150" y2="164" stroke="#451a03" stroke-width="6"/>
+    <path d="M104 78 L144 102 L104 150 Z" fill="#fef3c7"/>
+    <path d="M154 64 L208 148 L154 150 Z" fill="#fffbeb"/>
+    <path d="M62 150 L96 86 L96 150 Z" fill="#fde68a"/>
+    <path d="M36 196 Q80 184 128 196 T220 196" stroke="#38bdf8" stroke-width="8" fill="none" stroke-linecap="round"/>
+  
+</svg>

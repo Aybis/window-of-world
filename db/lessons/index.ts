@@ -7,6 +7,8 @@ import { organs as organsId } from "../../app/i18n/organs/id";
 import { SEEDS as SEED_CROPS } from "../../app/plants/data";
 import { SEED_SPECIMENS } from "../seed-data";
 import { ANIMAL_LESSONS } from "../animals/specimens";
+import { FRUIT_LESSONS } from "../fruits-data";
+import { VEHICLE_LESSONS } from "../vehicles-data";
 import type { Localized } from "../atlas/types";
 import { ANATOMY } from "./anatomy";
 import { NIGHT } from "./night";
@@ -31,6 +33,8 @@ const ACTIVITY: Record<string, Pair> = {
   "sea-life": ["Build a food web around it with string and name cards.", "Buat jaring makanan di sekitarnya memakai benang dan kartu nama."],
   "night-animals": ["Blindfold a volunteer and find a partner by sound only. Discuss night senses.", "Tutup mata seorang relawan lalu cari temannya lewat suara. Bahas indra malam."],
   "night-life": ["Keep a week-long night journal of what you can see and hear outside.", "Catat selama seminggu apa yang terlihat dan terdengar di luar pada malam hari."],
+  fruits: ["Slice a local fruit with an adult, sketch its outside and inside layers, and count or draw its seeds.", "Belah satu buah lokal bersama orang dewasa, gambar lapisan luar dan dalamnya, lalu hitung atau gambar bijinya."],
+  vehicles: ["Spot three different vehicles on your street or in the sky and compare what pushes each one forward.", "Amati tiga kendaraan berbeda di jalan atau di langit lalu bandingkan apa yang mendorong masing-masing melaju."],
 };
 
 function lesson(realm: string, index: number, row: Row, student: Localized): Lesson {
@@ -65,7 +69,16 @@ export function buildLessons(): Array<{ realmSlug: string; slug: string; data: L
     out.push({ realmSlug: "seeds", slug, data: lesson("seeds", i, row, student) });
   });
 
-  const rows: Record<string, Row> = { ...PLANTS, ...SPACE, ...WILDLIFE, ...OCEAN, ...NIGHT, ...ANIMAL_LESSONS };
+  const rows: Record<string, Row> = {
+    ...PLANTS,
+    ...SPACE,
+    ...WILDLIFE,
+    ...OCEAN,
+    ...NIGHT,
+    ...ANIMAL_LESSONS,
+    ...FRUIT_LESSONS,
+    ...VEHICLE_LESSONS,
+  };
   SEED_SPECIMENS.forEach((specimen, i) => {
     const row = rows[specimen.slug];
     if (!row || specimen.realmSlug === "anatomy" || specimen.realmSlug === "seeds") return;

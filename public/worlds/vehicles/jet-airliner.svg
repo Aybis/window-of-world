@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="Jet Airliner">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="42%" r="65%">
+      <stop offset="0%" stop-color="#fffbf5"/>
+      <stop offset="100%" stop-color="#fef3e7"/>
+    </radialGradient>
+    <linearGradient id="fg" x1="15%" y1="10%" x2="85%" y2="90%">
+      <stop offset="0%" stop-color="#0ea5e9"/>
+      <stop offset="100%" stop-color="#6366f1"/>
+    </linearGradient>
+  </defs>
+  <rect width="256" height="256" rx="44" fill="url(#bg)"/>
+  <circle cx="128" cy="134" r="88" fill="#0ea5e9" opacity="0.12"/>
+  
+  
+    <path d="M44 146 L186 118 C206 116 216 126 214 136 C210 146 194 152 174 154 L44 156 Z" fill="#f8fafc" stroke="#0284c7" stroke-width="4"/>
+    <path d="M108 134 L76 184 L106 184 L148 134 Z" fill="#0ea5e9"/>
+    <path d="M44 146 L38 102 L58 102 L72 142 Z" fill="#0284c7"/>
+    <ellipse cx="122" cy="162" rx="16" ry="9" fill="#334155"/>
+  
+</svg>

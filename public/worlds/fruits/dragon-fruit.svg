@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="Dragon Fruit">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="42%" r="65%">
+      <stop offset="0%" stop-color="#fffbf5"/>
+      <stop offset="100%" stop-color="#fef3e7"/>
+    </radialGradient>
+    <linearGradient id="fg" x1="15%" y1="10%" x2="85%" y2="90%">
+      <stop offset="0%" stop-color="#ec4899"/>
+      <stop offset="100%" stop-color="#f8fafc"/>
+    </linearGradient>
+  </defs>
+  <rect width="256" height="256" rx="44" fill="url(#bg)"/>
+  <circle cx="128" cy="134" r="88" fill="#ec4899" opacity="0.12"/>
+  
+  
+    <ellipse cx="128" cy="138" rx="56" ry="68" fill="url(#fg)"/>
+    <path d="M76 110 C60 96 64 78 86 92 M180 110 C196 96 192 78 170 92 M74 156 C54 154 56 134 78 140 M182 156 C202 154 200 134 178 140" stroke="#84cc16" stroke-width="10" stroke-linecap="round" fill="none"/>
+    <circle cx="128" cy="144" r="36" fill="#f8fafc"/>
+    <g fill="#111827">
+      <circle cx="116" cy="132" r="3"/><circle cx="136" cy="128" r="3"/><circle cx="144" cy="148" r="3"/>
+      <circle cx="122" cy="158" r="3"/><circle cx="108" cy="148" r="3"/><circle cx="130" cy="144" r="3"/>
+    </g>
+  
+</svg>

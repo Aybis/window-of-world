@@ -1,5 +1,7 @@
 import type { SpecimenFact, SpecimenRow } from "@/db/schema";
 import { ANIMAL_LESSONS } from "@/db/animals/specimens";
+import { FRUIT_LESSONS, FRUITS_ID_CATALOGUE } from "@/db/fruits-data";
+import { VEHICLE_LESSONS, VEHICLES_ID_CATALOGUE } from "@/db/vehicles-data";
 import { WILDLIFE } from "@/db/lessons/wildlife";
 import { PLANTS } from "@/db/lessons/plants";
 import { SPACE } from "@/db/lessons/space";
@@ -19,7 +21,11 @@ type Entry = {
   deepNote: string;
 };
 
-const entries: Record<string, Entry> = catalogue;
+const entries: Record<string, Entry> = {
+  ...catalogue,
+  ...FRUITS_ID_CATALOGUE,
+  ...VEHICLES_ID_CATALOGUE,
+};
 const lessons: Record<string, Row> = {
   ...PLANTS,
   ...SPACE,
@@ -27,6 +33,8 @@ const lessons: Record<string, Row> = {
   ...OCEAN,
   ...NIGHT,
   ...ANIMAL_LESSONS,
+  ...FRUIT_LESSONS,
+  ...VEHICLE_LESSONS,
 };
 
 // Apply translations after the query so Postgres and the bundled catalogue

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="Durian">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="42%" r="65%">
+      <stop offset="0%" stop-color="#fffbf5"/>
+      <stop offset="100%" stop-color="#fef3e7"/>
+    </radialGradient>
+    <linearGradient id="fg" x1="15%" y1="10%" x2="85%" y2="90%">
+      <stop offset="0%" stop-color="#788635"/>
+      <stop offset="100%" stop-color="#facc15"/>
+    </linearGradient>
+  </defs>
+  <rect width="256" height="256" rx="44" fill="url(#bg)"/>
+  <circle cx="128" cy="134" r="88" fill="#788635" opacity="0.12"/>
+  
+  
+    <ellipse cx="128" cy="136" rx="62" ry="68" fill="#7c8a36"/>
+    <path d="M128 58 L142 78 L166 70 L166 96 L192 104 L180 128 L196 148 L174 164 L178 190 L152 186 L138 208 L118 192 L92 204 L94 178 L66 174 L80 148 L60 130 L80 112 L74 86 L100 88 L110 64 Z" fill="#657327" opacity="0.55"/>
+    <ellipse cx="118" cy="140" rx="28" ry="38" fill="#fef3c7"/>
+    <ellipse cx="116" cy="126" rx="20" ry="13" fill="#facc15"/>
+    <ellipse cx="118" cy="154" rx="20" ry="13" fill="#eab308"/>
+    <rect x="122" y="42" width="12" height="24" rx="5" fill="#78350f"/>
+  
+</svg>

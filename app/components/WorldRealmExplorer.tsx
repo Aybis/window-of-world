@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import {
+  Apple,
   ArrowLeft,
   ArrowRight,
   Bookmark,
@@ -17,6 +18,7 @@ import {
   NotebookPen,
   Orbit,
   PawPrint,
+  Rocket,
   Sparkles,
   Sprout,
   Stars,
@@ -61,6 +63,8 @@ const REALM_ICONS: Record<string, typeof Heart> = {
   Heart,
   Wheat,
   Sprout,
+  Apple,
+  Rocket,
   Orbit,
   Sparkles,
   Feather,

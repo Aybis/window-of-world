@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="Pineapple">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="42%" r="65%">
+      <stop offset="0%" stop-color="#fffbf5"/>
+      <stop offset="100%" stop-color="#fef3e7"/>
+    </radialGradient>
+    <linearGradient id="fg" x1="15%" y1="10%" x2="85%" y2="90%">
+      <stop offset="0%" stop-color="#eab308"/>
+      <stop offset="100%" stop-color="#b45309"/>
+    </linearGradient>
+  </defs>
+  <rect width="256" height="256" rx="44" fill="url(#bg)"/>
+  <circle cx="128" cy="134" r="88" fill="#eab308" opacity="0.12"/>
+  
+  
+    <path d="M128 40 L144 96 L176 62 L156 106 L186 96 L146 122 L110 122 L70 96 L100 106 L80 62 L112 96 Z" fill="#16a34a"/>
+    <ellipse cx="128" cy="160" rx="52" ry="60" fill="url(#fg)"/>
+    <path d="M90 132 L166 188 M82 158 L150 208 M104 114 L174 164 M166 132 L90 188 M174 158 L106 208 M152 114 L82 164" stroke="#92400e" stroke-width="4" opacity="0.45"/>
+  
+</svg>

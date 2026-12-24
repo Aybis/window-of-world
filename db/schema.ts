@@ -80,6 +80,8 @@ export type ModelConfig = {
     | "firefly"
     | "mushroom"
     | "aurora"
+    | "fruit-3d"
+    | "vehicle-3d"
     | "glb";
   stars?: Array<{ id: string; x: number; y: number; z: number; size: number; color: string }>;
   edges?: Array<[number, number]>;

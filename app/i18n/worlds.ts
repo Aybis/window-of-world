@@ -1,4 +1,6 @@
 import { ANIMAL_NAMES_ID, PLACE_ID } from "@/db/animals/specimens";
+import { FRUIT_NAMES_ID } from "@/db/fruits-data";
+import { VEHICLE_NAMES_ID } from "@/db/vehicles-data";
 export type WorldLang = "en" | "id";
 
 export function resolveWorldLang(code: string): WorldLang {
@@ -11,7 +13,7 @@ export const WORLD_UI = {
     metaDescription:
       "An illustrated 3D digital picture book made just for young explorers — discover animals, human anatomy, plants, seeds, planets, oceans, and geography!",
     tagline: "Illustrated 3D Digital Book for Young Explorers",
-    searchPlaceholder: "Search animals, organs, plants, planets…",
+    searchPlaceholder: "Search animals, fruits, vehicles, organs, planets…",
     dbConnected: "Library Ready",
     dbFallback: "Offline Book",
     eyebrow: "Interactive 3D Illustrated Encyclopedia · Young Explorers",
@@ -84,7 +86,7 @@ export const WORLD_UI = {
     continueExploring: "Back to the Bookshelf",
     all11Worlds: "All Book Volumes",
     all11WorldsDesc:
-      "Return to the Window of the World bookshelf to pick another book on Anatomy, Animals, Plants, Seeds, Planets, Oceans, or Geography.",
+      "Return to the Window of the World bookshelf to pick another book on Anatomy, Fruits, Vehicles & Aerospace, Animals, Plants, Seeds, Planets, Oceans, or Geography.",
     openWorldHub: "Open Bookshelf",
     interactiveStructures: "Tap-to-Explore Parts",
     deepDive: "Closer Look",
@@ -128,7 +130,7 @@ export const WORLD_UI = {
     metaDescription:
       "Buku digital bergambar 3D khusus untuk penjelajah cilik — jelajahi hewan, tubuh manusia, tumbuhan, benih, planet, laut, dan geografi dengan seru!",
     tagline: "Buku Digital Bergambar 3D untuk Penjelajah Cilik",
-    searchPlaceholder: "Cari hewan, organ, tumbuhan, planet…",
+    searchPlaceholder: "Cari hewan, buah, kendaraan, organ, planet…",
     dbConnected: "Pustaka Siap",
     dbFallback: "Buku Luring",
     eyebrow: "Ensiklopedia Bergambar 3D Interaktif · Penjelajah Cilik",
@@ -201,7 +203,7 @@ export const WORLD_UI = {
     continueExploring: "Kembali ke Rak Buku",
     all11Worlds: "Semua Jilid Buku",
     all11WorldsDesc:
-      "Kembali ke rak buku Window of the World untuk memilih buku lain tentang Anatomi, Hewan, Tumbuhan, Benih, Planet, Laut, atau Geografi.",
+      "Kembali ke rak buku Window of the World untuk memilih buku lain tentang Anatomi, Buah-buahan, Kendaraan & Antariksa, Hewan, Tumbuhan, Benih, Planet, Laut, atau Geografi.",
     openWorldHub: "Buka Rak Buku",
     interactiveStructures: "Bagian yang Bisa Diketuk",
     deepDive: "Lebih Dekat",
@@ -249,6 +251,7 @@ export const GROUP_LABELS: Record<string, { en: string; id: string }> = {
   "Land & Wildlife": { en: "Land & Wildlife", id: "Darat & Satwa" },
   Ocean: { en: "Ocean", id: "Samudra" },
   Nocturnal: { en: "Nocturnal", id: "Nokturnal" },
+  "Transport & Aerospace": { en: "Transport & Aerospace", id: "Kendaraan & Antariksa" },
 };
 
 export const REALM_ID: Record<string, { title: string; subtitle: string; description: string }> = {
@@ -318,6 +321,18 @@ export const REALM_ID: Record<string, { title: string; subtitle: string; descrip
     description:
       "Saksikan teluk bercahaya, kunang-kunang serempak, jamur hantu, gua cacing pendar, bunga mekar tengah malam, dan tirai aurora kutub.",
   },
+  fruits: {
+    title: "Dunia Buah-buahan",
+    subtitle: "12 Buah 3D Interaktif · Tropis hingga Sitrus",
+    description:
+      "Putar dan amati 12 buah 3D Three.js interaktif—dari mangga, durian, manggis, pisang, nanas, dan buah naga hingga apel, alpukat, jeruk, semangka, stroberi, dan kelapa.",
+  },
+  vehicles: {
+    title: "Kendaraan & Antariksa",
+    subtitle: "16 Kendaraan 3D · Darat, Air, Udara & Aerospace",
+    description:
+      "Jelajahi 16 kendaraan 3D Three.js beranimasi di darat, air, udara, hingga antariksa—dari sepeda, mobil listrik, bus, dan kereta cepat hingga Pinisi, kapal selam, pesawat jet, roket, ISS, dan penjelajah Mars.",
+  },
 };
 
 export const SUBGROUP_ID: Record<string, string> = {
@@ -369,10 +384,20 @@ export const SUBGROUP_ID: Record<string, string> = {
   Bioluminescence: "Bioluminesensi",
   "Night-Blooming Flora": "Flora Mekar Malam",
   "Night Sky Phenomenon": "Fenomena Langit Malam",
+  "Tropical & Nusantara": "Tropis & Nusantara",
+  "Orchard & Temperate": "Buah Kebun",
+  Citrus: "Buah Sitrus",
+  "Melons & Berries": "Melon & Beri",
+  "Land Transport": "Transportasi Darat",
+  "Water Transport": "Transportasi Air & Laut",
+  "Air Transport": "Transportasi Udara",
+  Aerospace: "Antariksa & Dirgantara",
 };
 
 export const SPECIMEN_ID: Record<string, { name: string; subtitle?: string }> = {
   ...ANIMAL_NAMES_ID,
+  ...FRUIT_NAMES_ID,
+  ...VEHICLE_NAMES_ID,
   // Anatomy
   heart: { name: "Jantung", subtitle: "Kardiovaskular" },
   brain: { name: "Otak", subtitle: "Sistem Saraf" },

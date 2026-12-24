@@ -3,11 +3,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
+import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { Check, Layers3, RotateCcw, Search, Sparkles, X } from "lucide-react";
 import { globe, surfaceMap } from "../lib/three/planets";
 import type { SpecimenHotspot, SpecimenRow } from "@/db/schema";
 import { AnimalBook } from "./AnimalBook";
 import { animalModel, isAnimal } from "../lib/three/animalModels";
+import { buildInteractive3DModel, isInteractive3DSpecimen } from "../lib/three/interactiveModels";
 import { getWorldUi } from "../i18n/worlds";
 
 type Props = {
@@ -534,6 +536,8 @@ export function RealmThreeViewer({ specimen, onShowSystem, autoRotate, onAutoRot
   const specimenGroupRef = useRef<THREE.Group | null>(null);
   const plinthRef = useRef<THREE.Mesh | null>(null);
   const markersRef = useRef<Array<{ hotspot: SpecimenHotspot; sprite: THREE.Sprite }>>([]);
+  const updateModelRef = useRef<((t: number, dt: number, moving: boolean) => void) | null>(null);
+  const disposeModelRef = useRef<(() => void) | null>(null);
   const selectedRef = useRef<SpecimenHotspot | null>(null);
   const quizActiveRef = useRef(quizActive);
   const autoRotateRef = useRef(autoRotate);
@@ -545,10 +549,14 @@ export function RealmThreeViewer({ specimen, onShowSystem, autoRotate, onAutoRot
   const id = localeCode === "id";
   const sky = specimen.archetype === "planet" || specimen.archetype === "constellation";
   const animal = isAnimal(specimen);
+  const interactive3d = isInteractive3DSpecimen(specimen);
   const [art, setArt] = useState(animal || specimen.archetype === "constellation");
   const [fallback, setFallback] = useState(false);
   const [loading, setLoading] = useState(animal);
-  const imageUrl = fallback || (art && !quizActive) || (!sky && !animal) ? specimen.modelConfig.imageUrl : undefined;
+  const imageUrl =
+    fallback || (!interactive3d && ((art && !quizActive) || (!sky && !animal)))
+      ? specimen.modelConfig.imageUrl
+      : undefined;
 
   const [tilt, setTilt] = useState({ rx: 0, ry: 0, zoom: 1 });
   const dragRef = useRef<{ active: boolean; x: number; y: number; rx: number; ry: number } | null>(null);
@@ -629,8 +637,16 @@ export function RealmThreeViewer({ specimen, onShowSystem, autoRotate, onAutoRot
     const scene = new THREE.Scene();
     sceneRef.current = scene;
 
+    let envRT: THREE.WebGLRenderTarget | null = null;
+    if (interactive3d) {
+      const pmrem = new THREE.PMREMGenerator(renderer);
+      envRT = pmrem.fromScene(new RoomEnvironment(), 0.04);
+      scene.environment = envRT.texture;
+      pmrem.dispose();
+    }
+
     const camera = new THREE.PerspectiveCamera(36, 1, 0.1, 100);
-    camera.position.set(0, 0.9, 6.4);
+    camera.position.set(0, interactive3d ? 1.15 : 0.9, interactive3d ? 5.8 : 6.4);
     cameraRef.current = camera;
 
     const controls = new OrbitControls(camera, renderer.domElement);
@@ -721,6 +737,8 @@ export function RealmThreeViewer({ specimen, onShowSystem, autoRotate, onAutoRot
     renderer.domElement.addEventListener("pointerup", onPointerUp);
 
     let raf = 0;
+    let lastTime = performance.now();
+    const startTime = lastTime;
     const projected = new THREE.Vector3();
     let hidden = typeof document !== "undefined" ? document.hidden : false;
     const tick = () => {
@@ -730,6 +748,11 @@ export function RealmThreeViewer({ specimen, onShowSystem, autoRotate, onAutoRot
       }
       raf = window.requestAnimationFrame(tick);
       if (container.parentElement?.querySelector("dialog[open]")) return;
+      const now = performance.now();
+      const dt = Math.min(0.05, (now - lastTime) * 0.001);
+      lastTime = now;
+      const elapsed = (now - startTime) * 0.001;
+      updateModelRef.current?.(elapsed, dt, autoRotateRef.current && !quizActiveRef.current);
       controls.autoRotate = autoRotateRef.current && !quizActiveRef.current && !selectedRef.current;
       controls.update();
       // All four animal anchors were picked from the source camera (+Z).
@@ -776,7 +799,11 @@ export function RealmThreeViewer({ specimen, onShowSystem, autoRotate, onAutoRot
       renderer.domElement.removeEventListener("pointerdown", onPointerDown);
       renderer.domElement.removeEventListener("pointerup", onPointerUp);
       controls.dispose();
+      updateModelRef.current = null;
+      disposeModelRef.current?.();
+      disposeModelRef.current = null;
       disposeGroup(scene);
+      envRT?.dispose();
       renderer.dispose();
       renderer.domElement.remove();
       sceneRef.current = null;
@@ -785,7 +812,7 @@ export function RealmThreeViewer({ specimen, onShowSystem, autoRotate, onAutoRot
       specimenGroupRef.current = null;
       plinthRef.current = null;
     };
-  }, [imageUrl, animal, sky]);
+  }, [imageUrl, animal, sky, interactive3d]);
 
   // Swap procedural specimen whenever specimen changes
   useEffect(() => {
@@ -798,42 +825,67 @@ export function RealmThreeViewer({ specimen, onShowSystem, autoRotate, onAutoRot
       disposeGroup(specimenGroupRef.current);
       specimenGroupRef.current = null;
     }
+    updateModelRef.current = null;
+    disposeModelRef.current?.();
+    disposeModelRef.current = null;
     markersRef.current = [];
     selectedRef.current = null;
 
     let cancelled = false;
-    const model = animal ? animalModel(specimen) : Promise.resolve({group: buildProceduralSpecimen(specimen), spots: []});
-    model.then(({group, spots}) => {
-      if (cancelled) {
-        disposeGroup(group);
-        return;
-      }
-      setLoading(false);
-      setWireframe(false);
-      specimenGroupRef.current = group;
-      scene.add(group);
-      if (plinthRef.current) plinthRef.current.visible = !sky && !specimen.modelConfig.darkStage;
-      specimen.hotspots.forEach((hotspot, index) => {
-        const sprite = new THREE.Sprite(
-          new THREE.SpriteMaterial({
-            map: dotTexture(hotspot.color),
-            transparent: true,
-            depthWrite: false,
-            depthTest: false,
-            sizeAttenuation: false,
-          }),
-        );
-        sprite.position.set(...(spots[index] ?? hotspot.position));
-        sprite.scale.setScalar(animal ? .041 : .051);
-        sprite.renderOrder = 20;
-        group.add(sprite);
-        markersRef.current.push({ hotspot, sprite });
+    const model: Promise<{
+      group: THREE.Group;
+      spots: Array<[number, number, number] | undefined>;
+      update?: (t: number, dt: number, moving: boolean) => void;
+      dispose?: () => void;
+    }> = animal
+      ? animalModel(specimen)
+      : interactive3d
+        ? Promise.resolve(
+            buildInteractive3DModel(specimen) ?? {
+              group: buildProceduralSpecimen(specimen),
+              spots: [],
+            },
+          )
+        : Promise.resolve({ group: buildProceduralSpecimen(specimen), spots: [] });
+
+    model
+      .then(({ group, spots, update, dispose }) => {
+        if (cancelled) {
+          disposeGroup(group);
+          dispose?.();
+          return;
+        }
+        setLoading(false);
+        setWireframe(false);
+        specimenGroupRef.current = group;
+        updateModelRef.current = update ?? null;
+        disposeModelRef.current = dispose ?? null;
+        scene.add(group);
+        if (plinthRef.current) plinthRef.current.visible = !sky && !specimen.modelConfig.darkStage;
+        specimen.hotspots.forEach((hotspot, index) => {
+          const sprite = new THREE.Sprite(
+            new THREE.SpriteMaterial({
+              map: dotTexture(hotspot.color),
+              transparent: true,
+              depthWrite: false,
+              depthTest: false,
+              sizeAttenuation: false,
+            }),
+          );
+          sprite.position.set(...(spots[index] ?? hotspot.position));
+          sprite.scale.setScalar(animal ? 0.041 : 0.051);
+          sprite.renderOrder = 20;
+          group.add(sprite);
+          markersRef.current.push({ hotspot, sprite });
+        });
+      })
+      .catch(() => {
+        if (!cancelled) setFallback(true);
       });
-    }).catch(() => {
-      if (!cancelled) setFallback(true);
-    });
-    return () => { cancelled = true; };
-  }, [specimen, imageUrl, animal, sky]);
+    return () => {
+      cancelled = true;
+    };
+  }, [specimen, imageUrl, animal, sky, interactive3d]);
 
   useEffect(() => {
     specimenGroupRef.current?.traverse((child) => {
@@ -873,7 +925,7 @@ export function RealmThreeViewer({ specimen, onShowSystem, autoRotate, onAutoRot
       setSelected(null);
       return;
     }
-    cameraRef.current?.position.set(0, 0.9, 6.4);
+    cameraRef.current?.position.set(0, interactive3d ? 1.15 : 0.9, interactive3d ? 5.8 : 6.4);
     controlsRef.current?.target.set(0, 0, 0);
     setWireframe(false);
     selectedRef.current = null;

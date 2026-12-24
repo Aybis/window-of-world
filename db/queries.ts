@@ -117,6 +117,9 @@ function withArtwork(row: SpecimenRow): SpecimenRow {
   const { realmSlug, slug, modelConfig } = row;
   if (realmSlug === "anatomy" || realmSlug === "seeds") return row;
   if (modelConfig.imageUrl && !modelConfig.imageUrl.startsWith("data:")) return row;
+  if (realmSlug === "fruits" || realmSlug === "vehicles") {
+    return { ...row, modelConfig: { ...modelConfig, imageUrl: `/worlds/${realmSlug}/${slug}.svg` } };
+  }
   const imageUrl = ["plants", "planets", "astrology"].includes(realmSlug) || studioScenes.has(slug)
     ? `/worlds/${realmSlug}/${slug}.jpg`
     : `/animals/${animalSlug(row.scientificName)}.jpg`;

@@ -1,6 +1,8 @@
 import type { ModelConfig, SpecimenFact, SpecimenHotspot } from "./schema";
 import { EXPANDED_SPECIMENS } from "./seed-data-expanded";
 import { ANIMAL_SPECIMENS } from "./animals/specimens";
+import { FRUIT_SPECIMENS } from "./fruits-data";
+import { VEHICLE_SPECIMENS } from "./vehicles-data";
 
 export type SeedRealm = {
   slug: string;
@@ -179,6 +181,32 @@ export const SEED_REALMS: SeedRealm[] = [
     routePath: "/world/night-life",
     renderMode: "procedural",
     sortOrder: 11,
+  },
+  {
+    slug: "fruits",
+    title: "Fruits of the World",
+    subtitle: "12 Interactive 3D Fruits · Tropical to Citrus",
+    description: "Spin and inspect 12 interactive Three.js 3D fruits—from mango, durian, mangosteen, banana, pineapple, and dragon fruit to apple, avocado, orange, watermelon, strawberry, and coconut.",
+    groupName: "Human & Botany",
+    iconName: "Apple",
+    accentColor: "#e11d48",
+    bgTint: "#fff1f2",
+    routePath: "/world/fruits",
+    renderMode: "procedural",
+    sortOrder: 12,
+  },
+  {
+    slug: "vehicles",
+    title: "Vehicles & Aerospace",
+    subtitle: "16 3D Vehicles · Land, Water, Air & Space",
+    description: "Explore 16 animated Three.js 3D machines across land, sea, sky, and space—from bicycles, electric cars, buses, and bullet trains to Pinisi schooners, submarines, jets, rockets, ISS, and Mars rovers.",
+    groupName: "Transport & Aerospace",
+    iconName: "Rocket",
+    accentColor: "#7c3aed",
+    bgTint: "#f5f3ff",
+    routePath: "/world/vehicles",
+    renderMode: "procedural",
+    sortOrder: 13,
   },
 ];
 
@@ -1503,4 +1531,6 @@ export const SEED_SPECIMENS: SeedSpecimen[] = [
   },
   ...EXPANDED_SPECIMENS,
   ...ANIMAL_SPECIMENS,
+  ...FRUIT_SPECIMENS,
+  ...VEHICLE_SPECIMENS,
 ];

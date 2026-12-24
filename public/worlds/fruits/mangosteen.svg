@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="Mangosteen">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="42%" r="65%">
+      <stop offset="0%" stop-color="#fffbf5"/>
+      <stop offset="100%" stop-color="#fef3e7"/>
+    </radialGradient>
+    <linearGradient id="fg" x1="15%" y1="10%" x2="85%" y2="90%">
+      <stop offset="0%" stop-color="#581c67"/>
+      <stop offset="100%" stop-color="#faf7f2"/>
+    </linearGradient>
+  </defs>
+  <rect width="256" height="256" rx="44" fill="url(#bg)"/>
+  <circle cx="128" cy="134" r="88" fill="#581c67" opacity="0.12"/>
+  
+  
+    <circle cx="128" cy="140" r="64" fill="url(#fg)"/>
+    <path d="M128 76 C106 60 84 68 80 86 C98 92 114 90 128 84 C142 90 158 92 176 86 C172 68 150 60 128 76 Z" fill="#22c55e"/>
+    <rect x="123" y="54" width="10" height="24" rx="4" fill="#15803d"/>
+    <circle cx="116" cy="150" r="24" fill="#fafaf9"/>
+    <circle cx="136" cy="156" r="18" fill="#f1f5f9"/>
+  
+</svg>

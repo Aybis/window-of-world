@@ -545,7 +545,7 @@ export function RealmThreeViewer({ specimen, onShowSystem, autoRotate, onAutoRot
   const id = localeCode === "id";
   const sky = specimen.archetype === "planet" || specimen.archetype === "constellation";
   const animal = isAnimal(specimen);
-  const [art, setArt] = useState(specimen.archetype === "constellation");
+  const [art, setArt] = useState(animal || specimen.archetype === "constellation");
   const [fallback, setFallback] = useState(false);
   const [loading, setLoading] = useState(animal);
   const imageUrl = fallback || (art && !quizActive) || (!sky && !animal) ? specimen.modelConfig.imageUrl : undefined;

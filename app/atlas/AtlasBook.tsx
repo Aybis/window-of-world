@@ -5,6 +5,7 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { ArrowRight, Compass, Globe as GlobeIcon, MapPin, Search, X } from "lucide-react";
 import type { AtlasCountry, AtlasRegion } from "@/db/atlas/types";
+import { getCountryDiscovery } from "@/db/atlas/culture";
 import { CountryArt } from "./CountryArt";
 import { regionVisual } from "./emoji";
 import { atlasUi, formatArea, type AtlasLang } from "./ui";
@@ -64,6 +65,7 @@ export function AtlasBook({
   );
 
   const country = countries.find((c) => c.code === selectedCode) ?? countries[0];
+  const countryDiscovery = useMemo(() => getCountryDiscovery(country), [country]);
   const activeRegion = regions.find((r) => r.slug === activeRegionSlug) ?? null;
   const countryRegion = regions.find((r) => r.slug === country.regionSlug) ?? null;
 
@@ -329,6 +331,15 @@ export function AtlasBook({
                   <p className="atlas-card-story">
                     {country.story?.explorer[lang] ?? country.officialName}
                   </p>
+                  {countryDiscovery.attractions[0] && (
+                    <div className="atlas-card-teaser">
+                      <span aria-hidden>{countryDiscovery.attractions[0].emoji}</span>
+                      <span>
+                        <strong>{countryDiscovery.attractions[0].name[lang]}</strong>
+                        <small> · “{countryDiscovery.greeting.word}”</small>
+                      </span>
+                    </div>
+                  )}
                   <dl className="atlas-mini-facts">
                     <div>
                       <dt>{ui.capital}</dt>
@@ -377,7 +388,7 @@ export function AtlasBook({
               <div className="atlas-globe-box">
                 <Globe
                   countries={globeCountries}
-                  selected={selectedCode}
+                  selected={activeRegion ? null : selectedCode}
                   focus={focus}
                   zoomTarget={zoomTarget}
                   lang={lang}

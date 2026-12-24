@@ -3,6 +3,7 @@ import { CountryArt } from "@/app/atlas/CountryArt";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
+import { getCountryDiscovery } from "@/db/atlas/culture";
 import { getAtlasCountries, getAtlasCountry, getAtlasRegions } from "@/db/atlas/queries";
 import { buildCountryQuiz, climateBadge, formatCoords, regionVisual } from "../../../../atlas/emoji";
 import { CountryStory, Quiz } from "../../../../atlas/Learn";
@@ -34,6 +35,7 @@ export default async function CountryPage({ params }: Props) {
   const regionVis = regionVisual(country.regionSlug);
   const climate = climateBadge(country.lat, lang);
   const neighbours = countries.filter((c) => country.borders.includes(c.code));
+  const discovery = getCountryDiscovery(country);
   const quizQuestions = buildCountryQuiz(country, countries, regions);
   const list = (items: Array<{ en: string; id: string }>) => items.map((i) => i[lang]).join(", ") || "—";
   const facts: Array<[string, string, string]> = [
@@ -107,6 +109,56 @@ export default async function CountryPage({ params }: Props) {
             </div>
           ))}
         </dl>
+      </section>
+
+      {/* Special Places to Visit / Tourism */}
+      <section className="bv-section">
+        <h2>
+          {lang === "id"
+            ? `Wisata Spesial di ${country.name[lang]}`
+            : `Special Places to Visit in ${country.name[lang]}`}
+        </h2>
+        <div className="atlas-culture-grid">
+          {discovery.attractions.map((item) => (
+            <article key={item.name.en} className="atlas-culture-card">
+              <span className="atlas-culture-emoji" aria-hidden>{item.emoji}</span>
+              <h3>{item.name[lang]}</h3>
+              <p>{item.detail[lang]}</p>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      {/* Special Wildlife & Local Culture / Greeting */}
+      <section className="bv-section">
+        <h2>
+          {lang === "id"
+            ? "Binatang Spesial, Adat & Sapaan"
+            : "Special Wildlife, Culture & Greeting"}
+        </h2>
+        <div className="atlas-greeting-hero">
+          <span className="atlas-greeting-flag" aria-hidden>{country.flag}</span>
+          <div>
+            <small>{discovery.greeting.language[lang]}</small>
+            <strong>“{discovery.greeting.word}”</strong>
+          </div>
+        </div>
+        <div className="atlas-culture-grid">
+          {discovery.wildlife.map((w) => (
+            <article key={w.name.en} className="atlas-culture-card is-wildlife">
+              <span className="atlas-culture-emoji" aria-hidden>{w.emoji}</span>
+              <h3>{w.name[lang]}</h3>
+              <p>{w.fact[lang]}</p>
+            </article>
+          ))}
+          {discovery.culture.map((c) => (
+            <article key={c.title.en} className="atlas-culture-card is-culture">
+              <span className="atlas-culture-emoji" aria-hidden>{c.emoji}</span>
+              <h3>{c.title[lang]}</h3>
+              <p>{c.detail[lang]}</p>
+            </article>
+          ))}
+        </div>
       </section>
 
       <section className="bv-section bv-narrow">

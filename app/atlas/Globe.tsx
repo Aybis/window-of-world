@@ -77,12 +77,12 @@ const OCEAN_MARKERS: Array<{
 
 /** Small deterministic per-country tone shift (±5%) so adjacent countries read clearly when zoomed in. */
 function countryFillColor(region: string, code: string, dimmed: boolean): string {
-  if (dimmed) return "#eef2f6";
+  if (dimmed) return "#e3e7ee";
   const base = REGION_FILL_RGB[region] ?? [230, 234, 240];
   if (!code) return `rgb(${base[0]},${base[1]},${base[2]})`;
   let hash = 0;
   for (let i = 0; i < code.length; i++) hash = (hash * 31 + code.charCodeAt(i)) | 0;
-  const shift = ((Math.abs(hash) % 11) - 5) * 3.2; // roughly -16..+16
+  const shift = ((Math.abs(hash) % 11) - 5) * 3.4;
   const r = Math.max(0, Math.min(255, Math.round(base[0] + shift)));
   const g = Math.max(0, Math.min(255, Math.round(base[1] + shift * 0.85)));
   const b = Math.max(0, Math.min(255, Math.round(base[2] + shift * 0.7)));
@@ -142,7 +142,6 @@ function buildPathAndBBoxes(polygons: number[][][][], w: number, h: number): { p
         if (lat > maxLat) maxLat = lat;
       }
       for (const shift of [-360, 0, 360]) {
-        // Skip off-canvas duplicate shifts to keep 4K Path2D compact and fast
         const rawMinX = ((minLon + shift + 180) / 360) * w;
         const rawMaxX = ((maxLon + shift + 180) / 360) * w;
         if (rawMaxX < -w * 0.1 || rawMinX > w * 1.1) continue;
@@ -166,7 +165,6 @@ function buildPathAndBBoxes(polygons: number[][][][], w: number, h: number): { p
 function contains(shape: Shape, lon: number, lat: number): boolean {
   let hitBBox = false;
   for (const b of shape.bboxes) {
-    // Handle wide antimeridian-crossing bboxes safely
     const lonOk = b.maxLon - b.minLon > 180 ? true : lon >= b.minLon && lon <= b.maxLon;
     if (lonOk && lat >= b.minLat && lat <= b.maxLat) {
       hitBBox = true;
@@ -196,6 +194,33 @@ function latLonToLocal(lat: number, lon: number, radius = 1.004, out = new THREE
     radius * Math.cos(theta),
     radius * Math.sin(phi) * sinTheta,
   );
+}
+
+/** Push vector border line segments onto a float buffer, subdividing long edges so they hug the sphere. */
+function pushShapeSegments(shape: Shape, radius: number, out: number[]) {
+  const tmpA = new THREE.Vector3();
+  const tmpB = new THREE.Vector3();
+  for (const polygon of shape.polygons) {
+    for (const ring of polygon) {
+      for (let i = 0; i < ring.length - 1; i++) {
+        const [lon1, lat1] = ring[i];
+        const [lon2, lat2] = ring[i + 1];
+        let dLon = lon2 - lon1;
+        if (dLon > 180) dLon -= 360;
+        if (dLon < -180) dLon += 360;
+        const dLat = lat2 - lat1;
+        const span = Math.max(Math.abs(dLon), Math.abs(dLat));
+        const steps = span > 3 ? Math.ceil(span / 3) : 1;
+        for (let s = 0; s < steps; s++) {
+          const t0 = s / steps;
+          const t1 = (s + 1) / steps;
+          latLonToLocal(lat1 + dLat * t0, lon1 + dLon * t0, radius, tmpA);
+          latLonToLocal(lat1 + dLat * t1, lon1 + dLon * t1, radius, tmpB);
+          out.push(tmpA.x, tmpA.y, tmpA.z, tmpB.x, tmpB.y, tmpB.z);
+        }
+      }
+    }
+  }
 }
 
 type Rect = { x1: number; y1: number; x2: number; y2: number };
@@ -244,6 +269,7 @@ export function Globe({
   const apiRef = useRef<{
     paint: () => void;
     paintBase: () => void;
+    rebuildBorders: () => void;
     turn: (lat: number, lon: number) => void;
     zoomBy: (step: number) => void;
     setZoom: (z: number) => void;
@@ -251,7 +277,6 @@ export function Globe({
     rebuildLabels: () => void;
   } | null>(null);
 
-  // The scene is built once; these let its event handlers read current props.
   const live = useRef({
     selected,
     onSelect,
@@ -289,13 +314,13 @@ export function Globe({
       queueMicrotask(() => setFailed(true));
       return;
     }
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2.5));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     host.prepend(renderer.domElement);
 
-    // Dynamic 4K HD canvas texture matching WebGL capability
+    // True Retina HD canvas texture (up to 8K where WebGL supports it) paired with real 3D vector border lines!
     const maxTex = renderer.capabilities.maxTextureSize || 2048;
-    const texW = maxTex >= 4096 ? 4096 : 2048;
+    const texW = maxTex >= 8192 ? 8192 : maxTex >= 4096 ? 4096 : 2048;
     const texH = texW / 2;
     const lineScale = texW / 2048;
 
@@ -325,7 +350,7 @@ export function Globe({
 
     const tilt = new THREE.Group();
     const spin = new THREE.Group();
-    const geometry = new THREE.SphereGeometry(1, 128, 96);
+    const geometry = new THREE.SphereGeometry(1, 160, 120);
     const material = new THREE.MeshPhongMaterial({
       map: texture,
       shininess: 14,
@@ -333,11 +358,22 @@ export function Globe({
     });
     const sphere = new THREE.Mesh(geometry, material);
     spin.add(sphere);
+
+    // Real 3D WebGL vector border layer (stays razor-sharp at ANY zoom level!)
+    const borderGroup = new THREE.Group();
+    const activeBorderMat = new THREE.LineBasicMaterial({ color: 0x2c3f3a, transparent: true, opacity: 0.7 });
+    const dimBorderMat = new THREE.LineBasicMaterial({ color: 0xb0bccb, transparent: true, opacity: 0.36 });
+    const selectedBorderMat = new THREE.LineBasicMaterial({ color: 0x0c3328, transparent: true, opacity: 0.95 });
+    let activeBorderMesh: THREE.LineSegments | null = null;
+    let dimBorderMesh: THREE.LineSegments | null = null;
+    let selectedBorderMesh: THREE.LineSegments | null = null;
+    spin.add(borderGroup);
+
     tilt.add(spin);
     scene.add(tilt);
 
     // Subtle atmospheric blue rim behind the globe
-    const atmoGeo = new THREE.SphereGeometry(1.035, 64, 48);
+    const atmoGeo = new THREE.SphereGeometry(1.032, 64, 48);
     const atmoMat = new THREE.MeshBasicMaterial({
       color: 0x7abcf7,
       transparent: true,
@@ -368,6 +404,60 @@ export function Globe({
     let drag: { x: number; y: number; moved: number } | null = null;
     const activePointers = new Map<number, { x: number; y: number }>();
     let lastPinchDist: number | null = null;
+
+    const clearBorderMesh = (mesh: THREE.LineSegments | null) => {
+      if (!mesh) return;
+      borderGroup.remove(mesh);
+      mesh.geometry.dispose();
+    };
+
+    const rebuildBorders = () => {
+      clearBorderMesh(activeBorderMesh);
+      clearBorderMesh(dimBorderMesh);
+      clearBorderMesh(selectedBorderMesh);
+      activeBorderMesh = null;
+      dimBorderMesh = null;
+      selectedBorderMesh = null;
+      if (!shapes.length) return;
+
+      const activeBuf: number[] = [];
+      const dimBuf: number[] = [];
+      const selBuf: number[] = [];
+      const hl = live.current.highlightRegion;
+      const sel = live.current.selected;
+
+      for (const shape of shapes) {
+        const isDim = Boolean(hl && shape.region !== hl);
+        const isSel = Boolean(sel && shape.code === sel);
+        if (isSel) {
+          pushShapeSegments(shape, 1.0022, selBuf);
+        } else if (isDim) {
+          pushShapeSegments(shape, 1.0011, dimBuf);
+        } else {
+          pushShapeSegments(shape, 1.0014, activeBuf);
+        }
+      }
+
+      if (dimBuf.length) {
+        const geo = new THREE.BufferGeometry();
+        geo.setAttribute("position", new THREE.Float32BufferAttribute(dimBuf, 3));
+        dimBorderMesh = new THREE.LineSegments(geo, dimBorderMat);
+        borderGroup.add(dimBorderMesh);
+      }
+      if (activeBuf.length) {
+        const geo = new THREE.BufferGeometry();
+        geo.setAttribute("position", new THREE.Float32BufferAttribute(activeBuf, 3));
+        activeBorderMesh = new THREE.LineSegments(geo, activeBorderMat);
+        borderGroup.add(activeBorderMesh);
+      }
+      if (selBuf.length) {
+        const geo = new THREE.BufferGeometry();
+        geo.setAttribute("position", new THREE.Float32BufferAttribute(selBuf, 3));
+        selectedBorderMesh = new THREE.LineSegments(geo, selectedBorderMat);
+        borderGroup.add(selectedBorderMesh);
+      }
+      requestFrame();
+    };
 
     // Pooled label nodes (updated directly in loop for zero React re-renders during drag/zoom)
     const continentNodes = CONTINENT_MARKERS.map((m) => {
@@ -420,7 +510,17 @@ export function Globe({
           const btn = document.createElement("button");
           btn.type = "button";
           btn.className = "bv-label bv-label-country";
-          btn.textContent = c.name;
+          if (c.flag) {
+            const flagEl = document.createElement("span");
+            flagEl.className = "bv-label-flag";
+            flagEl.setAttribute("aria-hidden", "true");
+            flagEl.textContent = c.flag;
+            btn.appendChild(flagEl);
+          }
+          const nameEl = document.createElement("span");
+          nameEl.textContent = c.name;
+          btn.appendChild(nameEl);
+
           btn.addEventListener("click", (e) => {
             e.stopPropagation();
             live.current.onSelect?.(c.code);
@@ -440,9 +540,17 @@ export function Globe({
             const star = document.createElement("span");
             star.className = "bv-cap-star";
             star.textContent = "★";
+            cBtn.appendChild(star);
+            if (c.flag) {
+              const fEl = document.createElement("span");
+              fEl.className = "bv-label-flag";
+              fEl.setAttribute("aria-hidden", "true");
+              fEl.textContent = c.flag;
+              cBtn.appendChild(fEl);
+            }
             const txt = document.createElement("span");
             txt.textContent = c.capital;
-            cBtn.append(star, txt);
+            cBtn.appendChild(txt);
             cBtn.addEventListener("click", (e) => {
               e.stopPropagation();
               live.current.onSelect?.(c.code);
@@ -454,14 +562,15 @@ export function Globe({
             capLocal = latLonToLocal(c.capitalLat, c.capitalLon, 1.007);
           }
 
+          const flagPad = c.flag ? 18 : 0;
           return {
             country: c,
             el: btn,
             local: latLonToLocal(c.lat!, c.lon!, 1.005),
             capEl,
             capLocal,
-            estWidth: Math.min(130, Math.max(42, c.name.length * 6.5 + 14)),
-            capEstWidth: c.capital ? Math.min(140, Math.max(48, c.capital.length * 6.4 + 26)) : 0,
+            estWidth: Math.min(156, Math.max(54, c.name.length * 6.5 + 16 + flagPad)),
+            capEstWidth: c.capital ? Math.min(160, Math.max(58, c.capital.length * 6.4 + 26 + flagPad)) : 0,
           };
         });
       requestFrame();
@@ -478,14 +587,10 @@ export function Globe({
     const paint = () => {
       ctx.drawImage(base, 0, 0);
       for (const shape of shapes) {
-        const isSelected = shape.code === live.current.selected;
+        const isSelected = Boolean(live.current.selected && shape.code === live.current.selected);
         if (!isSelected && shape.code !== hovered) continue;
         ctx.fillStyle = isSelected ? "#236d59" : "rgba(31, 58, 49, 0.2)";
         ctx.fill(shape.path, "evenodd");
-        ctx.strokeStyle = isSelected ? "#103329" : "#1f3c34";
-        ctx.lineWidth = (isSelected ? 2.2 : 1.5) * lineScale;
-        ctx.lineJoin = "round";
-        ctx.stroke(shape.path);
       }
       texture.needsUpdate = true;
       requestFrame();
@@ -514,7 +619,7 @@ export function Globe({
         g.lineTo(x, texH);
       }
       for (let j = 1; j < 12; j++) {
-        if (j === 6) continue; // draw Equator separately
+        if (j === 6) continue;
         const y = (j / 12) * texH;
         g.moveTo(0, y);
         g.lineTo(texW, y);
@@ -534,8 +639,8 @@ export function Globe({
       // Soft coastal shelf halo under landmasses
       if (shapes.length > 0) {
         g.save();
-        g.shadowColor = "rgba(62, 134, 204, 0.36)";
-        g.shadowBlur = Math.round(texW / 320);
+        g.shadowColor = "rgba(62, 134, 204, 0.34)";
+        g.shadowBlur = Math.round(texW / 420);
         g.fillStyle = "#e8f4ff";
         for (const shape of shapes) {
           g.fill(shape.path, "evenodd");
@@ -543,16 +648,11 @@ export function Globe({
         g.restore();
       }
 
-      // Country fills with subtle tone variation + crisp borders
-      g.lineJoin = "round";
-      g.lineCap = "round";
+      // Clean fills (crisp vector borders are drawn separately by WebGL 3D LineSegments!)
       for (const shape of shapes) {
         const dim = Boolean(live.current.highlightRegion && shape.region !== live.current.highlightRegion);
         g.fillStyle = countryFillColor(shape.region, shape.code, dim);
         g.fill(shape.path, "evenodd");
-        g.strokeStyle = dim ? "rgba(85, 102, 120, 0.22)" : "rgba(31, 46, 56, 0.38)";
-        g.lineWidth = 0.85 * lineScale;
-        g.stroke(shape.path);
       }
     };
 
@@ -596,13 +696,16 @@ export function Globe({
       requestFrame();
     };
 
-    apiRef.current = { paint, paintBase, turn, zoomBy, setZoom, resetView, rebuildLabels };
+    apiRef.current = { paint, paintBase, rebuildBorders, turn, zoomBy, setZoom, resetView, rebuildLabels };
 
     if (live.current.focus) {
       turn(live.current.focus.lat, live.current.focus.lon);
-      spin.rotation.y = targetRot!.y;
-      tilt.rotation.x = targetRot!.x;
-      targetRot = null;
+      const initRot = targetRot as { x: number; y: number } | null;
+      if (initRot) {
+        spin.rotation.y = initRot.y;
+        tilt.rotation.x = initRot.x;
+        targetRot = null;
+      }
     }
 
     loadTopology()
@@ -619,13 +722,13 @@ export function Globe({
         });
         paintBase();
         paint();
+        rebuildBorders();
       })
       .catch(() => {
         cachedTopologyPromise = null;
         if (!disposed) setFailed(true);
       });
 
-    // Temp vectors for zero-GC label projection
     const worldVec = new THREE.Vector3();
     const projVec = new THREE.Vector3();
 
@@ -638,10 +741,12 @@ export function Globe({
       const z = camera.position.z;
       const activeTier = tierFromZ(z);
       const visThreshold = 1 / z + 0.08;
+      const hl = live.current.highlightRegion;
+      const selCode = live.current.selected;
       const placed: Rect[] = [];
 
       const tryPlace = (sx: number, sy: number, w: number, h: number, pad = 4): boolean => {
-        if (sx - w / 2 < 8 || sx + w / 2 > width - 8 || sy - h / 2 < 46 || sy + h / 2 > height - 10) {
+        if (sx - w / 2 < 8 || sx + w / 2 > width - 8 || sy - h / 2 < 48 || sy + h / 2 > height - 10) {
           return false;
         }
         const rect: Rect = {
@@ -668,7 +773,6 @@ export function Globe({
         };
       };
 
-      // Hide everything cleanly before selectively placing visible non-overlapping tier labels
       for (const n of continentNodes) n.el.style.display = "none";
       for (const n of oceanNodes) n.el.style.display = "none";
       for (const n of countryNodes) {
@@ -677,13 +781,15 @@ export function Globe({
       }
 
       if (activeTier === "continent") {
-        // Level 1: 7 Continents + 5 subtle Oceans
         for (const n of continentNodes) {
           const pos = project(n.local);
           if (!pos) continue;
           const labelW = Math.max(66, n.el.textContent!.length * 7.8 + 20);
           if (!tryPlace(pos.sx, pos.sy, labelW, 28, 6)) continue;
-          n.el.classList.toggle("is-active", live.current.highlightRegion === n.meta.slug);
+          const isActive = hl === n.meta.slug;
+          const isDim = Boolean(hl && !isActive);
+          n.el.classList.toggle("is-active", isActive);
+          n.el.classList.toggle("is-dimmed", isDim);
           n.el.style.display = "inline-flex";
           n.el.style.transform = `translate3d(${pos.sx.toFixed(1)}px, ${pos.sy.toFixed(1)}px, 0) translate(-50%, -50%)`;
         }
@@ -695,47 +801,50 @@ export function Globe({
           n.el.style.display = "inline-flex";
           n.el.style.transform = `translate3d(${pos.sx.toFixed(1)}px, ${pos.sy.toFixed(1)}px, 0) translate(-50%, -50%)`;
         }
-        // Subtle indicator dot/label for the selected country if visible and room exists
-        const sel = countryNodes.find((n) => n.country.code === live.current.selected);
-        if (sel) {
-          const pos = project(sel.local);
-          if (pos && tryPlace(pos.sx, pos.sy, sel.estWidth, 22, 4)) {
-            sel.el.classList.add("is-selected");
-            sel.el.style.display = "inline-flex";
-            sel.el.style.transform = `translate3d(${pos.sx.toFixed(1)}px, ${pos.sy.toFixed(1)}px, 0) translate(-50%, -50%)`;
+        if (selCode) {
+          const sel = countryNodes.find((n) => n.country.code === selCode);
+          if (sel) {
+            const pos = project(sel.local);
+            if (pos && tryPlace(pos.sx, pos.sy, sel.estWidth, 24, 4)) {
+              sel.el.classList.add("is-selected");
+              sel.el.classList.remove("is-dimmed", "is-subtle");
+              sel.el.style.display = "inline-flex";
+              sel.el.style.transform = `translate3d(${pos.sx.toFixed(1)}px, ${pos.sy.toFixed(1)}px, 0) translate(-50%, -50%)`;
+            }
           }
         }
         return;
       }
 
-      // Rank countries: selected first, then highlighted continent, then largest area
+      // Rank countries: selected first, then active continent, then largest area, dimmed continents last
       const ranked = countryNodes
         .map((n) => {
-          const isSel = n.country.code === live.current.selected;
-          const inReg = live.current.highlightRegion && n.country.regionSlug === live.current.highlightRegion;
-          const score = (isSel ? 1e12 : 0) + (inReg ? 1e9 : 0) + (n.country.areaKm2 ?? 0);
-          return { n, isSel, score };
+          const isSel = Boolean(selCode && n.country.code === selCode);
+          const isDim = Boolean(hl && n.country.regionSlug !== hl && !isSel);
+          const inReg = Boolean(hl && n.country.regionSlug === hl);
+          const score = (isSel ? 1e12 : 0) + (inReg ? 1e9 : 0) + (isDim ? -1e8 : 0) + (n.country.areaKm2 ?? 0);
+          return { n, isSel, isDim, score };
         })
         .sort((a, b) => b.score - a.score);
 
       if (activeTier === "capital") {
-        // Level 3: Capital City star pins first (especially selected country), then country labels
-        for (const { n, isSel } of ranked) {
+        for (const { n, isSel, isDim } of ranked) {
           if (!n.capEl || !n.capLocal) continue;
           const pos = project(n.capLocal);
           if (!pos) continue;
           if (!tryPlace(pos.sx, pos.sy, n.capEstWidth, 24, isSel ? 2 : 5)) continue;
           n.capEl.classList.toggle("is-selected", isSel);
+          n.capEl.classList.toggle("is-dimmed", isDim);
           n.capEl.style.display = "inline-flex";
           n.capEl.style.transform = `translate3d(${pos.sx.toFixed(1)}px, ${pos.sy.toFixed(1)}px, 0) translate(-50%, -50%)`;
         }
-        // Subtle country names where room remains (slightly above or offset)
-        for (const { n, isSel } of ranked) {
+        for (const { n, isSel, isDim } of ranked) {
           const pos = project(n.local);
           if (!pos) continue;
-          const offsetY = pos.sy - (isSel ? 18 : 14);
-          if (!tryPlace(pos.sx, offsetY, n.estWidth, 18, 4)) continue;
+          const offsetY = pos.sy - (isSel ? 20 : 16);
+          if (!tryPlace(pos.sx, offsetY, n.estWidth, 20, 4)) continue;
           n.el.classList.toggle("is-selected", isSel);
+          n.el.classList.toggle("is-dimmed", isDim);
           n.el.classList.add("is-subtle");
           n.el.style.display = "inline-flex";
           n.el.style.transform = `translate3d(${pos.sx.toFixed(1)}px, ${offsetY.toFixed(1)}px, 0) translate(-50%, -50%)`;
@@ -743,23 +852,27 @@ export function Globe({
         return;
       }
 
-      // Level 2: Country names + selected country's capital pin
-      for (const { n, isSel } of ranked) {
+      // Level 2: Country names (with flags) + selected country's capital pin
+      for (const { n, isSel, isDim } of ranked) {
         const pos = project(n.local);
         if (!pos) continue;
-        if (!tryPlace(pos.sx, pos.sy, n.estWidth, 21, 5)) continue;
+        if (!tryPlace(pos.sx, pos.sy, n.estWidth, 22, 5)) continue;
         n.el.classList.toggle("is-selected", isSel);
+        n.el.classList.toggle("is-dimmed", isDim);
         n.el.classList.remove("is-subtle");
         n.el.style.display = "inline-flex";
         n.el.style.transform = `translate3d(${pos.sx.toFixed(1)}px, ${pos.sy.toFixed(1)}px, 0) translate(-50%, -50%)`;
       }
-      const sel = countryNodes.find((n) => n.country.code === live.current.selected);
-      if (sel && sel.capEl && sel.capLocal) {
-        const pos = project(sel.capLocal);
-        if (pos && tryPlace(pos.sx, pos.sy + 18, sel.capEstWidth, 24, 2)) {
-          sel.capEl.classList.add("is-selected");
-          sel.capEl.style.display = "inline-flex";
-          sel.capEl.style.transform = `translate3d(${pos.sx.toFixed(1)}px, ${(pos.sy + 18).toFixed(1)}px, 0) translate(-50%, -50%)`;
+      if (selCode) {
+        const sel = countryNodes.find((n) => n.country.code === selCode);
+        if (sel && sel.capEl && sel.capLocal) {
+          const pos = project(sel.capLocal);
+          if (pos && tryPlace(pos.sx, pos.sy + 20, sel.capEstWidth, 24, 2)) {
+            sel.capEl.classList.add("is-selected");
+            sel.capEl.classList.remove("is-dimmed");
+            sel.capEl.style.display = "inline-flex";
+            sel.capEl.style.transform = `translate3d(${pos.sx.toFixed(1)}px, ${(pos.sy + 20).toFixed(1)}px, 0) translate(-50%, -50%)`;
+          }
         }
       }
     };
@@ -805,8 +918,7 @@ export function Globe({
         const pts = Array.from(activePointers.values());
         const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
         if (lastPinchDist !== null) {
-          const delta = (dist - lastPinchDist) * 0.008;
-          zoomBy(delta);
+          zoomBy((dist - lastPinchDist) * 0.008);
         }
         lastPinchDist = dist;
         return;
@@ -834,9 +946,7 @@ export function Globe({
         const rect = host.getBoundingClientRect();
         const found = live.current.countries.find((c) => c.code === code);
         tip.textContent = found
-          ? found.capital
-            ? `${found.name} · ${found.capital}`
-            : found.name
+          ? `${found.flag ? `${found.flag} ` : ""}${found.name}${found.capital ? ` · ${found.capital}` : ""}`
           : "";
         tip.style.opacity = found ? "1" : "0";
         tip.style.transform = `translate(${e.clientX - rect.left + 14}px, ${e.clientY - rect.top + 14}px)`;
@@ -848,9 +958,7 @@ export function Globe({
       if (activePointers.size < 2) lastPinchDist = null;
       if (drag && drag.moved < 6) {
         const hit = pickHit(e.clientX, e.clientY);
-        if (hit?.code) {
-          live.current.onSelect?.(hit.code);
-        }
+        if (hit?.code) live.current.onSelect?.(hit.code);
       }
       drag = null;
     };
@@ -892,7 +1000,6 @@ export function Globe({
       if (!width || !height) return;
       renderer.setSize(width, height, false);
       camera.aspect = width / height;
-      // Keep the whole sphere in view on narrow screens.
       camera.fov = width < height ? (2 * Math.atan(Math.tan(15 * DEG) * (height / width))) / DEG : 30;
       camera.updateProjectionMatrix();
       requestFrame();
@@ -974,6 +1081,12 @@ export function Globe({
         n.el.remove();
         n.capEl?.remove();
       }
+      clearBorderMesh(activeBorderMesh);
+      clearBorderMesh(dimBorderMesh);
+      clearBorderMesh(selectedBorderMesh);
+      activeBorderMat.dispose();
+      dimBorderMat.dispose();
+      selectedBorderMat.dispose();
       geometry.dispose();
       material.dispose();
       atmoGeo.dispose();
@@ -991,11 +1104,13 @@ export function Globe({
 
   useEffect(() => {
     apiRef.current?.paint();
+    apiRef.current?.rebuildBorders();
   }, [selected]);
 
   useEffect(() => {
     apiRef.current?.paintBase();
     apiRef.current?.paint();
+    apiRef.current?.rebuildBorders();
   }, [highlightRegion]);
 
   useEffect(() => {

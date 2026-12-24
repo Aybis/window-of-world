@@ -251,6 +251,48 @@
   color: #154034;
 }
 
+.bv-label-flag {
+  font-size: 12px;
+  line-height: 1;
+  flex: none;
+}
+
+.bv-label-continent.is-dimmed {
+  opacity: 0.45;
+  color: #7c8b9b;
+  border-color: rgba(148, 163, 184, 0.35);
+  background: rgba(244, 246, 249, 0.78);
+  box-shadow: none;
+}
+
+.bv-label-country.is-dimmed {
+  color: rgba(122, 136, 152, 0.62);
+  font-weight: 600;
+  font-size: 10px;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+
+.bv-label-country.is-dimmed .bv-label-flag,
+.bv-label-capital.is-dimmed .bv-label-flag {
+  filter: grayscale(0.92) opacity(0.42);
+}
+
+.bv-label-country.is-dimmed:hover {
+  color: #1f3c34;
+  background: rgba(255, 253, 248, 0.85);
+}
+
+.bv-label-capital.is-dimmed {
+  background: rgba(244, 246, 249, 0.74);
+  border-color: rgba(148, 163, 184, 0.28);
+  color: rgba(122, 136, 152, 0.68);
+  box-shadow: none;
+}
+
+.bv-label-capital.is-dimmed .bv-cap-star {
+  color: rgba(148, 163, 184, 0.6);
+}
+
 .bv-label-country.is-subtle {
   font-size: 10px;
   font-weight: 700;
@@ -1324,6 +1366,398 @@ a.bv-card:hover {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+.atlas-card-teaser {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 11px;
+  border-radius: 12px;
+  background: #fff7e0;
+  border: 1px solid rgba(217, 156, 46, 0.28);
+  font-size: 12.5px;
+  color: #5c4521;
+}
+
+.atlas-card-teaser strong {
+  color: #3d2c12;
+}
+
+.atlas-card-teaser small {
+  color: #8a6423;
+  font-weight: 700;
+}
+
+/* Illustrated Region Banner + Discovery Sections (Wildlife, Culture, Tribes, Languages, Tourism) */
+.atlas-art-banner {
+  margin: 28px auto 0;
+  max-width: 960px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 24px;
+  padding: 18px;
+  border-radius: 24px;
+  border: 1px solid var(--rule);
+  background: var(--card) radial-gradient(circle at 80% 90%, var(--glow, rgba(235, 132, 92, 0.2)), transparent 65%);
+  box-shadow: 3px 4px 0 #e6d7bd, 0 14px 32px rgba(64, 43, 21, 0.1);
+  text-align: left;
+}
+
+.atlas-art-banner img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 16px;
+  display: block;
+}
+
+.atlas-art-banner-info {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 6px 8px;
+}
+
+.atlas-art-banner-badge {
+  align-self: flex-start;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: #f5ebd8;
+  border: 1px solid rgba(114, 86, 56, 0.2);
+  font-size: 12.5px;
+  font-weight: 800;
+  color: #245044;
+}
+
+.atlas-art-banner-info h3 {
+  font-size: clamp(24px, 2.8vw, 34px);
+}
+
+.atlas-art-banner-info p {
+  margin: 0;
+  color: var(--secondary);
+  font-size: 15.5px;
+}
+
+.atlas-art-scene-pills {
+  margin-top: 6px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.atlas-art-scene-pills span {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  background: #fffdf8;
+  border: 1px solid rgba(114, 86, 56, 0.16);
+  font-size: 24px;
+}
+
+.atlas-wildlife-grid {
+  margin-top: 26px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr));
+  gap: 16px;
+  text-align: left;
+}
+
+.atlas-wildlife-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px;
+  border-radius: 18px;
+  border: 1px solid var(--rule);
+  background: #fffdf8;
+  box-shadow: 2px 3px 0 #e6d7bd, 0 8px 20px rgba(64, 43, 21, 0.06);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.atlas-wildlife-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 3px 5px 0 #e6d7bd, 0 14px 28px rgba(64, 43, 21, 0.12);
+}
+
+.atlas-wildlife-pic {
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 13px;
+  background: #fbf5e7;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  font-size: 56px;
+}
+
+.atlas-wildlife-pic img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: 6px;
+}
+
+.atlas-wildlife-card h3 {
+  font-size: 18px;
+}
+
+.atlas-wildlife-card p {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--secondary);
+}
+
+.atlas-culture-grid {
+  margin-top: 26px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr));
+  gap: 16px;
+  text-align: left;
+}
+
+.atlas-culture-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 20px;
+  border-radius: 20px;
+  border: 1px solid var(--rule);
+  background: #fffdf8;
+  box-shadow: 2px 3px 0 #e6d7bd, 0 8px 22px rgba(64, 43, 21, 0.07);
+}
+
+.atlas-culture-card.is-wildlife {
+  background: linear-gradient(180deg, #fffdf8 0%, #f1f9f4 100%);
+}
+
+.atlas-culture-card.is-culture {
+  background: linear-gradient(180deg, #fffdf8 0%, #fff6eb 100%);
+}
+
+.atlas-culture-emoji {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: #f5ebd8;
+  display: grid;
+  place-items: center;
+  font-size: 26px;
+}
+
+.atlas-culture-card h3 {
+  font-size: 19px;
+}
+
+.atlas-culture-card p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--secondary);
+}
+
+.atlas-sub-block {
+  margin-top: 28px;
+}
+
+.atlas-sub-heading {
+  font-size: 22px !important;
+  margin-bottom: 14px !important;
+  color: #213c34;
+}
+
+.atlas-peoples-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr));
+  gap: 12px;
+  text-align: left;
+}
+
+.atlas-people-chip {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 15px;
+  border-radius: 16px;
+  border: 1px solid var(--rule);
+  background: #fffdf8;
+}
+
+.atlas-people-chip > span {
+  font-size: 26px;
+  line-height: 1;
+  flex: none;
+}
+
+.atlas-people-chip strong {
+  display: block;
+  font-size: 14.5px;
+  color: #1f3c34;
+}
+
+.atlas-people-chip small {
+  display: block;
+  font-size: 12.5px;
+  color: var(--secondary);
+}
+
+.atlas-greetings-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+
+.atlas-greeting-pill {
+  min-width: 150px;
+  padding: 12px 18px;
+  border-radius: 18px;
+  border: 1.5px solid rgba(36, 80, 68, 0.2);
+  background: linear-gradient(180deg, #fffdf8 0%, #eef6f1 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.atlas-greeting-pill strong {
+  font-family: var(--font-serif), Georgia, serif;
+  font-size: 19px;
+  color: #1e4b3f;
+}
+
+.atlas-greeting-pill span {
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--terracotta);
+}
+
+.atlas-greeting-pill small {
+  font-size: 11.5px;
+  color: var(--secondary);
+}
+
+.atlas-greeting-hero {
+  margin: 18px auto 0;
+  width: fit-content;
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 22px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(36, 80, 68, 0.22);
+  background: linear-gradient(180deg, #fffdf8 0%, #fff4db 100%);
+  box-shadow: 2px 3px 0 #e6d7bd;
+  text-align: left;
+}
+
+.atlas-greeting-flag {
+  font-size: 32px;
+  line-height: 1;
+}
+
+.atlas-greeting-hero small {
+  display: block;
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--secondary);
+}
+
+.atlas-greeting-hero strong {
+  display: block;
+  font-family: var(--font-serif), Georgia, serif;
+  font-size: 22px;
+  color: #1f3c34;
+}
+
+.atlas-landmarks-grid {
+  margin-top: 26px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(275px, 100%), 1fr));
+  gap: 18px;
+  text-align: left;
+}
+
+.atlas-landmark-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 20px;
+  border-radius: 20px;
+  border: 1px solid var(--rule);
+  background: linear-gradient(180deg, #fffdf8 0%, #faf2e2 100%);
+  box-shadow: 3px 4px 0 #e6d7bd, 0 10px 24px rgba(64, 43, 21, 0.08);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+a.atlas-landmark-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 4px 6px 0 #e6d7bd, 0 18px 34px rgba(64, 43, 21, 0.14);
+}
+
+.atlas-landmark-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.atlas-landmark-emoji {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: #fffdf8;
+  border: 1px solid rgba(114, 86, 56, 0.16);
+  display: grid;
+  place-items: center;
+  font-size: 28px;
+}
+
+.atlas-landmark-country {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #fffdf8;
+  border: 1px solid rgba(114, 86, 56, 0.18);
+  font-size: 12px;
+  font-weight: 800;
+  color: #1f3c34;
+}
+
+.atlas-landmark-card h3 {
+  font-size: 20px;
+}
+
+.atlas-landmark-card p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--secondary);
+}
+
+.atlas-landmark-cta {
+  margin-top: auto;
+  padding-top: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 800;
+  color: #245044;
+}
+
+@media (max-width: 760px) {
+  .atlas-art-banner {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
 }
 
 @media (max-width: 960px) {

@@ -4,6 +4,7 @@ import { useAtlas } from '@/app/plants/state/useAtlas';
 import { gsap, dur, EASE, prefersReducedMotion } from '@/app/plants/lib/motion';
 import { ReadAloudButton } from '@/app/components/ReadAloudButton';
 import { getWorldUi } from '@/app/i18n/worlds';
+import { SEEDS_UI_ID } from '@/app/plants/data/seeds-id';
 import {
   IconMore, IconArrowRight, IconCube, IconHelp,
   IconFactType, IconFactStorage, IconFactGermination, IconFactImportance,
@@ -19,17 +20,19 @@ const FACT_ICONS: Record<FactIcon, typeof IconFactType> = {
   size: IconFactSize,
 };
 
-function KeyFacts({ seed }: { seed: Seed }) {
+function KeyFacts({ seed, isId }: { seed: Seed; isId: boolean }) {
   // The measured seed length is appended to the crop's own curated facts, so
   // the panel always reports real dimensions alongside the teaching points.
   const facts = [
     ...seed.facts,
-    { icon: 'size' as FactIcon, label: 'Seed length', value: `≈ ${seed.lengthMm} mm` },
+    { icon: 'size' as FactIcon, label: isId ? SEEDS_UI_ID.seedLength : 'Seed length', value: `≈ ${seed.lengthMm} mm` },
   ];
 
   return (
     <section aria-labelledby="key-facts-heading">
-      <h3 id="key-facts-heading" className="eyebrow mb-2">Key Facts</h3>
+      <h3 id="key-facts-heading" className="eyebrow mb-2">
+        {isId ? SEEDS_UI_ID.keyFacts : 'Key Facts'}
+      </h3>
       <dl className="space-y-[7px]">
         {facts.map((fact) => {
           const Icon = FACT_ICONS[fact.icon];
@@ -72,6 +75,7 @@ export function InformationPanel({
   const ref = useRef<HTMLDivElement>(null);
   const arrowRef = useRef<SVGSVGElement>(null);
   const bookUi = getWorldUi(localeCode);
+  const isId = localeCode === 'id';
 
   useEffect(() => {
     const element = ref.current;
@@ -109,27 +113,12 @@ export function InformationPanel({
       </div>
 
       <div className="flex-1 overflow-y-auto px-4 pb-4 scroll-thin">
-        {/* ---- Title + hero ---- */}
-        <div className="flex items-start justify-between gap-2" data-stagger>
-          <div className="min-w-0 pt-1">
-            <h2 className="display text-[clamp(30px,4.2vw,42px)]">{seed.commonName}</h2>
-            <p className="binomial mt-0.5 text-[clamp(15px,2vw,19px)] text-muted">
-              {seed.scientificName}
-            </p>
-          </div>
-          {/* The repository's own cut-away illustration for this crop. */}
-          <img
-            src={seed.hero}
-            srcSet={seed.heroSrcSet}
-            sizes="(min-width: 1280px) 150px, 32vw"
-            alt={`Cut-away illustration of a ${seed.commonName.toLowerCase()} seed`}
-            width={150}
-            height={150}
-            // Above the fold and the panel's focal point: fetch it eagerly.
-            fetchPriority="high"
-            decoding="async"
-            className="-mt-1 -mr-1 h-[112px] w-[112px] shrink-0 object-contain sm:h-[132px] sm:w-[132px] lg:h-[132px] lg:w-[132px] xl:h-[150px] xl:w-[150px]"
-          />
+        {/* ---- Title ---- */}
+        <div className="pt-1" data-stagger>
+          <h2 className="display text-[clamp(30px,4.2vw,42px)]">{seed.commonName}</h2>
+          <p className="binomial mt-0.5 text-[clamp(15px,2vw,19px)] text-muted">
+            {seed.scientificName}
+          </p>
         </div>
 
         <div className="mt-2" data-stagger>
@@ -152,7 +141,7 @@ export function InformationPanel({
 
         <div className="my-4 h-px bg-line-hair" data-stagger />
 
-        <div data-stagger><KeyFacts seed={seed} /></div>
+        <div data-stagger><KeyFacts seed={seed} isId={isId} /></div>
 
         {/* ---- Calls to action ---- */}
         <div className="mt-4 space-y-2" data-stagger>
@@ -163,7 +152,7 @@ export function InformationPanel({
             onPointerLeave={() => gsap.to(arrowRef.current, { x: 0, duration: dur(0.3), ease: EASE.out })}
             className="flex w-full items-center justify-between rounded-[var(--r-md)] bg-seed-green px-4 py-3 text-[13.5px] font-medium text-[#f6f2e8] transition-colors duration-200 hover:bg-seed-green-dark active:scale-[0.995]"
           >
-            View Lesson
+            {isId ? SEEDS_UI_ID.viewLesson : 'View Lesson'}
             <IconArrowRight ref={arrowRef} size={16} />
           </button>
 
@@ -174,7 +163,7 @@ export function InformationPanel({
               className="flex items-center justify-center gap-2 rounded-[var(--r-md)] border border-line bg-paper-raised px-3 py-2.5 text-[12.5px] text-ink transition-colors duration-200 hover:border-line-strong hover:bg-paper-sunk"
             >
               <IconCube size={15} className="text-seed-green-mid" />
-              Models
+              {isId ? SEEDS_UI_ID.models : 'Models'}
             </button>
             <button
               type="button"
@@ -182,7 +171,7 @@ export function InformationPanel({
               className="flex items-center justify-center gap-2 rounded-[var(--r-md)] border border-line bg-paper-raised px-3 py-2.5 text-[12.5px] text-ink transition-colors duration-200 hover:border-line-strong hover:bg-paper-sunk"
             >
               <IconHelp size={15} className="text-seed-green-mid" />
-              Quiz
+              {isId ? SEEDS_UI_ID.quiz : 'Quiz'}
             </button>
           </div>
         </div>

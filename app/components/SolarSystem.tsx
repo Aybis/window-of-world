@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import * as T from "three";
-import { Pause, Play, RotateCcw } from "lucide-react";
+import { ArrowLeft, Pause, Play, RotateCcw, Sparkles } from "lucide-react";
 import { globe } from "../lib/three/planets";
 import { localizeSpecimenName } from "../i18n/worlds";
 
@@ -89,17 +89,62 @@ function particles(belt: boolean) {
   );
 }
 
-export default function SolarSystem({ id, onSelect }: { id: boolean; onSelect: (slug: string) => void }) {
+type CameraFlight = {
+  startTime: number;
+  duration: number;
+  fromTarget: T.Vector3;
+  fromPos: T.Vector3;
+  fromZoom: number;
+  toTargetOffset: T.Vector3;
+  toCamOffset: T.Vector3;
+  toZoom: number;
+  bodyIndex: number | null;
+};
+
+type Props = {
+  id: boolean;
+  zoomedSlug?: string | null;
+  onSelect: (slug: string) => void;
+  onZoomOut?: () => void;
+  onInspectHotspots?: (slug: string) => void;
+};
+
+const OVERVIEW_TARGET = new T.Vector3(4.35, 0, 0);
+const OVERVIEW_OFFSET = new T.Vector3(0, 8.75, 20);
+
+function easeInOutCubic(t: number): number {
+  return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+}
+
+export default function SolarSystem({
+  id,
+  zoomedSlug = null,
+  onSelect,
+  onZoomOut,
+  onInspectHotspots,
+}: Props) {
   const mount = useRef<HTMLDivElement>(null);
   const select = useRef(onSelect);
-  const running = useRef(true),
-    reset = useRef(() => {});
+  const running = useRef(true);
+  const reset = useRef(() => {});
+  const flyToIndexRef = useRef<(index: number | null) => void>(() => {});
   const [paused, setPaused] = useState(false);
-  const [focus, setFocus] = useState<number | null>(null);
+  const [hoverIdx, setHoverIdx] = useState<number | null>(null);
+  const [zoomingIdx, setZoomingIdx] = useState<number | null>(null);
   const [failed, setFailed] = useState(false);
+
+  const activeIdx = zoomedSlug ? layout.findIndex(([slug]) => slug === zoomedSlug) : -1;
+  const isZoomed = activeIdx >= 0;
+
   useEffect(() => {
     select.current = onSelect;
   }, [onSelect]);
+
+  // Trigger smooth 3D camera zoom whenever zoomedSlug prop changes
+  useEffect(() => {
+    flyToIndexRef.current(activeIdx >= 0 ? activeIdx : null);
+  }, [activeIdx]);
+
   useEffect(() => {
     const el = mount.current;
     if (!el) return;
@@ -114,23 +159,25 @@ export default function SolarSystem({ id, onSelect }: { id: boolean; onSelect: (
     renderer.setClearColor(0x060507);
     const canvas = renderer.domElement;
     el.append(canvas);
-    const scene = new T.Scene(),
-      camera = new T.OrthographicCamera(-8, 8, 7, -7, 0.1, 85);
+    const scene = new T.Scene();
+    const camera = new T.OrthographicCamera(-8, 8, 7, -7, 0.1, 85);
     const controls = new OrbitControls(camera, canvas);
     controls.enablePan = false;
     controls.enableDamping = true;
     controls.minZoom = 0.62;
-    controls.maxZoom = 5;
-    controls.minPolarAngle = 0.29;
+    controls.maxZoom = 26;
+    controls.minPolarAngle = 0.24;
     controls.maxPolarAngle = Math.PI * 0.496;
-    controls.target.set(4.35, 0, 0);
-    camera.position.set(4.35, 8.75, 20);
+    controls.target.copy(OVERVIEW_TARGET);
+    camera.position.copy(OVERVIEW_TARGET).add(OVERVIEW_OFFSET);
     controls.update();
     controls.saveState();
-    const plane = dust(),
-      belt = particles(true);
+
+    const plane = dust();
+    const belt = particles(true);
     const light = new T.PointLight(0xffefdc, 4.6, 0, 0);
-    scene.add(plane, belt, particles(false), light, new T.AmbientLight(0xfff4ea, 0.47));
+    scene.add(plane, belt, particles(false), light, new T.AmbientLight(0xfff4ea, 0.52));
+
     const bodies = layout.map(([slug, radius, size, angle], index) => {
       const { pivot, ball } = globe(slug, size, true);
       scene.add(pivot);
@@ -152,18 +199,73 @@ export default function SolarSystem({ id, onSelect }: { id: boolean; onSelect: (
         shade.geometry.dispose();
         shade.material.dispose();
       }
-      return { slug, radius, angle, ball, pivot, shade };
+      return { slug, radius, size, angle, ball, pivot, shade };
     });
-    // DOM buttons use projected positions to keep even the smallest planets selectable.
-    const targets = el.querySelectorAll<HTMLButtonElement>("button");
-    let elapsed = 0,
-      last = performance.now(),
-      frame = 0;
-    reset.current = () => {
-      controls.reset();
-      elapsed = 0;
-      setFocus(null);
+
+    const targets = el.querySelectorAll<HTMLButtonElement>("button.orbit-target");
+    let elapsed = 0;
+    let last = performance.now();
+    let frame = 0;
+    let flight: CameraFlight | null = null;
+    let trackedIndex: number | null = null;
+    const prevTrackedPos = new T.Vector3();
+    const deltaTracked = new T.Vector3();
+    const desiredTarget = new T.Vector3();
+    const desiredCamPos = new T.Vector3();
+
+    const flyToIndex = (index: number | null) => {
+      if (index !== null && trackedIndex === index && flight?.bodyIndex === index) return;
+      const now = performance.now();
+      if (index === null) {
+        trackedIndex = null;
+        setZoomingIdx(null);
+        flight = {
+          startTime: now,
+          duration: 820,
+          fromTarget: controls.target.clone(),
+          fromPos: camera.position.clone(),
+          fromZoom: camera.zoom,
+          toTargetOffset: OVERVIEW_TARGET.clone(),
+          toCamOffset: OVERVIEW_OFFSET.clone(),
+          toZoom: 1,
+          bodyIndex: null,
+        };
+        return;
+      }
+
+      const body = bodies[index];
+      if (!body) return;
+      trackedIndex = index;
+      prevTrackedPos.copy(body.pivot.position);
+      setZoomingIdx(index);
+
+      // Compute zoom tailored to each body's visual radius (Saturn includes rings)
+      const visualRadius = body.slug === "saturn" ? body.size * 2.15 : body.size;
+      const toZoom = T.MathUtils.clamp(3.3 / visualRadius, 2.8, 24);
+      // Slight dramatic viewing angle looking slightly down at the illuminated side
+      const toCamOffset = new T.Vector3(0.4, 5.2, 16.5);
+
+      flight = {
+        startTime: now,
+        duration: 920,
+        fromTarget: controls.target.clone(),
+        fromPos: camera.position.clone(),
+        fromZoom: camera.zoom,
+        toTargetOffset: new T.Vector3(0, 0, 0),
+        toCamOffset,
+        toZoom,
+        bodyIndex: index,
+      };
     };
+
+    flyToIndexRef.current = flyToIndex;
+
+    reset.current = () => {
+      elapsed = 0;
+      setHoverIdx(null);
+      flyToIndex(null);
+    };
+
     const resize = new ResizeObserver(() => {
       const w = el.clientWidth,
         h = el.clientHeight;
@@ -177,36 +279,86 @@ export default function SolarSystem({ id, onSelect }: { id: boolean; onSelect: (
       camera.updateProjectionMatrix();
     });
     resize.observe(el);
+
     const screen = new T.Vector3();
     const tick = (now: number) => {
       frame = requestAnimationFrame(tick);
       const dt = Math.max(0, Math.min((now - last) / 1000, 0.05));
       last = now;
       if (document.hidden) return;
-      if (running.current) elapsed += dt;
-      controls.update();
-      camera.updateMatrixWorld();
+      // Slow orbital speed gently when zoomed in so kids can inspect a planet peacefully
+      const orbitSpeed = trackedIndex !== null ? 0.18 : 1;
+      if (running.current) elapsed += dt * orbitSpeed;
+
       plane.material.uniforms.time.value = elapsed;
       belt.rotation.y = elapsed * 0.014;
+
       const w = el.clientWidth,
         h = el.clientHeight;
+
       bodies.forEach(({ radius, angle, ball, pivot, shade }, i) => {
         const a = angle - (radius ? (elapsed * 0.082) / Math.pow(radius, 1.5) : 0);
         const x = Math.cos(a),
           z = Math.sin(a);
         pivot.position.set(x * radius, 0, z * radius);
-        ball.rotation.y += running.current ? dt * (i ? 0.14 : 0.019) : 0;
+        ball.rotation.y += running.current ? dt * (i ? 0.22 : 0.03) : 0;
         shade.position.set(x * (radius + 5), -0.022, z * (radius + 5));
         shade.rotation.y = -a;
-        screen.copy(pivot.position).project(camera);
-        const btn = targets[i],
-          size = Math.max(28, ((layout[i][2] * w * camera.zoom) / (camera.right - camera.left)) * 1.88);
-        btn.style.width = btn.style.height = size + "px";
-        btn.style.transform = `translate3d(${Math.round(((screen.x + 1) * w) / 2 - size / 2)}px,${Math.round(((1 - screen.y) * h) / 2 - size / 2)}px,0)`;
       });
+
+      // Animate cinematic zoom flight OR smoothly track the zoomed planet
+      if (flight) {
+        const rawT = Math.min(1, (now - flight.startTime) / flight.duration);
+        const k = easeInOutCubic(rawT);
+
+        if (flight.bodyIndex !== null) {
+          desiredTarget.copy(bodies[flight.bodyIndex].pivot.position);
+        } else {
+          desiredTarget.copy(flight.toTargetOffset);
+        }
+        desiredCamPos.copy(desiredTarget).add(flight.toCamOffset);
+
+        controls.target.lerpVectors(flight.fromTarget, desiredTarget, k);
+        camera.position.lerpVectors(flight.fromPos, desiredCamPos, k);
+        camera.zoom = T.MathUtils.lerp(flight.fromZoom, flight.toZoom, k);
+        camera.updateProjectionMatrix();
+
+        if (rawT >= 1) {
+          if (flight.bodyIndex !== null) {
+            prevTrackedPos.copy(bodies[flight.bodyIndex].pivot.position);
+          }
+          flight = null;
+          setZoomingIdx(null);
+        }
+      } else if (trackedIndex !== null) {
+        const currentPos = bodies[trackedIndex].pivot.position;
+        deltaTracked.subVectors(currentPos, prevTrackedPos);
+        controls.target.add(deltaTracked);
+        camera.position.add(deltaTracked);
+        prevTrackedPos.copy(currentPos);
+      }
+
+      controls.update();
+      camera.updateMatrixWorld();
+
+      bodies.forEach(({ pivot }, i) => {
+        screen.copy(pivot.position).project(camera);
+        const btn = targets[i];
+        if (!btn) return;
+        const size = Math.max(28, ((layout[i][2] * w * camera.zoom) / (camera.right - camera.left)) * 1.88);
+        btn.style.width = btn.style.height = Math.min(size, Math.min(w, h) * 0.72) + "px";
+        btn.style.transform = `translate3d(${Math.round(((screen.x + 1) * w) / 2 - Math.min(size, Math.min(w, h) * 0.72) / 2)}px,${Math.round(((1 - screen.y) * h) / 2 - Math.min(size, Math.min(w, h) * 0.72) / 2)}px,0)`;
+      });
+
       renderer.render(scene, camera);
     };
     frame = requestAnimationFrame(tick);
+
+    // If initialized with a zoomedSlug already set, fly straight to it on mount
+    if (activeIdx >= 0) {
+      flyToIndex(activeIdx);
+    }
+
     return () => {
       cancelAnimationFrame(frame);
       resize.disconnect();
@@ -221,32 +373,73 @@ export default function SolarSystem({ id, onSelect }: { id: boolean; onSelect: (
       renderer.dispose();
       canvas.remove();
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
   const name = (i: number) => localizeSpecimenName(layout[i][0], names[i], id ? "id" : "en");
+
+  const handleClickPlanet = (slug: string, index: number) => {
+    flyToIndexRef.current(index);
+    select.current(slug);
+  };
+
+  const handleZoomOut = () => {
+    flyToIndexRef.current(null);
+    onZoomOut?.();
+  };
+
   return (
     <section className="viewer-shell dark-stage solar-system" aria-label={id ? "Tata Surya" : "Solar System"}>
       <div className="three-mount" ref={mount}>
         {layout.map(([slug], i) => (
           <button
             key={slug}
-            className="orbit-target"
+            type="button"
+            className={`orbit-target ${activeIdx === i ? "active" : ""}`}
             aria-label={name(i)}
-            onClick={() => select.current(slug)}
-            onMouseEnter={() => setFocus(i)}
-            onMouseLeave={() => setFocus(null)}
-            onFocus={() => setFocus(i)}
-            onBlur={() => setFocus(null)}
+            onClick={() => handleClickPlanet(slug, i)}
+            onMouseEnter={() => setHoverIdx(i)}
+            onMouseLeave={() => setHoverIdx(null)}
+            onFocus={() => setHoverIdx(i)}
+            onBlur={() => setHoverIdx(null)}
           >
-            {focus === i && <span>{name(i)}</span>}
+            {(hoverIdx === i || activeIdx === i) && <span>{name(i)}</span>}
           </button>
         ))}
       </div>
+
       <div className="solar-heading">
-        <strong>{id ? "Tata Surya" : "Solar System"}</strong>
-        <small>{id ? "Ukuran dan jarak disederhanakan" : "Sizes and distances not to scale"}</small>
+        <strong>{isZoomed ? name(activeIdx) : id ? "Tata Surya" : "Solar System"}</strong>
+        <small>
+          {zoomingIdx !== null
+            ? id
+              ? `Memperbesar ke ${name(zoomingIdx)}…`
+              : `Zooming in to ${name(zoomingIdx)}…`
+            : isZoomed
+              ? id
+                ? "Seret untuk memutar · Klik planet lain untuk terbang ke sana"
+                : "Drag to orbit · Click another planet to fly there"
+              : id
+                ? "Ukuran dan jarak disederhanakan"
+                : "Sizes and distances not to scale"}
+        </small>
       </div>
+
       <div className="solar-controls">
+        {isZoomed && (
+          <button
+            type="button"
+            className="solar-back-btn"
+            onClick={handleZoomOut}
+            aria-label={id ? "Kembali ke Tata Surya" : "Zoom out to Solar System"}
+            title={id ? "Kembali ke Tata Surya" : "Zoom out to Solar System"}
+          >
+            <ArrowLeft size={15} aria-hidden />
+            <span>{id ? "Tata Surya" : "Solar System"}</span>
+          </button>
+        )}
         <button
+          type="button"
           onClick={() => {
             running.current = !running.current;
             setPaused(!running.current);
@@ -255,15 +448,48 @@ export default function SolarSystem({ id, onSelect }: { id: boolean; onSelect: (
         >
           {paused ? <Play size={17} /> : <Pause size={17} />}
         </button>
-        <button onClick={() => reset.current()} aria-label={id ? "Atur ulang" : "Reset"}>
+        <button
+          type="button"
+          onClick={() => {
+            reset.current();
+            onZoomOut?.();
+          }}
+          aria-label={id ? "Atur ulang" : "Reset"}
+        >
           <RotateCcw size={17} />
         </button>
       </div>
-      <button className="solar-enter" onClick={() => onSelect("the-sun")}>
-        {failed ? (id ? "Buka ilustrasi" : "View illustration") : id ? "Jelajahi Matahari" : "Explore the Sun"}{" "}
-        <span>→</span>
-      </button>
-      <p>{id ? "Pilih planet untuk melihat lebih dekat" : "Select a planet for a closer look"}</p>
+
+      {isZoomed && onInspectHotspots ? (
+        <button
+          type="button"
+          className="solar-enter"
+          onClick={() => onInspectHotspots(layout[activeIdx][0])}
+        >
+          <Sparkles size={15} aria-hidden />
+          {id ? `Lihat Bagian 3D ${name(activeIdx)}` : `Inspect ${name(activeIdx)} Hotspots`}
+          <span>→</span>
+        </button>
+      ) : (
+        <button
+          type="button"
+          className="solar-enter"
+          onClick={() => handleClickPlanet("the-sun", 0)}
+        >
+          {failed ? (id ? "Buka ilustrasi" : "View illustration") : id ? "Perbesar ke Matahari" : "Zoom in to the Sun"}{" "}
+          <span>→</span>
+        </button>
+      )}
+
+      <p>
+        {isZoomed
+          ? id
+            ? "Lihat detail lengkapnya di halaman sebelah kanan →"
+            : "Read all facts & details on the right page →"
+          : id
+            ? "Klik planet mana saja untuk zoom in & melihat detailnya"
+            : "Click any planet to zoom in and explore its details"}
+      </p>
     </section>
   );
 }

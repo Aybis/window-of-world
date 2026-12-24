@@ -1,5 +1,6 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import type { CardId, Seed, UseCategory } from '@/app/plants/data/types';
+import { SEEDS_UI_ID } from '@/app/plants/data/seeds-id';
 import { useAtlas } from '@/app/plants/state/useAtlas';
 import { gsap, dur, EASE, prefersReducedMotion } from '@/app/plants/lib/motion';
 import {
@@ -148,8 +149,9 @@ const PlateLabel = ({ children }: { children: ReactNode }) => (
  * → what stores the food → what the embryo is → how it germinates → where the
  * crop grows → why it matters.
  */
-export function EducationalGrid({ seed }: { seed: Seed }) {
+export function EducationalGrid({ seed, localeCode = 'en' }: { seed: Seed; localeCode?: string }) {
   const ref = useRef<HTMLDivElement>(null);
+  const isId = localeCode === 'id';
 
   useEffect(() => {
     const element = ref.current;
@@ -174,7 +176,7 @@ export function EducationalGrid({ seed }: { seed: Seed }) {
     >
       <Card
         id="seedType"
-        title="Seed Type"
+        title={isId ? SEEDS_UI_ID.seedType : 'Seed Type'}
         Icon={IconLeaf}
         body={seed.seedType.body}
         illustration={seed.seedType.illustration}
@@ -187,7 +189,7 @@ export function EducationalGrid({ seed }: { seed: Seed }) {
 
       <Card
         id="storageTissue"
-        title="Storage Tissue"
+        title={isId ? SEEDS_UI_ID.storageTissue : 'Storage Tissue'}
         Icon={IconBowl}
         body={seed.storageTissue.body}
         illustration={seed.storageTissue.illustration}
@@ -200,7 +202,7 @@ export function EducationalGrid({ seed }: { seed: Seed }) {
 
       <Card
         id="embryoParts"
-        title="Embryo Parts"
+        title={isId ? SEEDS_UI_ID.embryoParts : 'Embryo Parts'}
         Icon={IconEmbryo}
         body={seed.embryoParts.body}
         illustration={seed.embryoParts.illustration}
@@ -222,7 +224,7 @@ export function EducationalGrid({ seed }: { seed: Seed }) {
 
       <Card
         id="germination"
-        title="Germination"
+        title={isId ? SEEDS_UI_ID.germination : 'Germination'}
         Icon={IconGermination}
         body={seed.germination.body}
         illustration={seed.germination.illustration}
@@ -254,7 +256,7 @@ export function EducationalGrid({ seed }: { seed: Seed }) {
 
       <Card
         id="distribution"
-        title="Where It Grows"
+        title={isId ? SEEDS_UI_ID.whereItGrows : 'Where It Grows'}
         Icon={IconGlobe}
         body={seed.distribution.body}
         illustration={seed.distribution.illustration}
@@ -271,7 +273,7 @@ export function EducationalGrid({ seed }: { seed: Seed }) {
 
       <Card
         id="uses"
-        title="Uses & Importance"
+        title={isId ? SEEDS_UI_ID.usesImportance : 'Uses & Importance'}
         Icon={IconUses}
         body={seed.uses.body}
         illustration={seed.uses.illustration}

@@ -9,7 +9,7 @@ export function AtlasNav({ lang, locale, path = "" }: { lang: AtlasLang; locale:
       <Link href={`/${locale}/atlas`} className="bv-brand">
         <span aria-hidden>◎</span> {ui.navAtlas}
       </Link>
-      <Link href={`/${locale}`}>{ui.navWorlds}</Link>
+      <Link href={`/${locale}?open=1`}>{ui.navWorlds}</Link>
       <span className="bv-lang">
         <Link href={`/en${path}`} aria-current={lang === "en" ? "true" : undefined}>EN</Link>
         <Link href={`/id${path}`} aria-current={lang === "id" ? "true" : undefined}>ID</Link>

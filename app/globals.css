@@ -464,7 +464,7 @@ body.font-unified-sans {
 .action-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 9px; }
 .action-grid button { min-height: 36px; border: 1px solid #c9b3df; border-radius: 9px; background: rgba(255,255,255,.18); display: flex; gap: 8px; align-items: center; justify-content: center; color: #8062b6; cursor: pointer; font-size: 10px; }
 .action-grid button:nth-child(2) { border-color: #bdcfaa; color: #789067; }
-.action-grid button:last-child { grid-column: 1/-1; border-color: #b9c6e3; color: #6e88bd; }
+.action-grid button:nth-child(3):last-child { grid-column: 1/-1; border-color: #b9c6e3; color: #6e88bd; }
 .action-grid button.active { background: rgba(111,137,192,.1); box-shadow: inset 0 0 0 1px #8ca2d0; }
 
 .learning-cards {
@@ -1187,9 +1187,12 @@ button.organ-card-image:focus-visible { outline: 2px solid #8b6fc4; outline-offs
   .learning-cards { grid-template-columns: repeat(3, 1fr); --art-max: 300px; }
 }
 
-@media (max-width: 1040px) {
+@media (max-width: 1220px) {
   .main-nav button span { display: none; }
   .main-nav button { padding: 9px; }
+}
+
+@media (max-width: 1040px) {
   .workspace { grid-template-columns: var(--list-width, 210px) minmax(0,1fr); height: 690px; }
   .info-panel { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1.2fr; gap: 12px 22px; max-height: none; }
   .info-panel .description, .info-panel .rule, .info-panel h2, .key-facts, .medical-note { grid-column: 2; }
@@ -1200,12 +1203,18 @@ button.organ-card-image:focus-visible { outline: 2px solid #8b6fc4; outline-offs
 }
 
 @media (max-width: 760px) {
-  .app-shell { padding: 10px 10px 84px; overflow-x: hidden; }
-  .topbar { min-height: 54px; gap: 6px; justify-content: space-between; }
-  .topbar-left { flex: 1 1 auto; }
+  .app-shell { padding: 10px 10px 44px; overflow-x: hidden; }
+  .topbar { min-height: 52px; gap: 6px; justify-content: space-between; }
+  .topbar-left { flex: 1 1 auto; min-width: 0; gap: 7px; }
+  .hub-back-pill { padding: 7px 9px; }
+  .hub-back-pill span { display: none; }
   .subject-switcher { display: none; }
-  .brand strong { font-size: 19px; }
+  .brand { min-width: 0; flex: 1 1 auto; overflow: hidden; }
+  .brand strong { font-size: 17px; overflow: hidden; text-overflow: ellipsis; }
+  .language-current { display: none; }
+  .language-switcher { padding: 0 9px; flex: none; }
   .main-nav { display: none; }
+  .profile { flex: none; }
   .profile span { width: 34px; height: 34px; }
   .mobile-library-trigger { display: flex; }
   .workspace { display: block; margin-top: 8px; height: auto; min-height: 0; }
@@ -1627,15 +1636,19 @@ button.organ-card-image:focus-visible { outline: 2px solid #8b6fc4; outline-offs
 .solar-heading {top:25px;left:27px;display:grid;gap:4px;pointer-events:none}
 .solar-heading strong {font: 500 clamp(25px,2.4vw,38px)/1.1 var(--font-serif),serif;letter-spacing:-.03em}
 .solar-heading small {font-size:11px;color:#d7c5b3}
-.solar-controls {top:21px;right:20px;display:flex;gap:7px}
-.solar-controls button,.solar-enter {display:flex;align-items:center;justify-content:center;background:#161211aa;backdrop-filter:blur(14px);border:1px solid #fff3cc50;border-radius:30px;color:inherit;}
+.solar-controls {top:21px;right:20px;display:flex;gap:7px;align-items:center}
+.solar-controls button,.solar-enter {display:flex;align-items:center;justify-content:center;background:#161211cc;backdrop-filter:blur(14px);border:1px solid #fff3cc50;border-radius:30px;color:inherit;cursor:pointer;transition:transform .16s ease, border-color .16s ease, background-color .16s ease}
 .solar-controls button {width:38px;height:38px}
-.solar-enter {bottom:58px;left:50%;transform:translateX(-50%);padding:9px 20px;gap:15px;white-space:nowrap;font-size:14px}
-.solar-enter span {font-size:20px;color:#ffcf90}
-.solar-system>p {width:100%;text-align:center;bottom:25px;pointer-events:none;font-size:12px;color:#ebdcd1;margin:0}
+.solar-controls button.solar-back-btn {width:auto;height:38px;padding:0 14px;gap:6px;font-size:12.5px;font-weight:700;background:#245044dd;border-color:#f2d28b88;color:#fffdf8}
+.solar-controls button.solar-back-btn:hover {background:#2d6556}
+.solar-enter {bottom:54px;left:50%;transform:translateX(-50%);padding:9px 20px;gap:10px;white-space:nowrap;font-size:13.5px;font-weight:700}
+.solar-enter:hover {transform:translateX(-50%) translateY(-2px)}
+.solar-enter span {font-size:18px;color:#ffcf90}
+.solar-system>p {width:100%;text-align:center;bottom:20px;pointer-events:none;font-size:12px;color:#ebdcd1;margin:0;padding:0 12px}
 .solar-system button:hover,.solar-system button:focus-visible {border-color:#ffde9d;}
-.orbit-target {position:absolute;left:0;top:0;z-index:2;display:block;border-radius:100%;padding:0;border:1px solid transparent;background:none;cursor:pointer}
-.orbit-target span {position:absolute;left:50%;transform:translateX(-50%);top:calc(100% + 7px);border-radius:20px;padding:4px 10px;background:#110e0cce;color:#fff7eb;font-size:12px;white-space:nowrap;pointer-events:none}
+.orbit-target {position:absolute;left:0;top:0;z-index:2;display:block;border-radius:100%;padding:0;border:1px solid transparent;background:none;cursor:pointer;transition:border-color .2s ease}
+.orbit-target:hover,.orbit-target.active {border-color:rgba(255,222,157,.45)}
+.orbit-target span {position:absolute;left:50%;transform:translateX(-50%);top:calc(100% + 7px);border-radius:20px;padding:4px 10px;background:#110e0cce;color:#fff7eb;font-size:12px;font-weight:700;white-space:nowrap;pointer-events:none}
 @media (max-width:600px){
   .solar-heading {top:18px;left:16px}
   .solar-heading small {font-size:10px}
@@ -1955,5 +1968,498 @@ button.organ-card-image:focus-visible { outline: 2px solid #8b6fc4; outline-offs
   .book-page-pill {
     font-size: 12px;
     padding: 5px 10px;
+  }
+}
+
+/* ==========================================================================
+ * UNIFIED BOOK PAGE STRIP (TOP) + 2-PAGE OPEN BOOK SPREAD + 3D PAGE FLIP
+ * Shared identically across ALL categories (Anatomy, Animals, Plants, Seeds,
+ * Astronomy, Oceans, Night Life, Animals of the World, Geography Atlas)
+ * ======================================================================== */
+
+.book-page-strip {
+  margin-bottom: 11px;
+  padding: 10px 12px;
+  border-radius: 18px;
+  background: rgba(255, 252, 245, 0.96);
+  border: 1px solid rgba(117, 90, 62, 0.22);
+  box-shadow: 0 4px 14px rgba(45, 28, 12, 0.1);
+}
+
+.book-strip-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 9px;
+}
+
+.book-strip-heading {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.book-strip-heading strong {
+  font-family: var(--font-serif), Georgia, serif;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #213c34;
+}
+
+.book-strip-count {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #f2e7d2;
+  color: #6b5640;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.book-strip-controls {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: nowrap;
+}
+
+.book-strip-select {
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #fffdf8;
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.book-strip-search {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #fffdf8;
+  color: var(--muted);
+  width: 190px;
+  flex: 0 1 190px;
+}
+
+.book-strip-search input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.book-strip-clear {
+  width: 18px;
+  height: 18px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(117, 90, 62, 0.12);
+  color: var(--muted);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.book-strip-saved {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 32px;
+  padding: 0 11px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #fffdf8;
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.book-strip-saved.active {
+  background: #d86852;
+  border-color: #d86852;
+  color: #fffdf8;
+}
+
+.book-strip-rail-wrap {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr) 30px;
+  align-items: center;
+  gap: 6px;
+}
+
+.book-strip-arrow {
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: #fffdf8;
+  color: var(--ink);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  flex: none;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.book-strip-arrow:hover {
+  background: #f5ebd8;
+  border-color: var(--book-cover, #245044);
+}
+
+.book-strip-rail {
+  display: flex;
+  align-items: stretch;
+  gap: 7px;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  padding: 2px 2px 4px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(117, 90, 62, 0.3) transparent;
+}
+
+.book-strip-tab {
+  flex: none;
+  scroll-snap-align: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px 5px 6px;
+  border: 1.5px solid rgba(117, 90, 62, 0.18);
+  border-radius: 999px;
+  background: #fffdf8;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.16s ease, border-color 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.book-strip-tab:hover {
+  transform: translateY(-1px);
+  border-color: var(--tab-accent, #245044);
+  background: #fff9ec;
+}
+
+.book-strip-tab.active {
+  background: color-mix(in srgb, var(--tab-accent, #245044) 14%, #fffdf8);
+  border-color: var(--tab-accent, #245044);
+  box-shadow: 0 5px 14px color-mix(in srgb, var(--tab-accent, #245044) 22%, transparent);
+}
+
+.book-strip-thumb {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ffffff, #f6ebd7);
+  border: 1px solid rgba(117, 90, 62, 0.16);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  flex: none;
+  padding: 2px;
+}
+
+.book-strip-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+}
+
+.book-strip-thumb.dark {
+  background: #141a33;
+  padding: 0;
+}
+
+.book-strip-thumb.dark img {
+  object-fit: cover;
+  mix-blend-mode: normal;
+}
+
+.book-strip-emoji {
+  font-size: 18px;
+  line-height: 1;
+}
+
+.book-strip-meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  max-width: 150px;
+}
+
+.book-strip-meta small {
+  font-size: 9.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--tab-accent, #7b6e61);
+  line-height: 1.1;
+}
+
+.book-strip-meta b {
+  font-family: var(--font-serif), Georgia, serif;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--ink);
+  line-height: 1.2;
+}
+
+/* Pure 2-Page Open Book Spread (Left Visual Page | Right Story Page) */
+.book-spread-2col {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(320px, 0.85fr);
+  gap: 0;
+  height: min(690px, calc(100vh - 235px));
+  min-height: 540px;
+  border-radius: 20px;
+  overflow: hidden;
+  background: #fffdf8;
+  box-shadow:
+    0 4px 0 #e6d7be,
+    0 8px 0 #d5c1a1,
+    0 14px 30px rgba(34, 21, 10, 0.24);
+  perspective: 1600px;
+}
+
+.book-spread-2col > .viewer-shell,
+.book-spread-2col > .book-left-page {
+  height: 100%;
+  min-height: 0;
+  border: 0;
+  border-right: 1px solid rgba(117, 90, 62, 0.18);
+  border-radius: 20px 0 0 20px;
+  box-shadow: inset -24px 0 34px -22px rgba(74, 48, 22, 0.22);
+}
+
+.book-spread-2col > .info-panel.book-story-page,
+.book-spread-2col > .book-right-page {
+  height: 100%;
+  min-height: 0;
+  border: 0;
+  border-radius: 0 20px 20px 0;
+  box-shadow: inset 22px 0 32px -22px rgba(74, 48, 22, 0.2);
+}
+
+/* 3D Directional Page-Flip Animation */
+.book-story-page[data-turn="next"],
+.book-right-page[data-turn="next"] {
+  transform-origin: left center;
+  animation: page-turn-next 0.44s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.book-story-page[data-turn="prev"],
+.book-right-page[data-turn="prev"] {
+  transform-origin: left center;
+  animation: page-turn-prev 0.44s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes page-turn-next {
+  from {
+    opacity: 0.25;
+    transform: perspective(1200px) rotateY(-22deg);
+  }
+  to {
+    opacity: 1;
+    transform: perspective(1200px) rotateY(0deg);
+  }
+}
+
+@keyframes page-turn-prev {
+  from {
+    opacity: 0.25;
+    transform: perspective(1200px) rotateY(18deg);
+  }
+  to {
+    opacity: 1;
+    transform: perspective(1200px) rotateY(0deg);
+  }
+}
+
+/* Illustrated Left/Right Pages for Animals of the World & Geography Book */
+.book-left-page {
+  position: relative;
+  padding: 24px 28px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background:
+    radial-gradient(circle at 50% 44%, #ffffff, #f8efe0 78%),
+    #fffdf8;
+  overflow: hidden;
+}
+
+.book-right-page {
+  padding: 24px 28px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  background:
+    linear-gradient(90deg, rgba(84, 54, 28, 0.09) 0%, rgba(84, 54, 28, 0.02) 18px, transparent 36px),
+    linear-gradient(180deg, #fffdf8 0%, #fbf5e7 100%);
+}
+
+.book-animal-stage-art {
+  width: min(100%, 420px);
+  max-height: 410px;
+  aspect-ratio: 1;
+  border-radius: 22px;
+  background: radial-gradient(circle at 50% 42%, #ffffff 35%, #f5ebd7 100%);
+  border: 1.5px dashed rgba(117, 90, 62, 0.22);
+  display: grid;
+  place-items: center;
+  padding: 18px;
+  overflow: hidden;
+  box-shadow: inset 0 2px 12px rgba(84, 58, 28, 0.06);
+}
+
+.book-animal-stage-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+  animation: card-art-in 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.book-animal-stage-emoji {
+  font-size: 132px;
+  line-height: 1;
+}
+
+.book-spread-seeds .book-left-page,
+.book-spread-seeds .book-right-page {
+  padding: 0;
+  align-items: stretch;
+  justify-content: stretch;
+  display: flex;
+  flex-direction: column;
+}
+
+.book-spread-seeds .panel {
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  height: 100% !important;
+  width: 100% !important;
+}
+
+.book-atlas-left {
+  padding: 16px 20px;
+  justify-content: flex-start;
+  overflow-y: auto;
+}
+
+.book-atlas-left .bv-theatre {
+  margin-top: 4px;
+}
+
+.book-atlas-left .bv-globe-stage {
+  height: 410px;
+}
+
+.book-atlas-left .bv-float {
+  position: static;
+  width: 100%;
+  max-width: none;
+  margin-top: 10px;
+  padding: 14px 16px;
+}
+
+.book-atlas-left .bv-float-side {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 14px;
+}
+
+.book-view-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 32px;
+  padding: 0 11px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #fffdf8;
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.book-view-toggle.active {
+  background: #245044;
+  border-color: #245044;
+  color: #fffdf8;
+}
+
+@media (max-width: 1020px) {
+  .book-spread-2col {
+    grid-template-columns: 1fr;
+    height: auto;
+    min-height: 0;
+  }
+
+  .book-spread-2col > .viewer-shell,
+  .book-spread-2col > .book-left-page {
+    height: min(62vh, 520px);
+    min-height: 400px;
+    border-right: 0;
+    border-bottom: 1px solid rgba(117, 90, 62, 0.18);
+    border-radius: 20px 20px 0 0;
+    box-shadow: inset 0 -16px 24px -18px rgba(74, 48, 22, 0.18);
+  }
+
+  .book-spread-2col > .info-panel.book-story-page,
+  .book-spread-2col > .book-right-page {
+    height: auto;
+    border-radius: 0 0 20px 20px;
+    box-shadow: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .book-page-strip {
+    padding: 8px 8px;
+    border-radius: 14px;
+  }
+
+  .book-strip-controls {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+
+  .book-strip-arrow {
+    display: none;
+  }
+
+  .book-strip-rail-wrap {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .book-strip-search {
+    width: 100%;
+    flex: 1 1 160px;
+  }
+
+  .book-left-page,
+  .book-right-page {
+    padding: 18px 16px;
   }
 }

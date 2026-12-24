@@ -8,27 +8,21 @@ import {
   Activity,
   ArrowLeft,
   ArrowRight,
-  BookOpen,
   Bookmark,
   BrainCircuit,
-  ChevronDown,
   CircleHelp,
-  Compass,
   Droplets,
   FileText,
   Globe,
   Heart,
-  LibraryBig,
   MapPin,
   Microscope,
   NotebookPen,
   Play,
   Ruler,
   Scale,
-  Search,
   Share2,
   Sparkles,
-  Sprout,
   Stethoscope,
   Wheat,
   X,
@@ -36,11 +30,11 @@ import {
 } from "lucide-react";
 import { OrganViewer } from "./OrganViewer";
 import { BookPageNav } from "./BookPageNav";
+import { BookPageStrip, type BookPageStripItem } from "./BookPageStrip";
 import { ReadAloudButton } from "./ReadAloudButton";
 import { getWorldUi } from "../i18n/worlds";
 import type { OrganId } from "../lib/anatomy-data";
 import type { LocaleConfig } from "../i18n/config";
-import { locales } from "../i18n/config";
 import { buildOrgans, indexOrgans, type Organ } from "../i18n/merge";
 import { format, type Dictionary, type UiDictionary } from "../i18n/types";
 import { useAppDispatch, useAppSelector } from "../store/hooks";
@@ -102,35 +96,19 @@ function Measure({ children }: { children: string }) {
 }
 
 /**
- * Switches language by swapping the leading path segment, so the current
- * document is preserved rather than bouncing through the root redirect.
- *
- * The native <select> is stretched transparently over the whole pill rather
- * than sitting inline. A <label> only *focuses* a select when clicked — it does
- * not open it — so anything outside the select's own box (the globe, the
- * chevron, the padding) would otherwise be a dead zone. Overlaying it means a
- * click anywhere on the control opens the picker, while the visible row
- * underneath stays fully styleable.
+ * Clean EN | ID language toggle matching every other book in Window of the World.
  */
-function LanguageSwitcher({ locale, t }: { locale: LocaleConfig; t: UiDictionary }) {
+function LanguageSwitcher({ locale, organId }: { locale: LocaleConfig; organId: OrganId }) {
+  const isId = locale.code === "id";
+  const query = `?organ=${organId}`;
   return (
-    <div className="language-switcher" title={t.language.label}>
-      <Globe size={16} aria-hidden />
-      <span className="language-current">{locale.nativeName}</span>
-      <ChevronDown size={14} aria-hidden />
-      <select
-        aria-label={t.language.choose}
-        value={locale.code}
-        onChange={(event) => {
-          window.location.pathname = `/${event.target.value}/anatomy`;
-        }}
-      >
-        {locales.map((entry) => (
-          <option key={entry.code} value={entry.code} lang={entry.code}>
-            {entry.nativeName}
-          </option>
-        ))}
-      </select>
+    <div className="lang-toggle" role="group" aria-label={isId ? "Bahasa" : "Language"}>
+      <Link href={`/en/anatomy${query}`} className={!isId ? "active" : ""}>
+        EN
+      </Link>
+      <Link href={`/id/anatomy${query}`} className={isId ? "active" : ""}>
+        ID
+      </Link>
     </div>
   );
 }
@@ -156,9 +134,9 @@ export function AnatomyApp({
   const [compare, setCompare] = useState(false);
   const [modal, setModal] = useState<Modal>(null);
   const [query, setQuery] = useState("");
-  const [mobileLibrary, setMobileLibrary] = useState(false);
   const [quizActive, setQuizActive] = useState(false);
   const [savedOnly, setSavedOnly] = useState(false);
+  const [turnDir, setTurnDir] = useState<"next" | "prev">("next");
 
   const rawSavedIds = useAppSelector((s) => s.study.bookmarksByRealm.anatomy ?? EMPTY_SAVED);
   const rawNotesByOrgan = useAppSelector((s) => s.study.notesByRealm.anatomy ?? EMPTY_NOTES);
@@ -216,7 +194,9 @@ export function AnatomyApp({
     );
   }, [organId]);
 
-  const selectOrgan = (id: OrganId) => {
+  const selectOrgan = (id: OrganId, explicitDir?: "next" | "prev") => {
+    const nextIdx = organs.findIndex((item) => item.id === id);
+    setTurnDir(explicitDir ?? (nextIdx >= 0 && nextIdx < currentIndex ? "prev" : "next"));
     if (organById[id].illustrated) {
       ["organ", "microscopic", "compare", "location"].forEach((asset) => {
         const image = new Image();
@@ -224,10 +204,39 @@ export function AnatomyApp({
       });
     }
     setOrganId(id);
-    setMobileLibrary(false);
     setCompare(false);
     setQuizActive(false);
   };
+
+  useEffect(() => {
+    const onPageTurn = (e: KeyboardEvent) => {
+      if (modal || quizActive) return;
+      const target = e.target as HTMLElement | null;
+      if (target?.matches("input, textarea, select, [contenteditable='true']")) return;
+      if (document.querySelector("dialog[open]")) return;
+      if (e.key === "ArrowLeft" && prevOrgan) {
+        selectOrgan(prevOrgan.id, "prev");
+      } else if (e.key === "ArrowRight" && nextOrgan) {
+        selectOrgan(nextOrgan.id, "next");
+      }
+    };
+    window.addEventListener("keydown", onPageTurn);
+    return () => window.removeEventListener("keydown", onPageTurn);
+  });
+
+  const stripItems = useMemo<BookPageStripItem[]>(
+    () =>
+      filteredOrgans.map((item) => ({
+        id: item.id,
+        label: item.name,
+        sublabel: item.system,
+        imageUrl: item.illustrated ? `/anatomy/${item.id}/thumb.webp` : undefined,
+        emoji: item.icon,
+        accent: item.accent,
+        saved: savedIds.includes(item.id),
+      })),
+    [filteredOrgans, savedIds],
+  );
 
   // Warms the model in the HTTP cache while the pointer is still travelling,
   // so the switch usually renders without a visible loading pass.
@@ -241,136 +250,53 @@ export function AnatomyApp({
     <main className="app-shell">
       <header className="topbar">
         <div className="topbar-left">
-          <Link href={`/${locale.code}`} className="hub-back-pill" title={bookUi.allWorlds}>
+          <Link href={`/${locale.code}?open=1`} className="hub-back-pill" title={bookUi.allWorlds}>
             <ArrowLeft size={14} aria-hidden />
             <span>{bookUi.allWorlds}</span>
           </Link>
           <button className="brand" type="button" onClick={() => selectOrgan("heart")} aria-label={t.brand.home}>
-            <strong>Human Anatomy</strong>
-            <em>{t.brand.tagline}</em>
+            <strong style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
+              <Heart size={20} style={{ color: organ.accent }} aria-hidden />
+              {locale.code === "id" ? "Anatomi Manusia" : "Human Anatomy"}
+            </strong>
           </button>
-          <div className="subject-switcher" role="group" aria-label="Lesson subject">
-            <span className="subject-pill active" aria-current="page">
-              <Heart size={13} fill="currentColor" aria-hidden /> Human
-            </span>
-            <Link href={`/${locale.code}/seeds`} className="subject-pill">
-              <Wheat size={14} aria-hidden /> Seeds
-            </Link>
-            <Link href={`/${locale.code}/plants`} className="subject-pill">
-              <Sprout size={14} aria-hidden /> Plants
-            </Link>
-          </div>
         </div>
-        <nav className="main-nav" aria-label="Primary navigation">
-          <button
-            type="button"
-            className={modal === null ? "active" : ""}
-            onClick={() => { setModal(null); setQuizActive(false); }}
-          >
-            <Compass size={17} /> <span>{t.nav.explore}</span>
-          </button>
-          <button
-            type="button"
-            className={modal === "systems" || modal === "system" ? "active" : ""}
-            onClick={() => setModal("systems")}
-          >
-            <BrainCircuit size={17} /> <span>{t.nav.systems}</span>
-          </button>
-          <button
-            type="button"
-            className={modal === "lesson" ? "active" : ""}
-            onClick={() => setModal("lesson")}
-          >
-            <BookOpen size={17} /> <span>{t.nav.lessons}</span>
-          </button>
-          <button
-            type="button"
-            className={modal === "library" ? "active" : ""}
-            onClick={() => setModal("library")}
-          >
-            <LibraryBig size={17} /> <span>{t.nav.library}</span>
-          </button>
-          <button
-            type="button"
-            className={modal === "notes" ? "active" : ""}
-            onClick={() => setModal("notes")}
-          >
-            <NotebookPen size={17} /> <span>{t.nav.notes}</span>
-          </button>
-        </nav>
-        <label className="search-box">
-          <Search size={17} />
-          <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder={t.search.placeholder} />
-        </label>
-        <LanguageSwitcher locale={locale} t={t} />
-        <button
-          type="button"
-          className={`profile ${modal === "profile" ? "active" : ""}`}
-          onClick={() => setModal(modal === "profile" ? null : "profile")}
-          aria-label={t.profile.open}
-          aria-expanded={modal === "profile"}
-        >
-          <span>MA</span><ChevronDown size={15} />
-        </button>
-        <button className="mobile-library-trigger" onClick={() => setMobileLibrary(true)} aria-label={t.library.open}><LibraryBig size={20} /></button>
+
+        <div style={{ marginInlineStart: "auto" }}>
+          <LanguageSwitcher locale={locale} organId={organ.id} />
+        </div>
       </header>
 
       <div className="book-workspace-frame" style={{ "--book-cover": organ.accent } as React.CSSProperties}>
-      <div className="workspace">
-        <aside className={`organ-library ${mobileLibrary ? "open" : ""}`}>
-          <div className="panel-heading">
-            <span>{t.library.title}</span>
-            <button aria-label={t.library.close} className="mobile-close" onClick={() => setMobileLibrary(false)}><X size={17} /></button>
-            <button
-              type="button"
-              className={`saved-toggle ${savedOnly ? "active" : ""}`}
-              onClick={() => setSavedOnly((value) => !value)}
-              aria-label={t.library.saved}
-              aria-pressed={savedOnly}
-              title={t.library.saved}
-            >
-              <Bookmark size={17} fill={savedOnly ? "currentColor" : "none"} />
-            </button>
-          </div>
-          <div className="organ-list">
-            {filteredOrgans.map((item) => (
-              <button
-                type="button"
-                key={item.id}
-                className={`organ-item ${organId === item.id ? "active" : ""}`}
-                onClick={() => selectOrgan(item.id)}
-                onPointerEnter={() => prefetchOrgan(item.id)}
-                onFocus={() => prefetchOrgan(item.id)}
-                style={{ "--item-accent": item.accent } as React.CSSProperties}
-              >
-                <span className="organ-glyph">
-                  <OrganArt organ={item} asset="thumb" alt="" size={47} />
-                </span>
-                <span><b>{item.name}</b><small>{item.system}</small></span>
-                {savedIds.includes(item.id) && <Heart className="favorite" size={14} fill="currentColor" />}
-              </button>
-            ))}
-          </div>
-          <button className="view-all" onClick={() => { setQuery(""); setSavedOnly(false); }}>{t.library.viewAll} <ArrowRight size={14} /></button>
-          <blockquote>
-            <Sparkles size={18} />
-            <p>{t.library.quoteLine1}<br />{t.library.quoteLine2}</p>
-            <em>{t.library.quoteSign}</em>
-          </blockquote>
-        </aside>
-
-        <OrganViewer
-          organ={organ}
-          t={t}
-          autoRotate={autoRotate}
-          onAutoRotate={setAutoRotate}
-          compare={compare}
-          onCompare={() => setCompare(!compare)}
-          quizActive={quizActive}
-          onQuizExit={() => setQuizActive(false)}
+        <BookPageStrip
+          items={stripItems}
+          activeId={organ.id}
+          onSelect={(id) => selectOrgan(id as OrganId)}
+          onPrefetch={(id) => prefetchOrgan(id as OrganId)}
+          title={bookUi.allPagesInChapter}
+          totalCount={organs.length}
+          pageLabel={bookUi.pageLabel}
+          searchQuery={query}
+          onSearchChange={setQuery}
+          searchPlaceholder={t.search.placeholder}
+          savedOnly={savedOnly}
+          onToggleSavedOnly={() => setSavedOnly((v) => !v)}
+          savedLabel={t.library.saved}
         />
 
-        <aside className="info-panel book-story-page" ref={contentRef}>
+        <div className="book-spread-2col">
+          <OrganViewer
+            organ={organ}
+            t={t}
+            autoRotate={autoRotate}
+            onAutoRotate={setAutoRotate}
+            compare={compare}
+            onCompare={() => setCompare(!compare)}
+            quizActive={quizActive}
+            onQuizExit={() => setQuizActive(false)}
+          />
+
+          <aside className="info-panel book-story-page" ref={contentRef} key={organ.id} data-turn={turnDir}>
           <div className="info-kicker" data-reveal>
             <span className="info-kicker-label"><Heart size={13} fill="currentColor" /> {format(t.info.kicker, { organ: organ.name })}</span>
             <div className="book-kicker-actions">
@@ -391,9 +317,6 @@ export function AnatomyApp({
           </div>
           <div className="info-title-row" data-reveal>
             <div><h1>{organ.name}</h1><em>{organ.poetic}</em></div>
-            <span className="specimen-stamp">
-              <OrganArt organ={organ} asset="organ" alt="" size={92} />
-            </span>
           </div>
           <div className="book-audio-strip" data-reveal>
             <ReadAloudButton
@@ -420,6 +343,7 @@ export function AnatomyApp({
           <div className="action-grid" data-reveal>
             <button onClick={() => setModal("animation")}><Play size={15} /> {t.info.animate}</button>
             <button onClick={() => { setQuizActive(true); setModal(null); }}><CircleHelp size={15} /> {t.info.quiz}</button>
+            <button onClick={() => setModal("notes")}><NotebookPen size={15} /> {t.nav.notes}</button>
             <button onClick={() => setCompare(!compare)} className={compare ? "active" : ""}><Share2 size={15} /> {t.info.compare}</button>
           </div>
         </aside>
@@ -434,8 +358,8 @@ export function AnatomyApp({
         ofLabel={bookUi.pageOf}
         prevLabel={bookUi.prevPage}
         nextLabel={bookUi.nextPage}
-        onPrev={() => prevOrgan && selectOrgan(prevOrgan.id)}
-        onNext={() => nextOrgan && selectOrgan(nextOrgan.id)}
+        onPrev={() => prevOrgan && selectOrgan(prevOrgan.id, "prev")}
+        onNext={() => nextOrgan && selectOrgan(nextOrgan.id, "next")}
       />
       </div>
 
@@ -520,7 +444,6 @@ export function AnatomyApp({
           onClose={() => setModal(null)}
         />
       )}
-      {mobileLibrary && <button className="drawer-backdrop" aria-label={t.library.close} onClick={() => setMobileLibrary(false)} />}
       <LessonDock realm="anatomy" slug={organ.id} name={organ.name} locale={locale.code} />
     </main>
   );
@@ -755,22 +678,22 @@ function LearningModal({
             {type === "lesson" && (
               <div className="lesson-track-switch">
                 <div className="lesson-track-current">
-                  <span>Human Anatomy</span>
+                  <span>{localeCode === "id" ? "Anatomi Manusia" : "Human Anatomy"}</span>
                   <strong>{organ.name} ({organ.scientificName})</strong>
                 </div>
                 <Link href={`/${localeCode}/seeds`} className="lesson-track-link" onClick={onClose}>
                   <span className="lesson-track-badge"><Wheat size={16} aria-hidden /></span>
                   <span>
-                    <strong>Seeds &amp; Crop Science</strong>
-                    <small>8 staple crops &amp; germination in 3D</small>
+                    <strong>{localeCode === "id" ? "Biji & Sayuran" : "Seeds & Vegetables"}</strong>
+                    <small>{localeCode === "id" ? "8 tanaman pangan & sayuran dalam 3D" : "8 staple crops & germination in 3D"}</small>
                   </span>
                   <ArrowRight size={15} aria-hidden />
                 </Link>
-                <Link href={`/${localeCode}`} className="lesson-track-link" onClick={onClose}>
+                <Link href={`/${localeCode}?open=1`} className="lesson-track-link" onClick={onClose}>
                   <span className="lesson-track-badge"><Globe size={16} aria-hidden /></span>
                   <span>
-                    <strong>Explore All 11 Worlds</strong>
-                    <small>Plants, Planets, Astrology, Sea &amp; Night Life</small>
+                    <strong>{localeCode === "id" ? "Jelajahi Semua Buku" : "Explore All Books"}</strong>
+                    <small>{localeCode === "id" ? "Hewan, Tumbuhan, Planet, Laut & Geografi" : "Animals, Plants, Planets, Ocean & Geography"}</small>
                   </span>
                   <ArrowRight size={15} aria-hidden />
                 </Link>

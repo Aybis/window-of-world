@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ArrowLeft, PawPrint } from "lucide-react";
 import { animalSlug } from "@/db/animals";
 import { getAnimals } from "@/db/animals/queries";
 import { SEED_SPECIMENS } from "@/db/seed-data";
@@ -13,14 +14,14 @@ export const dynamic = "force-dynamic";
 
 const COPY = {
   en: {
-    title: "Animals of the world",
-    support: "Meet them by continent and ocean, from orangutans to blue whales.",
+    title: "Animals of the World",
+    support: "Meet 94 animals by continent and ocean, from giant pandas to blue whales.",
     home: "Bookshelf",
     sources: "Conservation status follows the IUCN Red List, mostly as recorded on Wikidata. It can change, so check iucnredlist.org for the latest.",
   },
   id: {
-    title: "Hewan di seluruh dunia",
-    support: "Kenali mereka menurut benua dan samudra, dari orangutan sampai paus biru.",
+    title: "Hewan Dunia",
+    support: "Kenali 94 hewan menurut benua dan samudra, dari panda raksasa sampai paus biru.",
     home: "Rak Buku",
     sources: "Status konservasi mengikuti Daftar Merah IUCN, sebagian besar seperti tercatat di Wikidata. Status bisa berubah, jadi cek iucnredlist.org untuk yang terbaru.",
   },
@@ -42,7 +43,6 @@ export default async function AnimalsPage({ params }: { params: Promise<{ locale
   const specimens = SEED_SPECIMENS.filter((s) => realms.includes(s.realmSlug));
   const pages: Record<string, string> = {};
   for (const animal of animals) {
-    // A subspecies page (Bengal tiger) or a split species (reticulated giraffe) still counts.
     const found = specimens.find((s) => {
       const key = animalSlug(s.scientificName);
       return key === animal.slug || key.startsWith(`${animal.slug}-`) ||
@@ -52,21 +52,30 @@ export default async function AnimalsPage({ params }: { params: Promise<{ locale
   }
 
   return (
-    <main className="bv">
-      <header className="bv-hero">
-        <div className="bv-rays" aria-hidden />
-        <nav className="bv-nav">
-          <Link href={`/${locale}`}>{copy.home}</Link>
-          <span className="bv-lang">
-            <Link href="/en/animals" aria-current={lang === "en" ? "true" : undefined}>EN</Link>
-            <Link href="/id/animals" aria-current={lang === "id" ? "true" : undefined}>ID</Link>
+    <main className="app-shell world-explorer">
+      <header className="topbar">
+        <div className="topbar-left">
+          <Link href={`/${locale}?open=1`} className="hub-back-pill" title={copy.home}>
+            <ArrowLeft size={14} aria-hidden />
+            <span>{copy.home}</span>
+          </Link>
+          <span className="brand" style={{ cursor: "default" }}>
+            <strong style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
+              <PawPrint size={20} style={{ color: "#b4632f" }} aria-hidden />
+              {copy.title}
+            </strong>
           </span>
-        </nav>
-        <h1>{copy.title}</h1>
-        <p>{copy.support}</p>
+        </div>
+
+        <div className="lang-toggle" style={{ marginInlineStart: "auto" }} role="group" aria-label="Language">
+          <Link href="/en/animals" className={lang === "en" ? "active" : ""}>EN</Link>
+          <Link href="/id/animals" className={lang === "id" ? "active" : ""}>ID</Link>
+        </div>
       </header>
+
       <AnimalList animals={animals} lang={lang} pages={pages} />
-      <footer className="bv-footer">{copy.sources}</footer>
+
+      <footer className="bv-footer" style={{ paddingTop: 28 }}>{copy.sources}</footer>
     </main>
   );
 }

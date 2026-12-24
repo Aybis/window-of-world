@@ -107,6 +107,7 @@ export function Globe({
   const tipRef = useRef<HTMLSpanElement>(null);
   const apiRef = useRef<{
     paint: () => void;
+    paintBase: () => void;
     turn: (lat: number, lon: number) => void;
     zoom: (step: number) => void;
   } | null>(null);
@@ -224,7 +225,7 @@ export function Globe({
       camera.position.z = THREE.MathUtils.clamp(camera.position.z - step, 2.3, 4.6);
       requestFrame();
     };
-    apiRef.current = { paint, turn, zoom };
+    apiRef.current = { paint, paintBase, turn, zoom };
     const initial = live.current.focus;
     if (initial) {
       turn(initial.lat, initial.lon);
@@ -393,6 +394,11 @@ export function Globe({
   useEffect(() => {
     apiRef.current?.paint();
   }, [selected]);
+
+  useEffect(() => {
+    apiRef.current?.paintBase();
+    apiRef.current?.paint();
+  }, [highlightRegion]);
 
   useEffect(() => {
     if (focus) apiRef.current?.turn(focus.lat, focus.lon);

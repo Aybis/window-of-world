@@ -1,8 +1,6 @@
-# vinext-starter
+# Window of the World
 
-A clean full-stack starter running on
-[vinext](https://github.com/cloudflare/vinext), with optional Cloudflare D1 and
-Drizzle support.
+Interactive 3D Natural Science, Wildlife, Geography, and Cosmos Atlas built with **Next.js 16**, **React 19**, **Three.js**, **Supabase**, and **Redux Toolkit**.
 
 ## Prerequisites
 
@@ -12,96 +10,32 @@ Drizzle support.
 
 ```bash
 npm install
+cp .env.example .env.local
+# Fill in NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
+# (and optional DATABASE_URL for Drizzle seeding & server-side bookmarks/notes)
 npm run dev
-npm run build
 ```
 
-This starter does not use `wrangler.jsonc`.
+## Architecture
 
-## Included Shape
+- **Frontend:** Next.js App Router (`app/[locale]/`) with English (`en`) and Indonesian (`id`) localization and interactive 3D scenes powered by Three.js & GSAP.
+- **State Management:** Redux Toolkit (`app/store/`) with typed hooks (`useAppDispatch`, `useAppSelector`) and four slices:
+  - `hub` — World Hub search, category filter, and directory modal state.
+  - `study` — Bookmarks, study notes, and per-realm sidebar preferences (syncing with `/api/bookmarks`, `/api/notes`, and `localStorage`).
+  - `preferences` — Explorer / Student / Teacher learning level across Geography Atlas and Specimen Lessons.
+  - `seeds` — 3D Seeds & Crop Science atlas viewer, annotations, and practice mode state.
+- **Database:** Supabase PostgreSQL (`db/`) with Drizzle schema (`db/schema.ts`), Row Level Security enabled on all `public` tables, and automatic read queries via `@supabase/supabase-js` (`db/supabase.ts`) or direct Postgres (`DATABASE_URL`).
 
-- edit site code under `app/`
-- `.openai/hosting.json` declares optional Sites D1 and R2 bindings
-- `vite.config.ts` simulates declared bindings for local development
-- `db/schema.ts` starts intentionally empty
-- `examples/d1/` contains an optional D1 example surface
-- `drizzle.config.ts` supports local migration generation when needed
+## Learning Content
 
-## Workspace Auth Headers
-
-OpenAI workspace sites can read the current user's email from
-`oai-authenticated-user-email`.
-
-SIWC-authenticated workspace sites may also receive
-`oai-authenticated-user-full-name` when the user's SIWC profile has a non-empty
-`name` claim. The full-name value is percent-encoded UTF-8 and is accompanied by
-`oai-authenticated-user-full-name-encoding: percent-encoded-utf-8`.
-
-Treat the full name as optional and fall back to email when it is absent:
-
-```tsx
-import { headers } from "next/headers";
-
-export default async function Home() {
-  const requestHeaders = await headers();
-  const email = requestHeaders.get("oai-authenticated-user-email");
-  const encodedFullName = requestHeaders.get("oai-authenticated-user-full-name");
-  const fullName =
-    encodedFullName &&
-    requestHeaders.get("oai-authenticated-user-full-name-encoding") ===
-      "percent-encoded-utf-8"
-      ? decodeURIComponent(encodedFullName)
-      : null;
-
-  const displayName = fullName ?? email;
-  // ...
-}
-```
-
-## Optional Dispatch-Owned ChatGPT Sign-In
-
-Import the ready-to-use helpers from `app/chatgpt-auth.ts` when the site needs
-optional or required ChatGPT sign-in:
-
-- Use `getChatGPTUser()` for optional signed-in UI.
-- Use `requireChatGPTUser(returnTo)` for server-rendered pages that should send
-  anonymous visitors through Sign in with ChatGPT.
-- Use `chatGPTSignInPath(returnTo)` and `chatGPTSignOutPath(returnTo)` for
-  browser links or actions.
-- Pass a same-origin relative `returnTo` path for the destination after sign-in
-  or sign-out. The helper validates and safely encodes it.
-- Mark protected pages with `export const dynamic = "force-dynamic"` because
-  they depend on per-request identity headers.
-
-Dispatch owns `/signin-with-chatgpt`, `/signout-with-chatgpt`, `/callback`, the
-OAuth cookies, and identity header injection. Do not implement app routes for
-those reserved paths. Routes that do not import and call the helper remain
-anonymous-compatible.
-
-SIWC establishes identity only; it does not prove workspace membership. Use the
-Sites hosting platform's access policy controls for workspace-wide restrictions,
-or enforce explicit server-side membership or allowlist checks.
-
-Use SIWC for account pages, user-specific dashboards, saved records, and write
-actions tied to the current ChatGPT user. Leave public content anonymous.
+- **Specimen lessons:** Three-level lessons (Explorer, Student, Teacher) with quizzes in English and Indonesian live in `db/lessons/`, seeded into `specimen_lessons`, and served via `/api/lessons`.
+- **Geography atlas:** Interactive 3D globe at `/[locale]/atlas` backed by `atlas_regions` and `atlas_countries` (`db/atlas/`), with country facts from `world-countries` and borders from `world-atlas`.
+- **Animals of the World:** Species guide at `/[locale]/animals` backed by `atlas_animals` (`db/animals/`).
 
 ## Useful Commands
 
-- `npm run dev`: start local development
-- `npm run build`: verify the vinext build output
-- `npm test`: build the starter and verify its rendered loading skeleton
-- `npm run db:generate`: generate Drizzle migrations after schema changes
-
-## Learn More
-
-- [vinext Documentation](https://github.com/cloudflare/vinext)
-- [Drizzle D1 Guide](https://orm.drizzle.team/docs/get-started/d1-new)
-
-## Learning content
-
-Every specimen has a lesson in English and Indonesian at three levels (Explorer, Student, Teacher) with a quiz, opened from the "Learn about" button on its page. Text lives in `db/lessons/`, is seeded into `specimen_lessons`, and is served by `/api/lessons` (bundled content is used without a database).
-
-Geography is one of the worlds, at `/[locale]/atlas`: a 3D globe with continents, oceans and countries. Content is in `db/atlas/`; country facts come from `world-countries` (ODbL) and borders from Natural Earth via `world-atlas`. Artwork prompts: `docs/atlas-image-prompts.md`.
-
-The animal list at `/[locale]/animals` comes from `db/animals/list.ts`; IUCN statuses (dated) are in `db/animals/status.ts`. Run `npm run db:seed` after editing.
-Full specimen pages for the listed animals are written in `db/animals/pages-*.ts`.
+- `npm run dev` — Start the Next.js development server
+- `npm run build` — Build for production
+- `npm test` — Build and run automated tests (`tests/*.test.mjs`)
+- `npm run lint` — Run ESLint
+- `npm run db:push` / `npm run db:seed` — Push Drizzle schema and seed catalog tables into Postgres

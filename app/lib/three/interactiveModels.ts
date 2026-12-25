@@ -22,10 +22,14 @@ export function isInteractive3DSpecimen(specimen: SpecimenRow): boolean {
  * box to fit cleanly above the viewer plinth, and extracts normalized 3D
  * hotspot anchor coordinates (`hs:<id>`).
  */
-export function buildInteractive3DModel(specimen: SpecimenRow): NormalizedInteractiveModel | null {
+export function buildInteractive3DModel(
+  specimen: SpecimenRow,
+  overrideSlug?: string,
+): NormalizedInteractiveModel | null {
   let rawGroup: THREE.Group;
   let updateFn: ((t: number, dt: number, moving: boolean) => void) | undefined;
   let disposeMaterials: () => void;
+  const targetSlug = overrideSlug && overrideSlug in VEHICLE_BUILDERS ? overrideSlug : specimen.slug;
 
   if (specimen.archetype === "fruit") {
     const builder = FRUIT_BUILDERS[specimen.slug];
@@ -35,7 +39,7 @@ export function buildInteractive3DModel(specimen: SpecimenRow): NormalizedIntera
     updateFn = built.update ? (t, dt) => built.update!(t, dt) : undefined;
     disposeMaterials = built.dispose;
   } else if (specimen.archetype === "vehicle") {
-    const builder = VEHICLE_BUILDERS[specimen.slug];
+    const builder = VEHICLE_BUILDERS[targetSlug];
     if (!builder) return null;
     const built = builder();
     rawGroup = built.group;

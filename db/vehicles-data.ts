@@ -81,6 +81,19 @@ const VEHICLE_DESIGNATIONS: Record<
       tires: [0.72, -0.22, 0.62],
     },
   },
+  "petrol-car": {
+    designation: "Internal Combustion Automobile · 1886 Heritage",
+    deepNoteEn:
+      "Four-stroke petrol engines follow four repeating beats—intake, compression, spark power, and exhaust—converting chemical energy in gasoline into steady wheel torque.",
+    deepNoteId:
+      "Mesin bensin empat tak bekerja dalam empat irama berulang—isap, kompresi, percikan tenaga, dan buang—mengubah energi kimia bensin menjadi putaran roda.",
+    fallbackPositions: {
+      engine: [0.72, 0.25, 0.18],
+      "fuel-tank": [-0.72, 0.18, 0.52],
+      exhaust: [-1.15, -0.22, 0.22],
+      tires: [0.68, -0.24, 0.58],
+    },
+  },
   "city-bus": {
     designation: "Bus Rapid Transit (BRT) · 60–80 Passengers",
     deepNoteEn:
@@ -367,6 +380,26 @@ export const VEHICLE_LESSONS: Record<string, Row> = {
     d: [
       "How does regenerative braking help an electric car travel farther on one charge?",
       "Bagaimana pengereman regeneratif membantu mobil listrik melaju lebih jauh dalam sekali isi daya?",
+    ],
+  },
+  "petrol-car": {
+    e: [
+      "Inside a petrol car's hood, tiny metal pistons dance up and down to turn fuel into zooming wheels!",
+      "Di balik kap mobil bensin, piston logam menari naik-turun untuk mengubah bahan bakar menjadi putaran roda!",
+    ],
+    s: VEHICLES_ID_CATALOGUE["petrol-car"].description,
+    q: [
+      "How many wheels did Karl Benz's very first car in 1886 have?",
+      "Berapa jumlah roda pada mobil pertama buatan Karl Benz tahun 1886?",
+    ],
+    a: [
+      ["Three thin wire wheels", "Tiga roda kawat tipis"],
+      ["Eight giant monster wheels", "Delapan roda raksasa"],
+      ["Zero wheels — it floated", "Tanpa roda karena melayang"],
+    ],
+    d: [
+      "Why are modern cities slowly adding more electric cars alongside petrol cars?",
+      "Mengapa kota-kota modern mulai beralih dari mobil bensin ke mobil listrik?",
     ],
   },
   "city-bus": {

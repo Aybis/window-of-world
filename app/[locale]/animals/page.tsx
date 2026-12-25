@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, PawPrint } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { animalSlug } from "@/db/animals";
 import { getAnimals } from "@/db/animals/queries";
 import { SEED_SPECIMENS } from "@/db/seed-data";
 import { AnimalList } from "../../atlas/Animals";
 import { atlasLang } from "../../atlas/ui";
+import { ChapterQuickSwitcher } from "../../components/ChapterQuickSwitcher";
+import { chapterCssVars } from "../../lib/storybookTheme";
 import { isLocale } from "../../i18n/config";
 import "../../atlas/atlas.css";
 
@@ -52,24 +54,27 @@ export default async function AnimalsPage({ params }: { params: Promise<{ locale
   }
 
   return (
-    <main className="app-shell world-explorer">
+    <main className="app-shell world-explorer storybook-chapter-shell" style={chapterCssVars("global-animals")}>
       <header className="topbar">
         <div className="topbar-left">
           <Link href={`/${locale}?open=1`} className="hub-back-pill" title={copy.home}>
             <ArrowLeft size={14} aria-hidden />
-            <span>{copy.home}</span>
+            <span>🏰 {lang === "id" ? "Dunia Dongeng" : "Story World"}</span>
           </Link>
           <span className="brand" style={{ cursor: "default" }}>
             <strong style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
-              <PawPrint size={20} style={{ color: "#b4632f" }} aria-hidden />
+              <span aria-hidden>🦁</span>
               {copy.title}
             </strong>
           </span>
         </div>
 
-        <div className="lang-toggle" style={{ marginInlineStart: "auto" }} role="group" aria-label="Language">
-          <Link href="/en/animals" className={lang === "en" ? "active" : ""}>EN</Link>
-          <Link href="/id/animals" className={lang === "id" ? "active" : ""}>ID</Link>
+        <div style={{ marginInlineStart: "auto", display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+          <ChapterQuickSwitcher localeCode={locale} activeSlug="global-animals" />
+          <div className="lang-toggle" role="group" aria-label="Language">
+            <Link href="/en/animals" className={lang === "en" ? "active" : ""}>EN</Link>
+            <Link href="/id/animals" className={lang === "id" ? "active" : ""}>ID</Link>
+          </div>
         </div>
       </header>
 

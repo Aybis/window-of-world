@@ -14,6 +14,7 @@ const nextConfig: NextConfig = {
     return [
       { source: "/worlds/:path*", headers: immutable },
       { source: "/atlas/:path*", headers: immutable },
+      { source: "/assets/:path*", headers: immutable },
       { source: "/models/:path*", headers: immutable },
       { source: "/seeds/:path*", headers: immutable },
       { source: "/draco/:path*", headers: immutable },

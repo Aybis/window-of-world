@@ -651,3 +651,410 @@ export function buildHighSpeedTrain(): BuiltVehicle {
     },
   };
 }
+
+export function buildPetrolCar(): BuiltVehicle {
+  const mats = new TransportMaterials();
+  const group = new THREE.Group();
+
+  const bodyMat = mats.paint("#e11d48", 0.24, 0.48);
+  const trimMat = mats.matte("#1e232c", 0.72);
+  const chrome = mats.chrome;
+
+  // Classic modern sedan profile (longer sculpted hood for piston engine)
+  const s = new THREE.Shape();
+  s.moveTo(-2.12, 0.36);
+  s.lineTo(-2.06, 0.76);
+  s.quadraticCurveTo(-2.0, 0.96, -1.62, 1.0);
+  s.lineTo(-1.35, 1.04);
+  s.quadraticCurveTo(-1.05, 1.48, -0.58, 1.54);
+  s.lineTo(0.32, 1.53);
+  s.quadraticCurveTo(0.65, 1.48, 0.92, 1.02);
+  s.lineTo(1.78, 0.96);
+  s.quadraticCurveTo(2.12, 0.9, 2.16, 0.62);
+  s.lineTo(2.16, 0.36);
+  s.lineTo(-2.12, 0.36);
+
+  const carW = 1.66;
+  const bodyGeo = new THREE.ExtrudeGeometry(s, {
+    depth: carW,
+    bevelEnabled: true,
+    bevelThickness: 0.08,
+    bevelSize: 0.07,
+    bevelSegments: 5,
+    curveSegments: 18,
+  });
+  bodyGeo.translate(0, 0, -carW / 2);
+  group.add(new THREE.Mesh(bodyGeo, bodyMat));
+
+  // Classic amber racing stripe on doors
+  const stripe = new THREE.Mesh(new THREE.BoxGeometry(3.85, 0.1, carW + 0.17), mats.paint("#fbbf24", 0.3, 0.3));
+  stripe.position.set(0.02, 0.66, 0);
+  group.add(stripe);
+
+  // Dark glass cabin + side windows
+  const roof = new THREE.Mesh(new RoundedBoxGeometry(1.18, 0.08, 1.46, 3, 0.03), mats.paint("#fff7ed", 0.3, 0.25));
+  roof.position.set(-0.14, 1.55, 0);
+  group.add(roof);
+
+  const windshield = new THREE.Mesh(new THREE.PlaneGeometry(1.42, 0.6), mats.darkGlass);
+  windshield.position.set(0.64, 1.28, 0);
+  windshield.rotation.order = "YXZ";
+  windshield.rotation.y = Math.PI / 2;
+  windshield.rotation.x = -0.82;
+  group.add(windshield);
+
+  const rearGlass = new THREE.Mesh(new THREE.PlaneGeometry(1.38, 0.56), mats.darkGlass);
+  rearGlass.position.set(-1.14, 1.28, 0);
+  rearGlass.rotation.order = "YXZ";
+  rearGlass.rotation.y = -Math.PI / 2;
+  rearGlass.rotation.x = -0.92;
+  group.add(rearGlass);
+
+  for (const side of [-1, 1]) {
+    const win = new THREE.Mesh(new THREE.BoxGeometry(1.56, 0.36, 0.04), mats.darkGlass);
+    win.position.set(-0.2, 1.24, side * (carW / 2 + 0.08));
+    group.add(win);
+    const pillar = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.38, 0.05), trimMat);
+    pillar.position.set(-0.12, 1.24, side * (carW / 2 + 0.085));
+    group.add(pillar);
+  }
+
+  // Front chrome radiator grille with slats
+  const grille = new THREE.Mesh(new RoundedBoxGeometry(0.12, 0.36, 1.1, 2, 0.03), chrome);
+  grille.position.set(2.19, 0.62, 0);
+  group.add(grille);
+  for (let i = -3; i <= 3; i++) {
+    const slat = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.28, 0.025), trimMat);
+    slat.position.set(2.2, 0.62, i * 0.14);
+    group.add(slat);
+  }
+
+  // Round joyful LED/warm headlights
+  for (const side of [-1, 1]) {
+    const bezel = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.08, 18), chrome);
+    bezel.rotation.z = Math.PI / 2;
+    bezel.position.set(2.18, 0.72, side * 0.68);
+    const lamp = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.09, 16), mats.emissive("#fef08a", 2.0));
+    lamp.rotation.z = Math.PI / 2;
+    lamp.position.set(2.19, 0.72, side * 0.68);
+    group.add(bezel, lamp);
+
+    // Tail lights
+    const tail = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.16, 0.32), mats.emissive("#ff5252", 1.8));
+    tail.position.set(-2.12, 0.72, side * 0.62);
+    group.add(tail);
+  }
+
+  // Semi-visible 4-cylinder engine block cutaway mound on hood so kids see pistons!
+  const engineBlock = new THREE.Mesh(new RoundedBoxGeometry(0.76, 0.18, 0.68, 2, 0.04), mats.metal("#475569", 0.4));
+  engineBlock.position.set(1.42, 1.0, 0);
+  group.add(engineBlock);
+  const pistons: THREE.Mesh[] = [];
+  for (let i = 0; i < 4; i++) {
+    const cyl = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.085, 0.16, 14), chrome);
+    cyl.position.set(1.42 + (i - 1.5) * 0.16, 1.12, 0);
+    group.add(cyl);
+    pistons.push(cyl);
+  }
+
+  // Fuel filler cap on rear flank
+  const fuelCap = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.05, 16), chrome);
+  fuelCap.rotation.x = Math.PI / 2;
+  fuelCap.position.set(-1.55, 0.84, carW / 2 + 0.08);
+  group.add(fuelCap);
+
+  // Twin chrome exhaust tailpipes & gentle smoke puff spheres
+  const puffs: Array<{ mesh: THREE.Mesh; offset: number }> = [];
+  const puffMat = new THREE.MeshStandardMaterial({ color: "#e2e8f0", transparent: true, opacity: 0.55, roughness: 1 });
+  for (const side of [-0.36, 0.36]) {
+    const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.3, 14), chrome);
+    pipe.rotation.z = Math.PI / 2;
+    pipe.position.set(-2.22, 0.35, side);
+    group.add(pipe);
+  }
+  for (let i = 0; i < 5; i++) {
+    const puff = new THREE.Mesh(new THREE.SphereGeometry(0.1 + (i % 2) * 0.04, 10, 8), puffMat.clone());
+    puff.position.set(-2.45 - i * 0.24, 0.38, i % 2 === 0 ? -0.36 : 0.36);
+    group.add(puff);
+    puffs.push({ mesh: puff, offset: i * 0.2 });
+  }
+
+  // 4 alloy wheels
+  const wheels: THREE.Group[] = [];
+  for (const wx of [1.34, -1.3]) {
+    for (const side of [-1, 1]) {
+      const w = createCarWheel(0.37, 0.23, mats, 5);
+      w.position.set(wx, 0.37, side * 0.84);
+      if (side === -1) w.rotation.y = Math.PI;
+      group.add(w);
+      wheels.push(w);
+    }
+  }
+
+  anchor(group, "engine", 1.42, 1.18, 0.36);
+  anchor(group, "fuel-tank", -1.55, 0.88, carW / 2 + 0.14);
+  anchor(group, "exhaust", -2.32, 0.42, 0.38);
+  anchor(group, "tires", 1.34, 0.37, 0.98);
+
+  enableShadows(group);
+
+  return {
+    group,
+    materials: mats,
+    update(t, dt, moving) {
+      if (!moving) return;
+      for (const w of wheels) w.rotation.z -= dt * 6;
+      pistons.forEach((p, idx) => {
+        p.position.y = 1.11 + Math.sin(t * 14 + idx * Math.PI * 0.5) * 0.045;
+      });
+      for (const { mesh, offset } of puffs) {
+        const phase = (t * 0.85 + offset) % 1;
+        mesh.position.x = -2.35 - phase * 1.15;
+        mesh.position.y = 0.36 + phase * 0.42;
+        mesh.scale.setScalar(0.55 + phase * 1.1);
+        const m = mesh.material as THREE.MeshStandardMaterial;
+        m.opacity = (1 - phase) * 0.52;
+      }
+    },
+  };
+}
+
+export function buildVintageCar1886(): BuiltVehicle {
+  const mats = new TransportMaterials();
+  const group = new THREE.Group();
+
+  const frameGreen = mats.paint("#1f4d3a", 0.35, 0.55);
+  const brass = mats.metal("#d4a23a", 0.28, 0.9);
+  const leather = mats.matte("#4a2b1c", 0.78);
+  const iron = mats.metal("#262b33", 0.45, 0.8);
+
+  const makeWireWheel = (radius: number, z: number, x: number) => {
+    const w = new THREE.Group();
+    w.position.set(x, radius + 0.03, z);
+    w.add(new THREE.Mesh(new THREE.TorusGeometry(radius, 0.032, 10, 32), mats.rubber));
+    w.add(new THREE.Mesh(new THREE.TorusGeometry(radius - 0.025, 0.015, 8, 32), brass));
+    const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.14, 12), brass);
+    hub.rotation.x = Math.PI / 2;
+    w.add(hub);
+    for (let i = 0; i < 16; i++) {
+      const a = (i / 16) * Math.PI * 2;
+      w.add(
+        rod(
+          [0, 0, i % 2 === 0 ? 0.04 : -0.04],
+          [Math.cos(a) * (radius - 0.03), Math.sin(a) * (radius - 0.03), 0],
+          0.006,
+          brass,
+          6,
+        ),
+      );
+    }
+    group.add(w);
+    return w;
+  };
+
+  // Iconic 3-wheel Karl Benz 1886 layout: 2 tall rear + 1 smaller front
+  const rearL = makeWireWheel(0.72, 0.78, -0.78);
+  const rearR = makeWireWheel(0.72, -0.78, -0.78);
+  const frontW = makeWireWheel(0.5, 0, 1.18);
+
+  // Curved tubular chassis
+  for (const s of [-0.52, 0.52]) {
+    group.add(rod([-1.15, 0.62, s], [0.55, 0.62, s], 0.032, frameGreen));
+    group.add(rod([0.55, 0.62, s], [1.18, 0.96, 0], 0.028, frameGreen));
+  }
+  // Rear axle bar
+  group.add(rod([-0.78, 0.75, -0.82], [-0.78, 0.75, 0.82], 0.035, iron));
+
+  // Front fork + vertical steering tiller
+  group.add(rod([1.18, 0.53, 0.09], [1.18, 1.15, 0], 0.024, brass));
+  group.add(rod([1.18, 0.53, -0.09], [1.18, 1.15, 0], 0.024, brass));
+  group.add(rod([1.18, 1.15, 0], [0.42, 1.28, 0], 0.02, iron));
+  const tillerKnob = new THREE.Mesh(new THREE.SphereGeometry(0.055, 12, 10), brass);
+  tillerKnob.position.set(0.42, 1.28, 0);
+  group.add(tillerKnob);
+
+  // Tufted wooden carriage bench seat
+  const floorDeck = new THREE.Mesh(new RoundedBoxGeometry(1.18, 0.08, 1.06, 2, 0.02), mats.matte("#5c3a21", 0.8));
+  floorDeck.position.set(-0.08, 0.66, 0);
+  group.add(floorDeck);
+
+  const cushion = new THREE.Mesh(new RoundedBoxGeometry(0.62, 0.16, 1.02, 3, 0.06), leather);
+  cushion.position.set(-0.18, 1.0, 0);
+  const backrest = new THREE.Mesh(new RoundedBoxGeometry(0.14, 0.58, 1.02, 3, 0.05), leather);
+  backrest.position.set(-0.46, 1.28, 0);
+  backrest.rotation.z = 0.12;
+  group.add(cushion, backrest);
+
+  for (const s of [-0.52, 0.52]) {
+    group.add(rod([-0.42, 1.0, s], [-0.42, 1.26, s], 0.02, brass));
+    group.add(rod([0.08, 1.0, s], [0.08, 1.26, s], 0.02, brass));
+    group.add(rod([-0.42, 1.26, s], [0.08, 1.26, s], 0.024, brass));
+    // Seat risers
+    group.add(rod([-0.38, 0.66, s * 0.82], [-0.38, 0.96, s * 0.82], 0.022, iron));
+    group.add(rod([0.08, 0.66, s * 0.82], [0.08, 0.96, s * 0.82], 0.022, iron));
+  }
+
+  // Rear exposed single-cylinder engine & iconic big spinning horizontal flywheel!
+  const engineBase = new THREE.Mesh(new RoundedBoxGeometry(0.68, 0.24, 0.58, 2, 0.04), iron);
+  engineBase.position.set(-0.92, 0.82, 0);
+  group.add(engineBase);
+  const brassTank = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.42, 16), brass);
+  brassTank.rotation.x = Math.PI / 2;
+  brassTank.position.set(-0.7, 0.98, 0);
+  group.add(brassTank);
+
+  const flywheel = new THREE.Group();
+  flywheel.position.set(-0.98, 0.88, 0);
+  const rim = new THREE.Mesh(new THREE.TorusGeometry(0.46, 0.04, 10, 32), brass);
+  rim.rotation.x = Math.PI / 2;
+  flywheel.add(rim);
+  for (let i = 0; i < 6; i++) {
+    const a = (i / 6) * Math.PI * 2;
+    flywheel.add(rod([0, 0, 0], [Math.cos(a) * 0.45, 0, Math.sin(a) * 0.45], 0.02, iron, 8));
+  }
+  group.add(flywheel);
+
+  anchor(group, "battery", -0.92, 1.05, 0.36);
+  anchor(group, "motor", -0.98, 0.92, -0.35);
+  anchor(group, "engine", -0.98, 1.02, 0.38);
+  anchor(group, "fuel-tank", -0.7, 1.12, 0.24);
+  anchor(group, "exhaust", -1.25, 0.72, 0.25);
+  anchor(group, "headlights", 1.16, 1.15, 0.18);
+  anchor(group, "charging-port", -0.7, 1.08, 0.24);
+  anchor(group, "tires", 1.18, 0.55, 0.15);
+
+  enableShadows(group);
+
+  return {
+    group,
+    materials: mats,
+    update(_t, dt, moving) {
+      if (!moving) return;
+      rearL.rotation.z -= dt * 3.2;
+      rearR.rotation.z -= dt * 3.2;
+      frontW.rotation.z -= dt * 4.6;
+      flywheel.rotation.y += dt * 7;
+    },
+  };
+}
+
+export function buildSteamLocomotive1804(): BuiltVehicle {
+  const mats = new TransportMaterials();
+  const group = new THREE.Group();
+
+  const iron = mats.metal("#1e2329", 0.48, 0.78);
+  const red = mats.paint("#dc2626", 0.32, 0.35);
+  const brass = mats.metal("#d9a441", 0.26, 0.92);
+
+  // Chassis frame
+  const chassis = new THREE.Mesh(new RoundedBoxGeometry(4.4, 0.28, 1.38, 2, 0.04), red);
+  chassis.position.set(-0.2, 0.56, 0);
+  group.add(chassis);
+
+  // Iron cylindrical boiler
+  const boiler = new THREE.Mesh(new THREE.CylinderGeometry(0.56, 0.56, 2.8, 24), iron);
+  boiler.rotation.z = Math.PI / 2;
+  boiler.position.set(0.55, 1.24, 0);
+  group.add(boiler);
+
+  // Brass boiler bands & steam dome
+  for (const bx of [-0.4, 0.35, 1.15]) {
+    const band = new THREE.Mesh(new THREE.CylinderGeometry(0.575, 0.575, 0.08, 24), brass);
+    band.rotation.z = Math.PI / 2;
+    band.position.set(bx, 1.24, 0);
+    group.add(band);
+  }
+  const dome = new THREE.Mesh(new THREE.SphereGeometry(0.28, 18, 14), brass);
+  dome.position.set(0.35, 1.82, 0);
+  group.add(dome);
+
+  // Tall smokestack chimney
+  const stack = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.14, 0.85, 16), iron);
+  stack.position.set(1.52, 2.02, 0);
+  group.add(stack);
+  const rim = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.04, 8, 20), brass);
+  rim.rotation.x = Math.PI / 2;
+  rim.position.set(1.52, 2.42, 0);
+  group.add(rim);
+
+  // Headlamp on front boiler door
+  const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.16, 14, 12), mats.emissive("#fde68a", 2.2));
+  lamp.position.set(1.98, 1.48, 0);
+  group.add(lamp);
+
+  // Engineer cab
+  const cab = new THREE.Mesh(new RoundedBoxGeometry(1.38, 1.48, 1.46, 2, 0.06), red);
+  cab.position.set(-1.35, 1.42, 0);
+  group.add(cab);
+  const cabRoof = new THREE.Mesh(new RoundedBoxGeometry(1.62, 0.12, 1.62, 2, 0.04), iron);
+  cabRoof.position.set(-1.35, 2.2, 0);
+  group.add(cabRoof);
+  const cabWin = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.45, 1.5), mats.darkGlass);
+  cabWin.position.set(-1.35, 1.72, 0);
+  group.add(cabWin);
+
+  // Front cowcatcher wedge
+  const catcher = new THREE.Mesh(new THREE.ConeGeometry(0.65, 0.7, 4), iron);
+  catcher.rotation.z = -Math.PI / 2;
+  catcher.position.set(2.15, 0.34, 0);
+  group.add(catcher);
+
+  // Big driving wheels + coupling rods
+  const wheels: THREE.Mesh[] = [];
+  for (const wx of [1.15, 0.1, -0.95]) {
+    for (const s of [-0.66, 0.66]) {
+      const w = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.12, 20), red);
+      w.rotation.x = Math.PI / 2;
+      w.position.set(wx, 0.42, s);
+      const tire = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.035, 8, 22), mats.chrome);
+      w.add(tire);
+      group.add(w);
+      wheels.push(w);
+    }
+  }
+  const rods: THREE.Mesh[] = [];
+  for (const s of [-0.74, 0.74]) {
+    const r = new THREE.Mesh(new THREE.BoxGeometry(2.35, 0.08, 0.04), mats.chrome);
+    r.position.set(0.1, 0.3, s);
+    group.add(r);
+    rods.push(r);
+  }
+
+  // Fluffy animated steam puffs rising from chimney
+  const steam: Array<{ mesh: THREE.Mesh; offset: number }> = [];
+  const steamMat = new THREE.MeshStandardMaterial({ color: "#f8fafc", transparent: true, opacity: 0.75, roughness: 1 });
+  for (let i = 0; i < 6; i++) {
+    const p = new THREE.Mesh(new THREE.SphereGeometry(0.22, 10, 8), steamMat.clone());
+    p.position.set(1.52, 2.55, 0);
+    group.add(p);
+    steam.push({ mesh: p, offset: i / 6 });
+  }
+
+  anchor(group, "pantograph", 1.52, 2.38, 0);
+  anchor(group, "aero-nose", 2.05, 1.24, 0);
+  anchor(group, "bogies", 0.1, 0.42, 0.78);
+  anchor(group, "cabin", -1.35, 1.7, 0.76);
+
+  enableShadows(group);
+
+  return {
+    group,
+    materials: mats,
+    update(t, dt, moving) {
+      if (!moving) return;
+      for (const w of wheels) w.rotation.y -= dt * 4;
+      for (const r of rods) {
+        r.position.x = 0.1 + Math.cos(t * 4) * 0.14;
+        r.position.y = 0.42 + Math.sin(t * 4) * 0.14;
+      }
+      for (const { mesh, offset } of steam) {
+        const phase = (t * 0.65 + offset) % 1;
+        mesh.position.x = 1.52 - phase * 2.1;
+        mesh.position.y = 2.5 + phase * 1.45;
+        mesh.scale.setScalar(0.55 + phase * 1.65);
+        const m = mesh.material as THREE.MeshStandardMaterial;
+        m.opacity = (1 - phase) * 0.7;
+      }
+    },
+  };
+}

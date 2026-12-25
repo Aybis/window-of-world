@@ -1,0 +1,46 @@
+{
+  "assets": [
+    {
+      "file": "rocket.glb",
+      "subject": "NASA Saturn V Moon Rocket",
+      "source": "https://github.com/nasa/NASA-3D-Resources/tree/master/3D%20Models/Saturn%20V",
+      "author": "NASA",
+      "license": "Public Domain (NASA Media Usage Guidelines)"
+    },
+    {
+      "file": "car-1886.glb",
+      "subject": "Vintage Open-Chassis Pioneer Automobile",
+      "source": "https://github.com/KhronosGroupArchives/glTF-Sample-Models/tree/main/2.0/Buggy",
+      "author": "Khronos Group glTF Sample Models",
+      "license": "Apache-2.0 / CC-BY"
+    },
+    {
+      "file": "car-petrol.glb",
+      "subject": "Modern Petrol Sports Automobile",
+      "source": "https://github.com/mrdoob/three.js/blob/dev/examples/models/gltf/ferrari.glb",
+      "author": "Three.js Sample Assets (orig. Ferrari 458 Italia model)",
+      "license": "MIT (Three.js examples)"
+    },
+    {
+      "file": "car-ev.glb",
+      "subject": "Modern Electric Concept Vehicle (EV)",
+      "source": "https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept",
+      "author": "Khronos Group glTF Sample Assets",
+      "license": "CC BY 4.0"
+    }
+  ],
+  "hdris": [
+    {
+      "files": ["daylight.hdr", "studio.hdr", "night.hdr"],
+      "source": "https://polyhaven.com/hdris",
+      "license": "CC0 1.0 Universal"
+    }
+  ],
+  "textures": [
+    {
+      "files": ["asphalt-diff.webp", "asphalt-nor.webp", "asphalt-rough.webp", "grass-diff.webp"],
+      "source": "https://polyhaven.com/textures",
+      "license": "CC0 1.0 Universal"
+    }
+  ]
+}

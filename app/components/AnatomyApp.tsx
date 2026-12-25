@@ -31,7 +31,9 @@ import {
 import { OrganViewer } from "./OrganViewer";
 import { BookPageNav } from "./BookPageNav";
 import { BookPageStrip, type BookPageStripItem } from "./BookPageStrip";
+import { ChapterQuickSwitcher } from "./ChapterQuickSwitcher";
 import { ReadAloudButton } from "./ReadAloudButton";
+import { chapterCssVars } from "../lib/storybookTheme";
 import { getWorldUi } from "../i18n/worlds";
 import type { OrganId } from "../lib/anatomy-data";
 import type { LocaleConfig } from "../i18n/config";
@@ -247,22 +249,23 @@ export function AnatomyApp({
   };
 
   return (
-    <main className="app-shell">
+    <main className="app-shell storybook-chapter-shell" style={chapterCssVars("anatomy")}>
       <header className="topbar">
         <div className="topbar-left">
-          <Link href={`/${locale.code}?open=1`} className="hub-back-pill" title={bookUi.allWorlds}>
+          <Link href={`/${locale.code}?open=1`} className="hub-back-pill" title={bookUi.storyWorldBtn}>
             <ArrowLeft size={14} aria-hidden />
-            <span>{bookUi.allWorlds}</span>
+            <span>🏰 {bookUi.storyWorldBtn}</span>
           </Link>
           <button className="brand" type="button" onClick={() => selectOrgan("heart")} aria-label={t.brand.home}>
             <strong style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
-              <Heart size={20} style={{ color: organ.accent }} aria-hidden />
-              {locale.code === "id" ? "Anatomi Manusia" : "Human Anatomy"}
+              <span aria-hidden>❤️</span>
+              {locale.code === "id" ? "Tubuh Kita" : "Human Anatomy"}
             </strong>
           </button>
         </div>
 
-        <div style={{ marginInlineStart: "auto" }}>
+        <div style={{ marginInlineStart: "auto", display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+          <ChapterQuickSwitcher localeCode={locale.code} activeSlug="anatomy" />
           <LanguageSwitcher locale={locale} organId={organ.id} />
         </div>
       </header>

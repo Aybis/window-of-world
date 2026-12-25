@@ -3,13 +3,31 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
-import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
-import { Check, Layers3, RotateCcw, Search, Sparkles, X } from "lucide-react";
+import { Check, Layers3, Rocket, RotateCcw, Search, Sparkles, X } from "lucide-react";
 import { globe, surfaceMap } from "../lib/three/planets";
 import type { SpecimenHotspot, SpecimenRow } from "@/db/schema";
 import { AnimalBook } from "./AnimalBook";
 import { animalModel, isAnimal } from "../lib/three/animalModels";
 import { buildInteractive3DModel, isInteractive3DSpecimen } from "../lib/three/interactiveModels";
+import { buildContextualEnvironment, type ContextualEnv } from "../lib/three/environments";
+import { buildNature3DModel, isNature3DSpecimen } from "../lib/three/natureModels";
+import { detectDeviceQuality, type DeviceQuality } from "../lib/three/deviceQuality";
+import { disposeObject } from "../lib/three/dispose";
+import { UnifiedGlbLoader, type LoadedGlbAsset } from "../lib/three/core/AssetLoader";
+import {
+  disposeEnvironments,
+  getMoodEnvIntensity,
+  getProceduralStudioEnvironment,
+  loadHdriEnvironment,
+  type EnvironmentMood,
+} from "../lib/three/core/HdriEnvironment";
+import { createContactShadow } from "../lib/three/core/ContactShadow";
+import {
+  CAR_EVOLUTION_VARIANTS,
+  getGlbVehicleEntry,
+  isGlbVehicleVariant,
+} from "../lib/three/core/VehicleGlbCatalog";
+import { playRocketLaunchSound } from "@/utils/soundEffects";
 import { getWorldUi } from "../i18n/worlds";
 
 type Props = {
@@ -20,9 +38,15 @@ type Props = {
   quizActive: boolean;
   onQuizExit: () => void;
   localeCode?: string;
+  activeVariant3d?: string;
+  onVariant3dChange?: (variant: string) => void;
+  focusedHotspotId?: string | null;
+  onSelectHotspot?: (hotspot: SpecimenHotspot | null) => void;
+  launchSignal?: number;
 };
 
 const TAU = Math.PI * 2;
+const LAUNCH_DURATION_MS = 6500;
 
 function dotTexture(hex: string) {
   const size = 128;
@@ -77,12 +101,14 @@ function buildProceduralSpecimen(specimen: SpecimenRow): THREE.Group {
     });
 
   if (specimen.archetype === "planet") {
-    const {pivot}=globe(specimen.slug,cfg.pattern==="saturn" ? .87 : cfg.hasRings ? 1.01 : 1.36);
+    const { pivot } = globe(specimen.slug, cfg.pattern === "saturn" ? 0.87 : cfg.hasRings ? 1.01 : 1.36);
     root.add(pivot);
     if (cfg.hasMoon) {
       const moon = new THREE.Mesh(
         new THREE.SphereGeometry(0.22, 24, 18),
-        cfg.pattern==="earth" ? new THREE.MeshStandardMaterial({map:surfaceMap("moon")}) : stdMat(cfg.moonColor ?? "#d9d4c7", 0.85, 0),
+        cfg.pattern === "earth"
+          ? new THREE.MeshStandardMaterial({ map: surfaceMap("moon") })
+          : stdMat(cfg.moonColor ?? "#d9d4c7", 0.85, 0),
       );
       moon.position.set(1.62, 0.45, 0.4);
       root.add(moon);
@@ -133,7 +159,6 @@ function buildProceduralSpecimen(specimen: SpecimenRow): THREE.Group {
   }
 
   if (cfg.pattern === "leaf") {
-    // Layered leaf cross-section slab
     const cuticleTop = new THREE.Mesh(new THREE.BoxGeometry(2.3, 0.12, 1.35), stdMat(secondary, 0.28));
     cuticleTop.position.y = 0.52;
     const palisade = new THREE.Mesh(new THREE.BoxGeometry(2.26, 0.42, 1.3), stdMat(primary, 0.55));
@@ -226,17 +251,14 @@ function buildProceduralSpecimen(specimen: SpecimenRow): THREE.Group {
     const body = new THREE.Mesh(new THREE.SphereGeometry(0.75, 32, 24), stdMat(primary, 0.42, 0.08));
     body.scale.set(cfg.pattern === "ray" ? 1.2 : 1.95, cfg.pattern === "ray" ? 0.32 : 0.68, cfg.pattern === "ray" ? 2.15 : 0.66);
     root.add(body);
-
     const belly = new THREE.Mesh(new THREE.SphereGeometry(0.68, 28, 20), stdMat(secondary, 0.5));
     belly.scale.set(cfg.pattern === "ray" ? 1.1 : 1.78, cfg.pattern === "ray" ? 0.24 : 0.45, cfg.pattern === "ray" ? 1.95 : 0.56);
     belly.position.y = -0.14;
     root.add(belly);
-
     const tail = new THREE.Mesh(new THREE.ConeGeometry(0.32, 1.15, 18), stdMat(accent, 0.48));
     tail.rotation.z = Math.PI / 2;
     tail.position.x = -1.25;
     root.add(tail);
-
     const finL = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.08, 0.95), stdMat(primary, 0.45));
     finL.position.set(0.2, -0.1, 0.72);
     finL.rotation.y = 0.35;
@@ -244,7 +266,6 @@ function buildProceduralSpecimen(specimen: SpecimenRow): THREE.Group {
     finR.position.z = -0.72;
     finR.rotation.y = -0.35;
     root.add(finL, finR);
-
     if (cfg.pattern === "shark") {
       const dorsal = new THREE.Mesh(new THREE.ConeGeometry(0.24, 0.68, 12), stdMat(primary, 0.45));
       dorsal.position.set(0.0, 0.62, 0);
@@ -276,81 +297,17 @@ function buildProceduralSpecimen(specimen: SpecimenRow): THREE.Group {
     root.add(shell, core);
     for (let i = 0; i < 10; i += 1) {
       const t = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.015, 0.72, 10), stdMat(accent, 0.55));
-      t.position.set(0.72, -0.25 + (i - 5) * 0.06, (i % 3 - 1) * 0.16);
+      t.position.set(0.72, -0.25 + (i - 5) * 0.06, ((i % 3) - 1) * 0.16);
       t.rotation.z = -1.15;
       root.add(t);
     }
     return root;
   }
 
-  if (cfg.pattern === "vent" || cfg.pattern === "mushroom" || cfg.pattern === "dinoflagellate" || cfg.pattern === "firefly") {
-    const mound = new THREE.Mesh(new THREE.ConeGeometry(0.95, 1.55, 24), stdMat(primary, 0.85));
-    mound.position.y = -0.15;
-    root.add(mound);
-
-    const orbCount = 14;
-    for (let i = 0; i < orbCount; i += 1) {
-      const a = (i / orbCount) * TAU;
-      const orb = new THREE.Mesh(
-        new THREE.SphereGeometry(0.1 + (i % 3) * 0.04, 16, 12),
-        stdMat(secondary, 0.35),
-      );
-      orb.position.set(Math.cos(a) * (0.45 + (i % 2) * 0.35), -0.35 + (i % 5) * 0.28, Math.sin(a) * (0.45 + (i % 2) * 0.35));
-      root.add(orb);
-    }
-    if (cfg.pattern === "mushroom") {
-      const cap = new THREE.Mesh(new THREE.SphereGeometry(0.88, 28, 16, 0, TAU, 0, Math.PI * 0.55), stdMat(primary, 0.45));
-      cap.position.y = 0.38;
-      root.add(cap);
-    }
-    return root;
-  }
-
-  if (cfg.pattern === "cell") {
-    const wall = new THREE.Mesh(
-      new THREE.BoxGeometry(2.15, 1.45, 1.45),
-      new THREE.MeshStandardMaterial({ color: primary, transparent: true, opacity: 0.32, roughness: 0.35 }),
-    );
-    const vacuole = new THREE.Mesh(
-      new THREE.SphereGeometry(0.56, 24, 20),
-      new THREE.MeshStandardMaterial({ color: secondary, transparent: true, opacity: 0.72, roughness: 0.2 }),
-    );
-    vacuole.scale.set(1.3, 0.85, 0.9);
-    vacuole.position.set(-0.22, 0.0, 0.05);
-    const nucleus = new THREE.Mesh(new THREE.SphereGeometry(0.28, 22, 18), stdMat(accent, 0.45));
-    nucleus.position.set(0.62, 0.25, 0.12);
-    root.add(wall, vacuole, nucleus);
-    for (const [cx, cy, cz] of [[0.45, -0.38, 0.35], [-0.58, 0.44, -0.25], [0.1, 0.48, -0.35], [-0.65, -0.36, 0.28]]) {
-      const chloroplast = new THREE.Mesh(new THREE.SphereGeometry(0.16, 16, 12), stdMat("#2b7a3d", 0.4));
-      chloroplast.scale.set(1.4, 0.7, 0.9);
-      chloroplast.position.set(cx, cy, cz);
-      root.add(chloroplast);
-    }
-    return root;
-  }
-
-  if (cfg.pattern === "fern" || cfg.pattern === "pinecone" || cfg.pattern === "moss" || cfg.pattern === "flytrap" || cfg.pattern === "anemone") {
-    const base = new THREE.Mesh(new THREE.SphereGeometry(0.42, 20, 16), stdMat(accent, 0.65));
-    base.position.y = -0.52;
-    root.add(base);
-    const count = cfg.pattern === "pinecone" ? 16 : 12;
-    for (let i = 0; i < count; i += 1) {
-      const a = (i / count) * TAU;
-      const frond = new THREE.Mesh(new THREE.ConeGeometry(0.18, 1.05, 12), stdMat(i % 2 === 0 ? primary : secondary, 0.48));
-      const y = cfg.pattern === "pinecone" ? -0.35 + (i / count) * 1.15 : 0.1;
-      const r = cfg.pattern === "pinecone" ? 0.34 : 0.56;
-      frond.position.set(Math.cos(a) * r, y, Math.sin(a) * r);
-      frond.rotation.z = -Math.cos(a) * 0.65;
-      frond.rotation.x = Math.sin(a) * 0.65;
-      root.add(frond);
-    }
-    return root;
-  }
-
   if (cfg.pattern === "aurora") {
-    const globe = new THREE.Mesh(new THREE.SphereGeometry(0.96, 36, 28), stdMat(primary, 0.6));
-    globe.position.y = -0.38;
-    root.add(globe);
+    const g = new THREE.Mesh(new THREE.SphereGeometry(0.96, 36, 28), stdMat(primary, 0.6));
+    g.position.y = -0.38;
+    root.add(g);
     const curtain1 = new THREE.Mesh(
       new THREE.TorusGeometry(0.82, 0.14, 16, 48),
       new THREE.MeshBasicMaterial({ color: secondary, transparent: true, opacity: 0.75 }),
@@ -367,154 +324,13 @@ function buildProceduralSpecimen(specimen: SpecimenRow): THREE.Group {
     return root;
   }
 
-  if (cfg.pattern === "jellyfish") {
-    const bell = new THREE.Mesh(
-      new THREE.SphereGeometry(0.86, 32, 20, 0, TAU, 0, Math.PI * 0.52),
-      new THREE.MeshStandardMaterial({ color: primary, transparent: true, opacity: 0.72, roughness: 0.25 }),
-    );
-    bell.position.y = 0.25;
-    root.add(bell);
-    for (let i = 0; i < 4; i += 1) {
-      const a = (i / 4) * TAU;
-      const gonad = new THREE.Mesh(new THREE.TorusGeometry(0.13, 0.035, 10, 20), stdMat(secondary, 0.4));
-      gonad.rotation.x = Math.PI / 2;
-      gonad.position.set(Math.cos(a) * 0.28, 0.56, Math.sin(a) * 0.28);
-      root.add(gonad);
-    }
-    for (let i = 0; i < 8; i += 1) {
-      const a = (i / 8) * TAU;
-      const tentacle = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.01, 1.3, 10), stdMat(accent, 0.45));
-      tentacle.position.set(Math.cos(a) * 0.52, -0.35, Math.sin(a) * 0.52);
-      root.add(tentacle);
-    }
-    return root;
-  }
-
-  if (cfg.pattern === "turtle") {
-    const shell = new THREE.Mesh(new THREE.SphereGeometry(0.84, 28, 20, 0, TAU, 0, Math.PI * 0.55), stdMat(primary, 0.48));
-    shell.scale.set(1.22, 0.75, 0.96);
-    root.add(shell);
-    const plastron = new THREE.Mesh(new THREE.CylinderGeometry(0.76, 0.72, 0.14, 24), stdMat(secondary, 0.6));
-    plastron.scale.set(1.2, 1, 0.92);
-    plastron.position.y = -0.04;
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.24, 18, 16), stdMat(accent, 0.5));
-    head.position.set(1.08, 0.1, 0);
-    root.add(plastron, head);
-    for (const [fx, fz, ry] of [[0.45, 0.92, -0.45], [0.45, -0.92, 0.45], [-0.72, 0.62, -0.6], [-0.72, -0.62, 0.6]]) {
-      const flipper = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.07, 0.26), stdMat(accent, 0.5));
-      flipper.position.set(fx, -0.05, fz);
-      flipper.rotation.y = ry;
-      root.add(flipper);
-    }
-    return root;
-  }
-
-  if (cfg.pattern === "butterfly") {
-    const body = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.06, 1.1, 14), stdMat(accent, 0.55));
-    body.rotation.z = Math.PI / 2;
-    root.add(body);
-    for (const side of [1, -1]) {
-      const forewing = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.04, 0.92), stdMat(primary, 0.42));
-      forewing.position.set(0.18, 0.16, side * 0.62);
-      forewing.rotation.x = side * 0.25;
-      const hindwing = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.04, 0.68), stdMat(secondary, 0.42));
-      hindwing.position.set(-0.34, 0.1, side * 0.48);
-      hindwing.rotation.x = side * 0.2;
-      root.add(forewing, hindwing);
-    }
-    return root;
-  }
-
-  if (cfg.pattern === "snake") {
-    const coil = new THREE.Mesh(new THREE.TorusKnotGeometry(0.62, 0.14, 96, 16, 2, 3), stdMat(primary, 0.35));
-    const head = new THREE.Mesh(new THREE.ConeGeometry(0.2, 0.42, 14), stdMat(secondary, 0.35));
-    head.position.set(0.68, 0.48, 0.25);
-    head.rotation.z = -1.2;
-    root.add(coil, head);
-    return root;
-  }
-
-  // Default sculpted wildlife / nocturnal creature silhouette (torso, head, ears/wings/limbs/tail)
   const torso = new THREE.Mesh(new THREE.SphereGeometry(0.68, 28, 22), stdMat(primary, 0.55));
   torso.scale.set(1.42, 0.82, 0.78);
   root.add(torso);
-
   const head = new THREE.Mesh(new THREE.SphereGeometry(0.42, 24, 20), stdMat(secondary, 0.48));
   head.position.set(0.75, 0.38, 0);
   root.add(head);
-
-  const earL = new THREE.Mesh(new THREE.ConeGeometry(0.18, 0.46, 14), stdMat(accent, 0.5));
-  earL.position.set(0.68, 0.82, 0.24);
-  const earR = earL.clone();
-  earR.position.z = -0.24;
-  root.add(earL, earR);
-
-  const eyeGeo = new THREE.SphereGeometry(0.08, 14, 12);
-  const eyeMat = new THREE.MeshBasicMaterial({ color: "#1c1814" });
-  const eyeL = new THREE.Mesh(eyeGeo, eyeMat);
-  eyeL.position.set(0.98, 0.46, 0.22);
-  const eyeR = eyeL.clone();
-  eyeR.position.z = -0.22;
-  root.add(eyeL, eyeR);
-
-  if (cfg.pattern === "falcon" || cfg.pattern === "owl" || cfg.pattern === "bat" || cfg.pattern === "bee" || cfg.pattern === "penguin") {
-    const wingGeo = new THREE.BoxGeometry(0.55, 0.08, 1.15);
-    const wingL = new THREE.Mesh(wingGeo, stdMat(primary, 0.48));
-    wingL.position.set(-0.05, 0.22, 0.82);
-    wingL.rotation.x = 0.22;
-    const wingR = wingL.clone();
-    wingR.position.z = -0.82;
-    wingR.rotation.x = -0.22;
-    root.add(wingL, wingR);
-  } else {
-    const legGeo = new THREE.CylinderGeometry(0.11, 0.08, 0.78, 14);
-    for (const [lx, lz] of [[0.45, 0.32], [0.45, -0.32], [-0.45, 0.32], [-0.45, -0.32]]) {
-      const leg = new THREE.Mesh(legGeo, stdMat(accent, 0.65));
-      leg.position.set(lx, -0.58, lz);
-      root.add(leg);
-    }
-  }
-
-  const tail = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.04, 0.95, 14), stdMat(accent, 0.58));
-  tail.rotation.z = 1.2;
-  tail.position.set(-1.05, 0.12, 0);
-  root.add(tail);
-
-  if (cfg.pattern === "elephant") {
-    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.05, 0.95, 14), stdMat(primary, 0.6));
-    trunk.position.set(1.12, 0.02, 0);
-    trunk.rotation.z = -0.38;
-    root.add(trunk);
-  }
-  if (cfg.pattern === "giraffe") {
-    head.position.set(0.72, 1.38, 0);
-    earL.position.set(0.68, 1.68, 0.22);
-    earR.position.set(0.68, 1.68, -0.22);
-    eyeL.position.set(0.92, 1.44, 0.2);
-    eyeR.position.set(0.92, 1.44, -0.2);
-    const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.24, 1.35, 16), stdMat(primary, 0.55));
-    neck.position.set(0.55, 0.72, 0);
-    neck.rotation.z = -0.18;
-    root.add(neck);
-  }
-
   return root;
-}
-
-function disposeGroup(group: THREE.Object3D) {
-  group.traverse((child) => {
-    if (child instanceof THREE.Mesh || child instanceof THREE.LineSegments || child instanceof THREE.Points || child instanceof THREE.Sprite) {
-      if (!(child instanceof THREE.Sprite)) child.geometry?.dispose();
-      const mats = Array.isArray(child.material) ? child.material : [child.material];
-      for (const m of mats) {
-        if (!m) continue;
-        Object.values(m).forEach((v) => {
-          if (v instanceof THREE.Texture) v.dispose();
-        });
-        m.dispose();
-      }
-    }
-  });
 }
 
 function shuffle<T>(items: T[]): T[] {
@@ -526,37 +342,168 @@ function shuffle<T>(items: T[]): T[] {
   return out;
 }
 
-export function RealmThreeViewer({ specimen, onShowSystem, autoRotate, onAutoRotate, quizActive, onQuizExit, localeCode = "en" }: Props) {
+function inferMood(specimen: SpecimenRow, effectiveVariant: string): EnvironmentMood {
+  const glb = getGlbVehicleEntry(effectiveVariant);
+  if (glb) return glb.mood;
+  if (specimen.realmSlug === "planets" || specimen.realmSlug === "astrology") return "space";
+  if (specimen.slug === "space-shuttle" || specimen.slug === "space-station") return "space";
+  if (specimen.realmSlug === "night-animals" || specimen.realmSlug === "night-life") return "night";
+  if (specimen.realmSlug === "sea-animals" || specimen.realmSlug === "sea-life" || specimen.slug === "submarine") {
+    return "ocean";
+  }
+  if (specimen.realmSlug === "fruits") return "studio";
+  return "daylight";
+}
+
+export function RealmThreeViewer({
+  specimen,
+  onShowSystem,
+  autoRotate,
+  onAutoRotate,
+  quizActive,
+  onQuizExit,
+  localeCode = "en",
+  activeVariant3d,
+  onVariant3dChange,
+  focusedHotspotId,
+  onSelectHotspot,
+  launchSignal = 0,
+}: Props) {
   const ui = getWorldUi(localeCode);
   const mountRef = useRef<HTMLDivElement>(null);
+  const shellRef = useRef<HTMLElement>(null);
   const calloutRef = useRef<HTMLDivElement>(null);
+
+  // Persistent Three.js refs (never destroyed when switching specimens/eras!)
+  const rendererRef = useRef<THREE.WebGLRenderer | null>(null);
   const sceneRef = useRef<THREE.Scene | null>(null);
   const cameraRef = useRef<THREE.PerspectiveCamera | null>(null);
   const controlsRef = useRef<OrbitControls | null>(null);
+  const qualityRef = useRef<DeviceQuality | null>(null);
+  const glbLoaderRef = useRef<UnifiedGlbLoader | null>(null);
+  const keyLightRef = useRef<THREE.DirectionalLight | null>(null);
+  const hemiLightRef = useRef<THREE.HemisphereLight | null>(null);
+  const ambientLightRef = useRef<THREE.AmbientLight | null>(null);
+  const rimLightRef = useRef<THREE.DirectionalLight | null>(null);
+
+  // Currently mounted dynamic content refs
   const specimenGroupRef = useRef<THREE.Group | null>(null);
-  const plinthRef = useRef<THREE.Mesh | null>(null);
-  const markersRef = useRef<Array<{ hotspot: SpecimenHotspot; sprite: THREE.Sprite }>>([]);
+  const activeCachedGlbRef = useRef<LoadedGlbAsset | null>(null);
+  const markerGroupRef = useRef<THREE.Group | null>(null);
+  const contactShadowRef = useRef<THREE.Mesh | null>(null);
+  const envRef = useRef<ContextualEnv | null>(null);
+  const markersRef = useRef<Array<{ hotspot: SpecimenHotspot; sprite: THREE.Sprite; localPos: THREE.Vector3 }>>([]);
   const updateModelRef = useRef<((t: number, dt: number, moving: boolean) => void) | null>(null);
   const disposeModelRef = useRef<(() => void) | null>(null);
+  const wheelNodesRef = useRef<{ nodes: THREE.Object3D[]; axis: "x" | "y" | "z" | null; dir: 1 | -1 }>({
+    nodes: [],
+    axis: null,
+    dir: 1,
+  });
+
+  // Live state mirrors for the animation loop
   const selectedRef = useRef<SpecimenHotspot | null>(null);
   const quizActiveRef = useRef(quizActive);
   const autoRotateRef = useRef(autoRotate);
+  const animalRef = useRef(isAnimal(specimen));
+  const isRocketRef = useRef(specimen.slug === "rocket");
+  const launchingRef = useRef(false);
+  const launchStartedAtRef = useRef(0);
+  const revealStartRef = useRef(0);
+  const onSelectHotspotRef = useRef(onSelectHotspot);
   const pickHandlerRef = useRef<(hotspot: SpecimenHotspot) => void>(() => {});
+  const envMoodRequestRef = useRef(0);
 
   const [selected, setSelected] = useState<SpecimenHotspot | null>(null);
   const [wireframe, setWireframe] = useState(false);
+  const [localVariant, setLocalVariant] = useState<string>(specimen.slug);
+  const [isLaunching, setIsLaunching] = useState(false);
+  const [envSkyBg, setEnvSkyBg] = useState<string>("");
+  const [envDark, setEnvDark] = useState<boolean>(false);
+  const [fallback, setFallback] = useState(false);
+  const [art, setArt] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [loadProgress, setLoadProgress] = useState(0);
+  const [sourceCredit, setSourceCredit] = useState<string | null>(null);
+
+  const effectiveVariant =
+    activeVariant3d && (activeVariant3d === specimen.slug || isGlbVehicleVariant(activeVariant3d) || activeVariant3d === "steam-1804")
+      ? activeVariant3d
+      : localVariant === specimen.slug || isGlbVehicleVariant(localVariant) || localVariant === "steam-1804"
+        ? localVariant
+        : specimen.slug;
+
+  // Reset local variant and fallback cleanly when specimen changes
+  const [prevSlug, setPrevSlug] = useState(specimen.slug);
+  if (prevSlug !== specimen.slug) {
+    setPrevSlug(specimen.slug);
+    setLocalVariant(specimen.slug);
+    setFallback(false);
+    setArt(false);
+    setSelected(null);
+  }
+
+  const setVariant = (next: string) => {
+    setLocalVariant(next);
+    onVariant3dChange?.(next);
+  };
+
+  useEffect(() => {
+    onSelectHotspotRef.current = onSelectHotspot;
+  }, [onSelectHotspot]);
+
+  // Synchronize external hotspot spotlight request
+  useEffect(() => {
+    if (!focusedHotspotId) return;
+    const found = specimen.hotspots.find((h) => h.id === focusedHotspotId) ?? null;
+    if (!found) return;
+    selectedRef.current = found;
+    const f = requestAnimationFrame(() => setSelected(found));
+    return () => cancelAnimationFrame(f);
+  }, [focusedHotspotId, specimen.hotspots]);
 
   const id = localeCode === "id";
   const sky = specimen.archetype === "planet" || specimen.archetype === "constellation";
   const animal = isAnimal(specimen);
   const interactive3d = isInteractive3DSpecimen(specimen);
-  const [art, setArt] = useState(animal || specimen.archetype === "constellation");
-  const [fallback, setFallback] = useState(false);
-  const [loading, setLoading] = useState(animal);
+  const nature3d = isNature3DSpecimen(specimen);
+  const isCarSpecimen = specimen.slug === "electric-car" || specimen.slug === "petrol-car";
+  const isTrainSpecimen = specimen.slug === "high-speed-train";
+  const isRocketSpecimen = specimen.slug === "rocket";
+  const activeGlbVehicle =
+    (isCarSpecimen && getGlbVehicleEntry(effectiveVariant)) ||
+    (isRocketSpecimen && getGlbVehicleEntry("rocket")) ||
+    null;
+
+  useEffect(() => {
+    animalRef.current = animal;
+    isRocketRef.current = isRocketSpecimen;
+  }, [animal, isRocketSpecimen]);
+
+  // Trigger Rocket liftoff sequence with synthesized audio
+  const triggerLaunch = useCallback(() => {
+    if (launchingRef.current) return;
+    launchingRef.current = true;
+    launchStartedAtRef.current = performance.now();
+    setIsLaunching(true);
+    playRocketLaunchSound();
+    window.setTimeout(() => {
+      launchingRef.current = false;
+      setIsLaunching(false);
+    }, LAUNCH_DURATION_MS);
+  }, []);
+
+  useEffect(() => {
+    if (launchSignal > 0 && isRocketSpecimen) {
+      const f = requestAnimationFrame(() => triggerLaunch());
+      return () => cancelAnimationFrame(f);
+    }
+  }, [launchSignal, isRocketSpecimen, triggerLaunch]);
+
+  const hasArtOption =
+    Boolean(specimen.modelConfig.imageUrl) && !specimen.modelConfig.imageUrl?.endsWith(".svg");
   const imageUrl =
-    fallback || (!interactive3d && ((art && !quizActive) || (!sky && !animal)))
-      ? specimen.modelConfig.imageUrl
-      : undefined;
+    fallback || (art && !quizActive && hasArtOption) ? specimen.modelConfig.imageUrl : undefined;
 
   const [tilt, setTilt] = useState({ rx: 0, ry: 0, zoom: 1 });
   const dragRef = useRef<{ active: boolean; x: number; y: number; rx: number; ry: number } | null>(null);
@@ -597,7 +544,6 @@ export function RealmThreeViewer({ specimen, onShowSystem, autoRotate, onAutoRot
     };
   });
 
-
   useEffect(() => {
     if (sky || animal || !imageUrl || !autoRotate || quizActive) return;
     let raf = 0;
@@ -616,82 +562,75 @@ export function RealmThreeViewer({ specimen, onShowSystem, autoRotate, onAutoRot
     return () => window.cancelAnimationFrame(raf);
   }, [imageUrl, autoRotate, quizActive, sky, animal]);
 
+  // =====================================================================
+  // PERSISTENT WEBGL ENGINE SETUP (runs ONCE — never destroyed on swap!)
+  // =====================================================================
   useEffect(() => {
     if (imageUrl) return;
     const container = mountRef.current;
     if (!container) return;
 
+    const quality = detectDeviceQuality();
+    qualityRef.current = quality;
+
     let renderer: THREE.WebGLRenderer;
     try {
-      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "low-power" });
+      renderer = new THREE.WebGLRenderer({
+        antialias: quality.antialias,
+        alpha: true,
+        powerPreference: quality.tier === "low" ? "low-power" : "default",
+      });
     } catch {
       const frame = requestAnimationFrame(() => setFallback(true));
       return () => cancelAnimationFrame(frame);
     }
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+    renderer.setPixelRatio(quality.dpr);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.05;
+    renderer.toneMappingExposure = 1.06;
+    renderer.shadowMap.enabled = false;
     container.appendChild(renderer.domElement);
+    rendererRef.current = renderer;
 
     const scene = new THREE.Scene();
+    scene.environment = getProceduralStudioEnvironment(renderer);
     sceneRef.current = scene;
 
-    let envRT: THREE.WebGLRenderTarget | null = null;
-    if (interactive3d) {
-      const pmrem = new THREE.PMREMGenerator(renderer);
-      envRT = pmrem.fromScene(new RoomEnvironment(), 0.04);
-      scene.environment = envRT.texture;
-      pmrem.dispose();
-    }
+    const glbLoader = new UnifiedGlbLoader(renderer, quality.tier);
+    glbLoaderRef.current = glbLoader;
 
     const camera = new THREE.PerspectiveCamera(36, 1, 0.1, 100);
-    camera.position.set(0, interactive3d ? 1.15 : 0.9, interactive3d ? 5.8 : 6.4);
+    camera.position.set(0, 0.9, 5.8);
     cameraRef.current = camera;
 
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
     controls.dampingFactor = 0.06;
     controls.enablePan = false;
-    controls.minDistance = 3.2;
-    controls.maxDistance = 11;
+    controls.minDistance = 2.9;
+    controls.maxDistance = 11.5;
     controls.autoRotate = autoRotateRef.current && !quizActiveRef.current;
-    controls.autoRotateSpeed = animal ? 0.26 : 0.85;
-    if (animal) controls.maxPolarAngle = Math.PI * .83;
+    controls.autoRotateSpeed = 0.55;
     controlsRef.current = controls;
 
-    scene.add(new THREE.AmbientLight(0xffffff, animal ? 1.33 : sky ? .22 : .65));
-    scene.add(new THREE.HemisphereLight(0xfff8ee, animal ? 0xb4bdcb : 0x262936, animal ? 1.38 : sky ? .32 : .8));
-    const key = new THREE.DirectionalLight(0xfff6eb, 2.8);
-    key.position.set(sky ? -8 : 4.5, 6, 6);
-    scene.add(key);
-    const rim = new THREE.DirectionalLight(0x9bc4ff, 1.2);
-    rim.position.set(-4, 2.5, -5);
-    scene.add(rim);
-
-    const plinth = new THREE.Mesh(
-      new THREE.CylinderGeometry(1.75, 1.9, 0.24, 48),
-      new THREE.MeshStandardMaterial({ color: 0xead7c1, roughness: 0.78, metalness: 0 }),
-    );
-    plinth.position.y = -1.85;
-    plinthRef.current = plinth;
-    scene.add(plinth);
-
-    const starPos = new Float32Array(animal ? 0 : 120 * 3);
-    for (let i = 0; i < starPos.length; i += 3) {
-      starPos[i] = (Math.random() - 0.5) * 14;
-      starPos[i + 1] = (Math.random() - 0.5) * 9;
-      starPos[i + 2] = (Math.random() - 0.5) * 8 - 2;
-    }
-    const starGeo = new THREE.BufferGeometry();
-    starGeo.setAttribute("position", new THREE.BufferAttribute(starPos, 3));
-    if (!animal) scene.add(new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xd4dcff, size: 0.035, transparent: true, opacity: 0.45 })));
+    // Balanced three-point lighting paired with PMREM HDRI environment
+    const ambient = new THREE.AmbientLight(0xffffff, 0.5);
+    const hemi = new THREE.HemisphereLight(0xfffaf0, 0x3b4a5e, 0.95);
+    const key = new THREE.DirectionalLight(0xfff6ea, 2.4);
+    key.position.set(4.8, 6.4, 6.2);
+    const rim = new THREE.DirectionalLight(0xa8d0ff, 1.15);
+    rim.position.set(-4.5, 2.8, -5.2);
+    scene.add(ambient, hemi, key, rim);
+    ambientLightRef.current = ambient;
+    hemiLightRef.current = hemi;
+    keyLightRef.current = key;
+    rimLightRef.current = rim;
 
     const resize = () => {
       const w = Math.max(1, container.clientWidth);
       const h = Math.max(1, container.clientHeight);
       camera.aspect = w / h;
-      camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(Math.PI / 10) / Math.min(1, camera.aspect * .94)));
+      camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(Math.PI / 10) / Math.min(1, camera.aspect * 0.94)));
       camera.updateProjectionMatrix();
       renderer.setSize(w, h, false);
     };
@@ -723,6 +662,7 @@ export function RealmThreeViewer({ specimen, onShowSystem, autoRotate, onAutoRot
             const next = selectedRef.current?.id === match.hotspot.id ? null : match.hotspot;
             selectedRef.current = next;
             setSelected(next);
+            onSelectHotspotRef.current?.(next);
           }
           return;
         }
@@ -730,6 +670,7 @@ export function RealmThreeViewer({ specimen, onShowSystem, autoRotate, onAutoRot
       if (!quizActiveRef.current) {
         selectedRef.current = null;
         setSelected(null);
+        onSelectHotspotRef.current?.(null);
       }
     };
 
@@ -738,53 +679,141 @@ export function RealmThreeViewer({ specimen, onShowSystem, autoRotate, onAutoRot
 
     let raf = 0;
     let lastTime = performance.now();
+    let lastRenderTime = 0;
+    const minFrameMs = 1000 / Math.max(24, quality.maxFps);
     const startTime = lastTime;
     const projected = new THREE.Vector3();
+    const camDir = new THREE.Vector3();
+    const markerWorld = new THREE.Vector3();
+    const centerWorld = new THREE.Vector3();
     let hidden = typeof document !== "undefined" ? document.hidden : false;
+    let inView = true;
+
+    const io =
+      typeof IntersectionObserver !== "undefined"
+        ? new IntersectionObserver(
+            (entries) => {
+              inView = entries[0]?.isIntersecting ?? true;
+              if (inView && !hidden && !raf) tick();
+            },
+            { threshold: 0.05 },
+          )
+        : null;
+    io?.observe(container);
+
     const tick = () => {
-      if (hidden) {
+      if (hidden || !inView) {
         raf = 0;
         return;
       }
       raf = window.requestAnimationFrame(tick);
       if (container.parentElement?.querySelector("dialog[open]")) return;
+
       const now = performance.now();
+      if (now - lastRenderTime < minFrameMs * 0.92) return;
+      lastRenderTime = now;
+
       const dt = Math.min(0.05, (now - lastTime) * 0.001);
       lastTime = now;
       const elapsed = (now - startTime) * 0.001;
-      updateModelRef.current?.(elapsed, dt, autoRotateRef.current && !quizActiveRef.current);
-      controls.autoRotate = autoRotateRef.current && !quizActiveRef.current && !selectedRef.current;
-      controls.update();
-      // All four animal anchors were picked from the source camera (+Z).
-      // Fade them out in profile so front features never float over the back.
-      if (animal) {
-        const facing = camera.position.z / camera.position.length();
-        const opacity = THREE.MathUtils.smoothstep(facing, 0.12, 0.45);
-        for (const { sprite } of markersRef.current) {
-          sprite.visible = opacity > 0;
-          sprite.material.opacity = opacity;
-        }
-        if (!opacity && selectedRef.current) {
-          selectedRef.current = null;
-          setSelected(null);
+
+      const launching = launchingRef.current;
+      const launchProgress = launching
+        ? Math.min(1, (now - launchStartedAtRef.current) / LAUNCH_DURATION_MS)
+        : 0;
+
+      envRef.current?.update(elapsed, dt, { launching, launchProgress });
+      updateModelRef.current?.(elapsed, dt, launching || (autoRotateRef.current && !quizActiveRef.current));
+
+      // Active GLB mixer animation
+      activeCachedGlbRef.current?.mixer?.update(dt);
+
+      // Smooth scale-in reveal when a new specimen finishes loading
+      const sg = specimenGroupRef.current;
+      if (sg) {
+        const revealT = Math.min(1, (now - revealStartRef.current) / 360);
+        const ease = 1 - Math.pow(1 - revealT, 3);
+        const targetScale = 0.92 + 0.08 * ease;
+        sg.scale.setScalar(targetScale);
+
+        if (isRocketRef.current) {
+          const liftY = launching
+            ? Math.sin(launchProgress * Math.PI) * 0.28 + Math.sin(elapsed * 28) * 0.024
+            : 0;
+          sg.position.y = liftY;
+          if (contactShadowRef.current) {
+            const mat = contactShadowRef.current.material as THREE.MeshBasicMaterial;
+            mat.opacity = launching ? Math.max(0.08, 1 - launchProgress * 1.6) : 1;
+          }
         }
       }
+
+      // Spin car wheels gently along their detected local axle
+      const wheels = wheelNodesRef.current;
+      if (wheels.axis && wheels.nodes.length) {
+        const deltaAngle = dt * 3.8 * wheels.dir;
+        for (const w of wheels.nodes) {
+          w.rotation[wheels.axis] += deltaAngle;
+        }
+      }
+
+      controls.autoRotate =
+        autoRotateRef.current && !quizActiveRef.current && !selectedRef.current && !launching;
+      controls.update();
+
+      // Facing occlusion for hotspots (fade markers rotated behind the object)
+      const isAnimalMode = animalRef.current;
+      if (sg && markersRef.current.length) {
+        if (isAnimalMode) {
+          const facing = camera.position.z / camera.position.length();
+          const opacity = THREE.MathUtils.smoothstep(facing, 0.12, 0.45);
+          for (const { sprite } of markersRef.current) {
+            sprite.visible = opacity > 0;
+            sprite.material.opacity = opacity;
+          }
+          if (!opacity && selectedRef.current) {
+            selectedRef.current = null;
+            setSelected(null);
+          }
+        } else {
+          sg.getWorldPosition(centerWorld);
+          camDir.copy(camera.position).sub(centerWorld).normalize();
+          for (const { sprite } of markersRef.current) {
+            sprite.getWorldPosition(markerWorld);
+            const normal = markerWorld.sub(centerWorld);
+            if (normal.lengthSq() > 0.001) {
+              normal.normalize();
+              const dot = normal.dot(camDir);
+              const op = THREE.MathUtils.clamp(THREE.MathUtils.smoothstep(dot, -0.35, 0.25), 0.28, 1);
+              sprite.material.opacity = op;
+              sprite.visible = true;
+            }
+          }
+        }
+      }
+
       renderer.render(scene, camera);
 
+      // Update projected HTML callout with viewport clamping so it never clips!
       const sel = selectedRef.current;
       const callout = calloutRef.current;
-      if (sel && callout && specimenGroupRef.current) {
+      if (sel && callout && sg) {
         const marker = markersRef.current.find((m) => m.hotspot.id === sel.id);
         if (marker) {
           marker.sprite.getWorldPosition(projected);
           projected.project(camera);
-          const x = (projected.x * 0.5 + 0.5) * container.clientWidth;
-          const y = (-projected.y * 0.5 + 0.5) * container.clientHeight;
+          const cw = container.clientWidth;
+          const ch = container.clientHeight;
+          const rawX = (projected.x * 0.5 + 0.5) * cw;
+          const rawY = (-projected.y * 0.5 + 0.5) * ch;
+          const x = THREE.MathUtils.clamp(rawX, 24, cw - 24);
+          const y = THREE.MathUtils.clamp(rawY, 64, ch - 84);
           callout.style.transform = `translate3d(${Math.round(x)}px, ${Math.round(y)}px, 0)`;
           callout.dataset.side = projected.x > 0 ? "left" : "right";
         }
       }
     };
+
     const onVisibility = () => {
       hidden = document.hidden;
       if (!hidden && !raf) tick();
@@ -795,97 +824,298 @@ export function RealmThreeViewer({ specimen, onShowSystem, autoRotate, onAutoRot
     return () => {
       window.cancelAnimationFrame(raf);
       document.removeEventListener("visibilitychange", onVisibility);
+      io?.disconnect();
       ro.disconnect();
       renderer.domElement.removeEventListener("pointerdown", onPointerDown);
       renderer.domElement.removeEventListener("pointerup", onPointerUp);
       controls.dispose();
+
+      // Cleanup active dynamic content
       updateModelRef.current = null;
       disposeModelRef.current?.();
       disposeModelRef.current = null;
-      disposeGroup(scene);
-      envRT?.dispose();
+      if (activeCachedGlbRef.current) {
+        glbLoader.release(activeCachedGlbRef.current);
+        activeCachedGlbRef.current = null;
+      }
+      if (specimenGroupRef.current) {
+        specimenGroupRef.current.removeFromParent();
+        disposeObject(specimenGroupRef.current);
+        specimenGroupRef.current = null;
+      }
+      if (markerGroupRef.current) {
+        markerGroupRef.current.removeFromParent();
+        disposeObject(markerGroupRef.current);
+        markerGroupRef.current = null;
+      }
+      if (contactShadowRef.current) {
+        contactShadowRef.current.removeFromParent();
+        disposeObject(contactShadowRef.current);
+        contactShadowRef.current = null;
+      }
+      envRef.current?.dispose();
+      envRef.current = null;
+
+      glbLoader.dispose();
+      glbLoaderRef.current = null;
+      disposeEnvironments(renderer);
       renderer.dispose();
       renderer.domElement.remove();
+      rendererRef.current = null;
       sceneRef.current = null;
       cameraRef.current = null;
       controlsRef.current = null;
-      specimenGroupRef.current = null;
-      plinthRef.current = null;
     };
-  }, [imageUrl, animal, sky, interactive3d]);
+  }, [imageUrl]);
 
-  // Swap procedural specimen whenever specimen changes
+  // =====================================================================
+  // SPECIMEN / VARIANT / ENVIRONMENT SWAP (keeps WebGL context alive!)
+  // =====================================================================
   useEffect(() => {
     if (imageUrl) return;
     const scene = sceneRef.current;
-    if (!scene) return;
+    const renderer = rendererRef.current;
+    const camera = cameraRef.current;
+    const controls = controlsRef.current;
+    const quality = qualityRef.current;
+    const glbLoader = glbLoaderRef.current;
+    if (!scene || !renderer || !camera || !controls || !quality || !glbLoader) return;
 
-    if (specimenGroupRef.current) {
-      scene.remove(specimenGroupRef.current);
-      disposeGroup(specimenGroupRef.current);
-      specimenGroupRef.current = null;
-    }
+    // 1. Detach & clean up previous specimen (keep cached GLBs alive in LRU!)
     updateModelRef.current = null;
     disposeModelRef.current?.();
     disposeModelRef.current = null;
+    wheelNodesRef.current = { nodes: [], axis: null, dir: 1 };
+
+    if (activeCachedGlbRef.current) {
+      glbLoader.release(activeCachedGlbRef.current);
+      activeCachedGlbRef.current = null;
+    } else if (specimenGroupRef.current) {
+      scene.remove(specimenGroupRef.current);
+      disposeObject(specimenGroupRef.current);
+    }
+    specimenGroupRef.current = null;
+
+    if (markerGroupRef.current) {
+      scene.remove(markerGroupRef.current);
+      disposeObject(markerGroupRef.current);
+      markerGroupRef.current = null;
+    }
+    if (contactShadowRef.current) {
+      scene.remove(contactShadowRef.current);
+      disposeObject(contactShadowRef.current);
+      contactShadowRef.current = null;
+    }
     markersRef.current = [];
     selectedRef.current = null;
 
+    // 2. Swap contextual environment
+    envRef.current?.dispose();
+    const env = buildContextualEnvironment(specimen, quality.tier, effectiveVariant);
+    envRef.current = env;
+    scene.add(env.group);
+
+    // 3. Tune lighting + load HDRI environment asynchronously
+    const mood = inferMood(specimen, effectiveVariant);
+    const envReq = ++envMoodRequestRef.current;
+    const envIntensity = getMoodEnvIntensity(mood);
+    if (keyLightRef.current && hemiLightRef.current && ambientLightRef.current && rimLightRef.current) {
+      const isVintage = effectiveVariant === "benz-1886";
+      ambientLightRef.current.intensity = animal ? 1.1 : sky ? 0.25 : 0.45;
+      hemiLightRef.current.intensity = animal ? 1.2 : sky ? 0.35 : 0.9;
+      keyLightRef.current.color.set(isVintage ? "#ffebd2" : "#fff7ee");
+      keyLightRef.current.intensity = sky ? 2.8 : mood === "night" ? 1.6 : 2.35;
+      keyLightRef.current.position.set(sky ? -8 : 4.8, 6.4, 6.2);
+      rimLightRef.current.color.set(
+        effectiveVariant === "electric-car" ? "#b7c9ff" : isVintage ? "#ffd8a8" : "#a8d0ff",
+      );
+      rimLightRef.current.intensity = sky ? 1.1 : 1.2;
+    }
+    controls.autoRotateSpeed = animal ? 0.28 : isRocketSpecimen ? 0.32 : 0.52;
+    controls.maxPolarAngle = animal ? Math.PI * 0.83 : isCarSpecimen || isRocketSpecimen ? Math.PI * 0.51 : Math.PI * 0.95;
+
+    void loadHdriEnvironment(renderer, mood, quality.tier).then((tex) => {
+      if (envMoodRequestRef.current !== envReq || !sceneRef.current) return;
+      sceneRef.current.environment = tex;
+      if ("environmentIntensity" in sceneRef.current) {
+        (sceneRef.current as THREE.Scene & { environmentIntensity: number }).environmentIntensity = envIntensity;
+      }
+    });
+
+    // Update sky UI state via rAF to avoid synchronous setState in effect
+    const uiFrame = requestAnimationFrame(() => {
+      setEnvSkyBg(env.skyBg);
+      setEnvDark(env.isDarkStage);
+      setWireframe(false);
+    });
+
+    // 4. Prefetch sibling car era GLBs for instant switching
+    if (isCarSpecimen) {
+      for (const v of CAR_EVOLUTION_VARIANTS) {
+        if (v !== effectiveVariant) {
+          const entry = getGlbVehicleEntry(v);
+          if (entry) glbLoader.prefetch(entry.url);
+        }
+      }
+    }
+
+    // 5. Load model (GLB Vehicle -> Animal GLB -> Interactive Procedural -> Nature -> Fallback)
     let cancelled = false;
-    const model: Promise<{
+    const glbEntry =
+      (isCarSpecimen && getGlbVehicleEntry(effectiveVariant)) ||
+      (isRocketSpecimen && getGlbVehicleEntry("rocket")) ||
+      null;
+
+    if (glbEntry) {
+      camera.position.set(...glbEntry.cameraPos);
+      controls.target.set(...glbEntry.cameraTarget);
+      controls.update();
+    } else {
+      camera.position.set(0, interactive3d ? 1.1 : 0.9, interactive3d ? 5.8 : 6.4);
+      controls.target.set(0, 0, 0);
+      controls.update();
+    }
+
+    const needsLoader = Boolean(glbEntry || animal);
+    const loadingFrame = requestAnimationFrame(() => {
+      if (cancelled) return;
+      if (needsLoader && !(glbEntry && glbLoader.hasCached(glbEntry.key))) {
+        setLoading(true);
+        setLoadProgress(0.08);
+      } else {
+        setLoading(false);
+        setLoadProgress(1);
+      }
+      setSourceCredit(glbEntry?.sourceLabel ?? null);
+    });
+
+    const mountHotspots = (
+      parent: THREE.Group,
+      spots: Array<[number, number, number] | undefined>,
+    ) => {
+      const mGroup = new THREE.Group();
+      mGroup.name = "hotspot-markers";
+      parent.add(mGroup);
+      markerGroupRef.current = mGroup;
+
+      specimen.hotspots.forEach((hotspot, index) => {
+        const sprite = new THREE.Sprite(
+          new THREE.SpriteMaterial({
+            map: dotTexture(hotspot.color),
+            transparent: true,
+            depthWrite: false,
+            depthTest: false,
+            sizeAttenuation: false,
+          }),
+        );
+        const posArr = spots[index] ?? hotspot.position;
+        const localPos = new THREE.Vector3(...posArr);
+        sprite.position.copy(localPos);
+        sprite.scale.setScalar(animal ? 0.041 : 0.048);
+        sprite.renderOrder = 20;
+        mGroup.add(sprite);
+        markersRef.current.push({ hotspot, sprite, localPos });
+      });
+    };
+
+    type NonGlbResult = {
       group: THREE.Group;
       spots: Array<[number, number, number] | undefined>;
       update?: (t: number, dt: number, moving: boolean) => void;
       dispose?: () => void;
-    }> = animal
-      ? animalModel(specimen)
-      : interactive3d
-        ? Promise.resolve(
-            buildInteractive3DModel(specimen) ?? {
-              group: buildProceduralSpecimen(specimen),
-              spots: [],
-            },
-          )
-        : Promise.resolve({ group: buildProceduralSpecimen(specimen), spots: [] });
+    };
 
-    model
-      .then(({ group, spots, update, dispose }) => {
-        if (cancelled) {
-          disposeGroup(group);
-          dispose?.();
-          return;
-        }
-        setLoading(false);
-        setWireframe(false);
-        specimenGroupRef.current = group;
-        updateModelRef.current = update ?? null;
-        disposeModelRef.current = dispose ?? null;
-        scene.add(group);
-        if (plinthRef.current) plinthRef.current.visible = !sky && !specimen.modelConfig.darkStage;
-        specimen.hotspots.forEach((hotspot, index) => {
-          const sprite = new THREE.Sprite(
-            new THREE.SpriteMaterial({
-              map: dotTexture(hotspot.color),
-              transparent: true,
-              depthWrite: false,
-              depthTest: false,
-              sizeAttenuation: false,
-            }),
-          );
-          sprite.position.set(...(spots[index] ?? hotspot.position));
-          sprite.scale.setScalar(animal ? 0.041 : 0.051);
-          sprite.renderOrder = 20;
-          group.add(sprite);
-          markersRef.current.push({ hotspot, sprite });
+    const loadNonGlb = (): Promise<NonGlbResult> => {
+      if (animal) return animalModel(specimen) as Promise<NonGlbResult>;
+      if (interactive3d) {
+        const built = buildInteractive3DModel(specimen, effectiveVariant);
+        if (built) return Promise.resolve(built);
+      }
+      if (nature3d) {
+        const n = buildNature3DModel(specimen);
+        return Promise.resolve({
+          group: n.group,
+          spots: [],
+          update: n.update ? (t: number, dt: number) => n.update!(t, dt) : undefined,
+          dispose: n.dispose,
         });
-      })
-      .catch(() => {
-        if (!cancelled) setFallback(true);
-      });
+      }
+      return Promise.resolve({ group: buildProceduralSpecimen(specimen), spots: [] });
+    };
+
+    const loadPromise: Promise<void> = glbEntry
+      ? glbLoader
+          .load(
+            glbEntry.url,
+            {
+              targetSpan: glbEntry.targetSpan,
+              groundY: glbEntry.groundY,
+              modelRotation: glbEntry.modelRotation,
+              pivotRotationY: glbEntry.pivotRotationY,
+              envMapIntensity: glbEntry.envMapIntensity,
+            },
+            (ratio) => {
+              if (!cancelled) setLoadProgress(ratio);
+            },
+            glbEntry.key,
+          )
+          .then((asset) => {
+            if (cancelled) return;
+            activeCachedGlbRef.current = asset;
+            specimenGroupRef.current = asset.pivot;
+            revealStartRef.current = performance.now();
+            scene.add(asset.pivot);
+
+            wheelNodesRef.current = {
+              nodes: asset.wheelNodes,
+              axis: glbEntry.wheelSpinAxis,
+              dir: glbEntry.wheelSpinDir,
+            };
+
+            // Add baked contact shadow right under tires / rocket base
+            const shadow = createContactShadow({
+              width: asset.footprint.x * (isRocketSpecimen ? 1.85 : 1.05),
+              depth: asset.footprint.z * (isRocketSpecimen ? 1.85 : 1.05),
+              groundY: glbEntry.groundY,
+              opacity: isRocketSpecimen ? 0.48 : 0.52,
+            });
+            contactShadowRef.current = shadow;
+            scene.add(shadow);
+
+            const spots = specimen.hotspots.map((h) => glbEntry.hotspotPositions[h.id] ?? h.position);
+            mountHotspots(asset.pivot, spots);
+            setLoading(false);
+            setLoadProgress(1);
+          })
+      : loadNonGlb().then(({ group, spots, update, dispose }) => {
+          if (cancelled) {
+            disposeObject(group);
+            dispose?.();
+            return;
+          }
+          specimenGroupRef.current = group;
+          updateModelRef.current = update ?? null;
+          disposeModelRef.current = dispose ?? null;
+          revealStartRef.current = performance.now();
+          scene.add(group);
+          mountHotspots(group, spots);
+          setLoading(false);
+          setLoadProgress(1);
+        });
+
+    loadPromise.catch(() => {
+      if (!cancelled) {
+        setLoading(false);
+        setFallback(true);
+      }
+    });
+
     return () => {
       cancelled = true;
+      cancelAnimationFrame(uiFrame);
+      cancelAnimationFrame(loadingFrame);
     };
-  }, [specimen, imageUrl, animal, sky, interactive3d]);
+  }, [specimen, effectiveVariant, imageUrl, animal, sky, interactive3d, nature3d, isCarSpecimen, isRocketSpecimen]);
 
   useEffect(() => {
     specimenGroupRef.current?.traverse((child) => {
@@ -914,7 +1144,7 @@ export function RealmThreeViewer({ specimen, onShowSystem, autoRotate, onAutoRot
     const controls = controlsRef.current;
     if (!camera || !controls) return;
     const dir = camera.position.clone().sub(controls.target);
-    const nextDist = THREE.MathUtils.clamp(dir.length() + delta, 3.2, 11);
+    const nextDist = THREE.MathUtils.clamp(dir.length() + delta, 2.9, 11.5);
     dir.setLength(nextDist);
     camera.position.copy(controls.target).add(dir);
   };
@@ -925,18 +1155,25 @@ export function RealmThreeViewer({ specimen, onShowSystem, autoRotate, onAutoRot
       setSelected(null);
       return;
     }
-    cameraRef.current?.position.set(0, interactive3d ? 1.15 : 0.9, interactive3d ? 5.8 : 6.4);
-    controlsRef.current?.target.set(0, 0, 0);
+    if (activeGlbVehicle) {
+      cameraRef.current?.position.set(...activeGlbVehicle.cameraPos);
+      controlsRef.current?.target.set(...activeGlbVehicle.cameraTarget);
+    } else {
+      cameraRef.current?.position.set(0, interactive3d ? 1.1 : 0.9, interactive3d ? 5.8 : 6.4);
+      controlsRef.current?.target.set(0, 0, 0);
+    }
     setWireframe(false);
     selectedRef.current = null;
     setSelected(null);
   };
 
-  const isDark = sky || (Boolean(specimen.modelConfig.darkStage) && !imageUrl);
+  const isDark = envDark || sky || (Boolean(specimen.modelConfig.darkStage) && !imageUrl);
 
   return (
     <section
-      className={`viewer-shell ${isDark ? "dark-stage" : ""}`}
+      ref={shellRef}
+      className={`viewer-shell ${isDark ? "dark-stage" : ""} ${isLaunching ? "is-rocket-launching" : ""}`}
+      style={envSkyBg && !imageUrl ? { background: envSkyBg } : undefined}
       aria-label={specimen.name}
     >
       <div className="viewer-glow" style={{ "--organ-accent": specimen.accentColor } as React.CSSProperties} />
@@ -986,7 +1223,8 @@ export function RealmThreeViewer({ specimen, onShowSystem, autoRotate, onAutoRot
             />
           </div>
           <div
-            className="studio-specimen-rig studio-hotspot-layer" hidden={sky && !fallback}
+            className="studio-specimen-rig studio-hotspot-layer"
+            hidden={sky && !fallback}
             style={{
               transform: `perspective(1100px) rotateX(${tilt.rx.toFixed(2)}deg) rotateY(${tilt.ry.toFixed(2)}deg) scale(${tilt.zoom.toFixed(3)})`,
             }}
@@ -1060,18 +1298,87 @@ export function RealmThreeViewer({ specimen, onShowSystem, autoRotate, onAutoRot
       )}
 
       {animal && !quizActive && <AnimalBook specimen={specimen} id={id} />}
-      {animal && loading && !imageUrl && <div className="model-loading" role="status">{id ? "Menyiapkan model 3D…" : "Preparing 3D model…"}</div>}
-      {(animal || sky) && !quizActive && !fallback && (
-        <div className="view-mode">
-          {onShowSystem && <button type="button" onClick={onShowSystem}>{id ? "Tata Surya" : "Solar System"}</button>}
-          <button type="button" aria-pressed={art} onClick={() => { setArt(true); resetView(); }}>
-            {id ? "Ilustrasi" : "Illustration"}
+
+      {loading && !imageUrl && (
+        <div className="model-loading glb-loading-pill" role="status" aria-live="polite">
+          <span>{id ? "Menyiapkan model 3D…" : "Loading 3D model…"}</span>
+          <div className="glb-loading-bar" aria-hidden>
+            <i style={{ width: `${Math.round(Math.max(10, loadProgress * 100))}%` }} />
+          </div>
+        </div>
+      )}
+
+      {/* Interactive 3D Car Evolution Switcher (1886 / Petrol / Electric EV) */}
+      {isCarSpecimen && !quizActive && !imageUrl && (
+        <div className="viewer-era-switcher" role="group" aria-label={id ? "Evolusi mobil" : "Car evolution"}>
+          <button
+            type="button"
+            className={effectiveVariant === "benz-1886" ? "active" : ""}
+            onClick={() => setVariant("benz-1886")}
+          >
+            🕰️ {ui.carEra1886}
           </button>
-          <button type="button" aria-pressed={!art} onClick={() => { setArt(false); resetView(); }}>
-            {specimen.archetype === "constellation" ? (id ? "Peta bintang" : "Star map") : (id ? "Model 3D" : "3D model")}
+          <button
+            type="button"
+            className={effectiveVariant === "petrol-car" ? "active" : ""}
+            onClick={() => setVariant("petrol-car")}
+          >
+            ⛽ {ui.carEraPetrol}
+          </button>
+          <button
+            type="button"
+            className={effectiveVariant === "electric-car" ? "active" : ""}
+            onClick={() => setVariant("electric-car")}
+          >
+            ⚡ {ui.carEraEv}
           </button>
         </div>
       )}
+
+      {/* Interactive 3D Train Era Switcher (1804 Steam / Bullet Train) */}
+      {isTrainSpecimen && !quizActive && !imageUrl && (
+        <div className="viewer-era-switcher" role="group" aria-label={id ? "Evolusi kereta" : "Train evolution"}>
+          <button
+            type="button"
+            className={effectiveVariant === "steam-1804" ? "active" : ""}
+            onClick={() => setVariant("steam-1804")}
+          >
+            🚂 {ui.trainEraSteam}
+          </button>
+          <button
+            type="button"
+            className={effectiveVariant === "high-speed-train" ? "active" : ""}
+            onClick={() => setVariant("high-speed-train")}
+          >
+            🚄 {ui.trainEraBullet}
+          </button>
+        </div>
+      )}
+
+      {/* Interactive Rocket Liftoff Button */}
+      {isRocketSpecimen && !quizActive && !imageUrl && (
+        <button
+          type="button"
+          className={`viewer-launch-btn ${isLaunching ? "is-launching" : ""}`}
+          onClick={triggerLaunch}
+        >
+          <Rocket size={16} aria-hidden />
+          <span>{isLaunching ? ui.launchingRocketBtn : ui.launchRocketBtn}</span>
+        </button>
+      )}
+
+      {hasArtOption && !quizActive && !fallback && (
+        <div className="view-mode">
+          {onShowSystem && <button type="button" onClick={onShowSystem}>{id ? "Tata Surya" : "Solar System"}</button>}
+          <button type="button" aria-pressed={!art} onClick={() => { setArt(false); resetView(); }}>
+            🧊 {specimen.archetype === "constellation" ? (id ? "Peta bintang" : "Star map") : ui.view3dWorld}
+          </button>
+          <button type="button" aria-pressed={art} onClick={() => { setArt(true); resetView(); }}>
+            🖼️ {ui.viewIllustration}
+          </button>
+        </div>
+      )}
+
       <div className="viewer-tools" aria-label={id ? "Alat tampilan" : "Viewer tools"}>
         <button type="button" hidden={!!imageUrl && (sky || animal)} aria-label={ui.rotate} className={`tool-button ${autoRotate ? "active" : ""}`} onClick={() => onAutoRotate(!autoRotate)}>
           <RotateCcw size={18} strokeWidth={1.7} />
@@ -1099,7 +1406,7 @@ export function RealmThreeViewer({ specimen, onShowSystem, autoRotate, onAutoRot
       )}
 
       {!imageUrl && selected && !quizActive && (
-        <div className="hotspot-callout" ref={attachCallout} data-side="right">
+        <div className="hotspot-callout viewer-hotspot-callout" ref={attachCallout} data-side="right">
           <div className="callout-body" style={{ "--hotspot-color": selected.color } as React.CSSProperties}>
             <button
               className="callout-close"
@@ -1107,6 +1414,7 @@ export function RealmThreeViewer({ specimen, onShowSystem, autoRotate, onAutoRot
               onClick={() => {
                 selectedRef.current = null;
                 setSelected(null);
+                onSelectHotspotRef.current?.(null);
               }}
               aria-label={ui.closeCallout}
             >
@@ -1174,7 +1482,13 @@ export function RealmThreeViewer({ specimen, onShowSystem, autoRotate, onAutoRot
 
       <div className="view-caption">
         <span>{imageUrl && (sky || animal) ? (id ? "Ilustrasi" : "Illustration") : ui.caption}</span>
-        <strong>{specimen.scientificName}</strong>
+        <strong>
+          {!imageUrl && sourceCredit
+            ? sourceCredit
+            : !imageUrl && effectiveVariant === "steam-1804" && isTrainSpecimen
+              ? "Steam Locomotive · 1804"
+              : specimen.scientificName}
+        </strong>
       </div>
     </section>
   );

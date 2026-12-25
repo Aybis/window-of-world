@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="Petrol Car">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="42%" r="65%">
+      <stop offset="0%" stop-color="#fff5f7"/>
+      <stop offset="100%" stop-color="#ffe4ea"/>
+    </radialGradient>
+    <linearGradient id="body" x1="10%" y1="10%" x2="90%" y2="90%">
+      <stop offset="0%" stop-color="#f43f5e"/>
+      <stop offset="100%" stop-color="#be123c"/>
+    </linearGradient>
+  </defs>
+  <rect width="256" height="256" rx="44" fill="url(#bg)"/>
+  <circle cx="128" cy="134" r="88" fill="#e11d48" opacity="0.1"/>
+  <!-- Cute exhaust puffs -->
+  <circle cx="34" cy="156" r="10" fill="#cbd5e1" opacity="0.75"/>
+  <circle cx="22" cy="144" r="7" fill="#e2e8f0" opacity="0.65"/>
+  <!-- Body -->
+  <path d="M48 156 L58 124 C66 106 86 98 112 98 L148 98 C166 98 178 108 188 124 L214 128 L216 164 L48 164 Z" fill="url(#body)"/>
+  <rect x="48" y="140" width="166" height="7" fill="#fbbf24"/>
+  <path d="M84 126 L96 108 L146 108 L166 126 Z" fill="#bae6fd"/>
+  <rect x="120" y="108" width="5" height="18" fill="#334155"/>
+  <!-- Headlight -->
+  <circle cx="212" cy="138" r="7" fill="#fef08a"/>
+  <!-- Wheels -->
+  <circle cx="86" cy="166" r="22" fill="#1e293b"/>
+  <circle cx="86" cy="166" r="10" fill="#e2e8f0"/>
+  <circle cx="174" cy="166" r="22" fill="#1e293b"/>
+  <circle cx="174" cy="166" r="10" fill="#e2e8f0"/>
+  <!-- Fuel drop icon -->
+  <path d="M132 186 C132 186 144 198 144 206 A12 12 0 1 1 120 206 C120 198 132 186 132 186 Z" fill="#f59e0b" opacity="0.85"/>
+</svg>

@@ -8,6 +8,7 @@ import { SEEDS, SEED_BY_ID } from '@/app/plants/data';
 import { localizeSeed, SEEDS_UI_ID } from '@/app/plants/data/seeds-id';
 import type { SeedId } from '@/app/plants/data/types';
 import { getWorldUi } from '@/app/i18n/worlds';
+import { chapterCssVars } from '@/app/lib/storybookTheme';
 import { BookPageNav } from '@/app/components/BookPageNav';
 import { BookPageStrip, type BookPageStripItem } from '@/app/components/BookPageStrip';
 import { useAtlas, useSeed } from '@/app/plants/state/useAtlas';
@@ -102,7 +103,10 @@ export default function PlantApp({
   }, [seed.commonName]);
 
   return (
-    <div className="plant-atlas-root flex min-h-dvh w-full flex-col overflow-x-hidden">
+    <div
+      className="plant-atlas-root storybook-chapter-shell flex min-h-dvh w-full flex-col overflow-x-hidden"
+      style={chapterCssVars('seeds')}
+    >
       <a
         href="#viewer"
         className="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-[80] focus:rounded-[var(--r-md)] focus:bg-seed-green focus:px-4 focus:py-2.5 focus:text-[13px] focus:text-[#f6f2e8]"

@@ -178,6 +178,30 @@ function fallbackRealm(slug: string): RealmWithSpecimens | null {
   };
 }
 
+function mergeMissingSeedPreviews(
+  realmSlug: string,
+  previews: RealmOverview["specimenPreviews"],
+): RealmOverview["specimenPreviews"] {
+  const existing = new Set(previews.map((p) => p.slug));
+  const missing = SEED_SPECIMENS.filter((s) => s.realmSlug === realmSlug && !existing.has(s.slug)).map((s) => ({
+    slug: s.slug,
+    name: s.name,
+    scientificName: s.scientificName,
+    systemCategory: s.systemCategory,
+    subGroup: s.subGroup,
+  }));
+  return missing.length ? [...previews, ...missing] : previews;
+}
+
+function mergeMissingSeedSpecimens(slug: string, rows: SpecimenRow[]): SpecimenRow[] {
+  const existing = new Set(rows.map((r) => r.slug));
+  const missing = SEED_SPECIMENS.filter((s) => s.realmSlug === slug && !existing.has(s.slug)).map((s, idx) =>
+    withArtwork({ id: 9000 + idx, ...s }),
+  );
+  if (!missing.length) return rows;
+  return [...rows, ...missing].sort((a, b) => a.sortOrder - b.sortOrder);
+}
+
 export async function getRealmsOverview(): Promise<{ realms: RealmOverview[]; source: "postgres" | "fallback" }> {
   try {
     const db = getDb();
@@ -214,7 +238,7 @@ export async function getRealmsOverview(): Promise<{ realms: RealmOverview[]; so
 
         return {
           realms: realmRows.map((r) => {
-            const previews = byRealm.get(r.slug) ?? [];
+            const previews = mergeMissingSeedPreviews(r.slug, byRealm.get(r.slug) ?? []);
             return {
               ...r,
               specimenCount: previews.length,
@@ -260,7 +284,7 @@ export async function getRealmsOverview(): Promise<{ realms: RealmOverview[]; so
         return {
           realms: (realmRes.data as SupabaseRealmRow[]).map((r) => {
             const mapped = mapSupabaseRealm(r);
-            const previews = byRealm.get(mapped.slug) ?? [];
+            const previews = mergeMissingSeedPreviews(mapped.slug, byRealm.get(mapped.slug) ?? []);
             return {
               ...mapped,
               specimenCount: previews.length,
@@ -291,7 +315,11 @@ export async function getRealmWithSpecimens(slug: string): Promise<RealmWithSpec
           .orderBy(asc(specimens.sortOrder));
 
         if (specimenRows.length) {
-          return { realm: realmRow, specimens: specimenRows.map(withArtwork), source: "postgres" };
+          return {
+            realm: realmRow,
+            specimens: mergeMissingSeedSpecimens(slug, specimenRows.map(withArtwork)),
+            source: "postgres",
+          };
         }
       }
     }
@@ -306,7 +334,10 @@ export async function getRealmWithSpecimens(slug: string): Promise<RealmWithSpec
       if (!realmRes.error && !specimenRes.error && realmRes.data && specimenRes.data?.length) {
         return {
           realm: mapSupabaseRealm(realmRes.data as SupabaseRealmRow),
-          specimens: (specimenRes.data as SupabaseSpecimenRow[]).map((row) => withArtwork(mapSupabaseSpecimen(row))),
+          specimens: mergeMissingSeedSpecimens(
+            slug,
+            (specimenRes.data as SupabaseSpecimenRow[]).map((row) => withArtwork(mapSupabaseSpecimen(row))),
+          ),
           source: "postgres",
         };
       }

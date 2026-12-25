@@ -812,3 +812,51 @@ export function stopCoverMusic(fadeSeconds = 0.45): void {
   detachVisibilityListener();
   stopActiveCoverNodes(fadeSeconds);
 }
+
+/**
+ * Play a gentle, exciting rocket liftoff whoosh + warm rumble when launching
+ * the 3D rocket. Respects the user's sound toggle and requires no MP3 file.
+ */
+export function playRocketLaunchSound(): void {
+  if (typeof window === "undefined" || !isSoundEnabled()) return;
+  const ctx = ensureAudioContext();
+  if (!ctx) return;
+  try {
+    const now = ctx.currentTime;
+    const duration = 2.6;
+    const sampleCount = Math.floor(ctx.sampleRate * duration);
+    const buffer = ctx.createBuffer(1, sampleCount, ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < sampleCount; i++) {
+      data[i] = Math.random() * 2 - 1;
+    }
+
+    const noise = ctx.createBufferSource();
+    noise.buffer = buffer;
+
+    const filter = ctx.createBiquadFilter();
+    filter.type = "bandpass";
+    filter.frequency.setValueAtTime(140, now);
+    filter.frequency.exponentialRampToValueAtTime(620, now + 0.9);
+    filter.frequency.exponentialRampToValueAtTime(220, now + duration);
+    filter.Q.setValueAtTime(0.8, now);
+
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.exponentialRampToValueAtTime(0.14, now + 0.3);
+    gain.gain.exponentialRampToValueAtTime(0.09, now + 1.4);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+    noise.connect(filter);
+    filter.connect(gain);
+    gain.connect(ctx.destination);
+    noise.start(now);
+    noise.stop(now + duration);
+
+    // Subtle rising chime for magical storybook liftoff feel
+    playTone(ctx, { freq: 392, endFreq: 784, startTime: now + 0.05, duration: 0.55, gain: 0.045, type: "sine" });
+    playTone(ctx, { freq: 523.25, endFreq: 1046.5, startTime: now + 0.22, duration: 0.65, gain: 0.04, type: "triangle" });
+  } catch {
+    // Ignore audio errors on restricted devices.
+  }
+}

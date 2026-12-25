@@ -249,6 +249,64 @@ export const VEHICLES: VehicleInfo[] = [
     speedKmh: 180,
   },
   {
+    slug: "petrol-car",
+    mode: "land",
+    env: "road",
+    emoji: "🚘",
+    name: { en: "Petrol Car", id: "Mobil Bensin" },
+    tagline: { en: "Classic piston-engine road traveler", id: "Mobil klasik bermesin piston pembakaran" },
+    description: {
+      en: "Inspired by Karl Benz's 1886 Patent-Motorwagen, petrol cars powered the 20th century by burning tiny drops of fuel inside metal cylinders. Pushing pistons turn the wheels smoothly while drivers steer across towns and mountain highways.",
+      id: "Terinspirasi dari Benz Patent-Motorwagen tahun 1886, mobil bensin menggerakkan dunia modern dengan membakar tetesan kecil bahan bakar di dalam silinder logam. Gerakan piston memutar roda dengan kuat untuk menjelajahi kota dan pegunungan.",
+    },
+    facts: [
+      { label: { en: "First Car", id: "Mobil Pertama" }, value: { en: "1886 (Benz Patent-Motorwagen)", id: "1886 (Benz Patent-Motorwagen)" } },
+      { label: { en: "Engine Type", id: "Jenis Mesin" }, value: { en: "4-cylinder petrol piston engine", id: "Mesin bensin 4 silinder piston" } },
+      { label: { en: "Top Speed", id: "Kecepatan Maks." }, value: { en: "~180–210 km/h", id: "~180–210 km/jam" } },
+      { label: { en: "Real Size", id: "Ukuran Asli" }, value: { en: "~4.5 m long · 5 seats", id: "~4,5 m panjang · 5 kursi" } },
+      { label: { en: "Fuel System", id: "Bahan Bakar" }, value: { en: "Gasoline tank · ~600 km range", id: "Tangki bensin · jarak ~600 km" } },
+    ],
+    hotspots: [
+      {
+        id: "engine",
+        label: { en: "Piston Engine", id: "Mesin Piston" },
+        detail: {
+          en: "Four metal pistons bounce up and down thousands of times every minute inside cylinders to spin the driveshaft and roll the tires forward!",
+          id: "Empat piston logam bergerak naik-turun ribuan kali setiap menit di dalam silinder untuk memutar poros dan menggerakkan roda!",
+        },
+      },
+      {
+        id: "fuel-tank",
+        label: { en: "Fuel Cap & Tank", id: "Tangki Bensin" },
+        detail: {
+          en: "Liquid petrol pours in at the fuel station and travels along tiny sealed pipes to the front engine whenever the driver presses the pedal.",
+          id: "Bensin cair diisi di SPBU lalu dialirkan melalui pipa kecil menuju ruang mesin di depan saat pedal gas ditekan.",
+        },
+      },
+      {
+        id: "exhaust",
+        label: { en: "Exhaust Pipe", id: "Pipa Knalpot" },
+        detail: {
+          en: "Leftover warm gas leaves quietly out the back pipe after passing through filters—which is why newer cars are switching to clean electric batteries!",
+          id: "Gas sisa pembakaran keluar melalui pipa knalpot di belakang setelah disaring—itulah sebabnya mobil modern kini beralih ke listrik!",
+        },
+      },
+      {
+        id: "tires",
+        label: { en: "Grip Wheels & Tires", id: "Roda & Ban Karet" },
+        detail: {
+          en: "Grooved rubber tires hug wet or sunny asphalt so the car turns corners steadily and stops safely at crosswalks.",
+          id: "Ban karet beralur mencengkeram aspal saat hujan maupun panas agar mobil stabil berbelok dan berhenti aman.",
+        },
+      },
+    ],
+    funFact: {
+      en: "The very first car in 1886 only had three bicycle-style wheels and went slower than a kid riding a bike—about 16 km/h!",
+      id: "Mobil pertama tahun 1886 hanya punya tiga roda mirip sepeda dan melaju sekitar 16 km/jam—lebih pelan dari sepeda balap!",
+    },
+    speedKmh: 190,
+  },
+  {
     slug: "city-bus",
     mode: "land",
     env: "road",

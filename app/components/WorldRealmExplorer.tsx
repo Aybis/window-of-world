@@ -8,12 +8,9 @@ import {
   ArrowLeft,
   ArrowRight,
   Bookmark,
-  CircleHelp,
   Feather,
   Fish,
-  Globe,
   Heart,
-  LibraryBig,
   Moon,
   NotebookPen,
   Orbit,
@@ -41,7 +38,11 @@ import {
 import { LessonDock } from "../learn/LessonDock";
 import { BookPageNav } from "./BookPageNav";
 import { BookPageStrip, type BookPageStripItem } from "./BookPageStrip";
+import { ChapterQuickSwitcher } from "./ChapterQuickSwitcher";
+import { EvolutionTimeline } from "./EvolutionTimeline";
 import { ReadAloudButton } from "./ReadAloudButton";
+import { getEvolutionOrStoryStages, getKidShortStory, getVisualFactIcon } from "../lib/kidStoryData";
+import { chapterCssVars, getChapterTheme } from "../lib/storybookTheme";
 import { useAppDispatch, useAppSelector } from "../store/hooks";
 import {
   hydrateRealmStudy,
@@ -115,6 +116,11 @@ export function WorldRealmExplorer({
   const [savedOnly, setSavedOnly] = useState(false);
   const [modal, setModal] = useState<"lesson" | "notes" | "library" | null>(null);
   const [turnDir, setTurnDir] = useState<"next" | "prev">("next");
+  const [activeVariant3d, setActiveVariant3d] = useState<string>(initial?.slug ?? "");
+  const [focusedHotspotId, setFocusedHotspotId] = useState<string | null>(null);
+  const [launchSignal, setLaunchSignal] = useState(0);
+
+  const chapterTheme = getChapterTheme(realm.slug);
 
   const savedSlugs = useAppSelector((s) => s.study.bookmarksByRealm[realm.slug] ?? EMPTY_SLUGS);
   const notesBySlug = useAppSelector((s) => s.study.notesByRealm[realm.slug] ?? EMPTY_NOTES);
@@ -154,6 +160,8 @@ export function WorldRealmExplorer({
     const nextIdx = orderedSpecimens.findIndex((item) => item.slug === slug);
     setTurnDir(explicitDir ?? (nextIdx >= 0 && nextIdx < currentIndex ? "prev" : "next"));
     setActiveSlug(slug);
+    setActiveVariant3d(slug);
+    setFocusedHotspotId(null);
     if (planets && systemOpen) {
       setSolarZoomedSlug(slug);
     } else {
@@ -164,6 +172,7 @@ export function WorldRealmExplorer({
 
   const selection = systemOpen ? "" : `?specimen=${specimen.slug}`;
   const RealmIcon = REALM_ICONS[realm.iconName] ?? Sparkles;
+  void RealmIcon;
 
   const specimenDisplayName = specimen
     ? localizeSpecimenName(specimen.slug, specimen.name, lang)
@@ -276,23 +285,44 @@ export function WorldRealmExplorer({
 
   if (!specimen) return null;
 
+  const kidStory = getKidShortStory(specimen, lang);
+  const evolutionData = getEvolutionOrStoryStages(specimen, lang);
+  const isIllustrationAvailable =
+    Boolean(specimen.modelConfig.imageUrl) && !specimen.modelConfig.imageUrl?.endsWith(".svg");
+
+  const handleTriggerVariant = (variant: string) => {
+    if (variant === "launch") {
+      setLaunchSignal((n) => n + 1);
+    } else {
+      setActiveVariant3d(variant);
+    }
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const handleFocusHotspot = (hotspotId: string) => {
+    setFocusedHotspotId(hotspotId);
+    setSystemOpen(false);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
   return (
-    <main className="app-shell world-explorer">
+    <main className="app-shell world-explorer storybook-chapter-shell" style={chapterCssVars(realm.slug)}>
       <header className="topbar">
         <div className="topbar-left">
-          <Link href={`/${locale.code}?open=1`} className="hub-back-pill" aria-label={ui.allWorlds} title={ui.allWorlds}>
+          <Link href={`/${locale.code}?open=1`} className="hub-back-pill" aria-label={ui.storyWorldBtn} title={ui.storyWorldBtn}>
             <ArrowLeft size={14} aria-hidden />
-            <span>{ui.allWorlds}</span>
+            <span>🏰 {ui.storyWorldBtn}</span>
           </Link>
           <span className="brand" style={{ cursor: "default" }}>
             <strong style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
-              <RealmIcon size={20} style={{ color: realm.accentColor }} aria-hidden />
+              <span aria-hidden>{chapterTheme.emoji}</span>
               {locRealm.title}
             </strong>
           </span>
         </div>
 
-        <div style={{ marginInlineStart: "auto", display: "flex", alignItems: "center", gap: 8 }}>
+        <div style={{ marginInlineStart: "auto", display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+          <ChapterQuickSwitcher localeCode={locale.code} activeSlug={realm.slug} />
           {extraLink && (
             <Link href={extraLink.href} className="hub-back-pill">
               <span>{extraLink.label}</span>
@@ -354,20 +384,25 @@ export function WorldRealmExplorer({
                     }
                   : undefined
               }
-              key={`${specimen.slug}-${quizActive}`}
+              key={realm.slug}
               specimen={specimen}
               autoRotate={autoRotate}
               onAutoRotate={setAutoRotate}
               quizActive={quizActive}
               onQuizExit={() => setQuizActive(false)}
               localeCode={locale.code}
+              activeVariant3d={activeVariant3d}
+              onVariant3dChange={setActiveVariant3d}
+              focusedHotspotId={focusedHotspotId}
+              onSelectHotspot={(h) => setFocusedHotspotId(h?.id ?? null)}
+              launchSignal={launchSignal}
             />
           )}
 
-          <aside className="info-panel book-story-page" key={specimen.slug} data-turn={turnDir}>
+          <aside className="info-panel book-story-page kid-story-panel" key={specimen.slug} data-turn={turnDir}>
           <div className="info-kicker">
-            <span className="info-kicker-label">
-              <RealmIcon size={13} /> {specimen.systemCategory}
+            <span className="info-kicker-label chapter-badge-pill">
+              <span aria-hidden>{chapterTheme.emoji}</span> {lang === "id" ? chapterTheme.badgeId : chapterTheme.badgeEn}
             </span>
             <div className="book-kicker-actions">
               <span className="book-page-tag">
@@ -384,61 +419,73 @@ export function WorldRealmExplorer({
               </button>
             </div>
           </div>
+
           <div className="info-title-row">
             <div>
               <h1>{specimenDisplayName}</h1>
-              <em>{specimen.scientificName}</em>
+              <em className="kid-subtitle-tag">{specimenDisplaySubtitle}</em>
             </div>
           </div>
+
           <div className="book-audio-strip">
             <ReadAloudButton
-              text={`${specimenDisplayName}. ${specimen.description} ${ui.didYouKnow} ${specimen.funFact}`}
+              text={`${specimenDisplayName}. ${kidStory} ${ui.didYouKnow} ${specimen.funFact}`}
               localeCode={locale.code}
               labelRead={ui.readAloud}
               labelStop={ui.stopReading}
             />
           </div>
-          <p className="description">{specimen.description}</p>
-          <div className="rule" />
-          <h2>{ui.keyFacts}</h2>
-          <dl className="key-facts">
-            {specimen.facts.map((fact) => (
-              <div key={fact.label}>
-                <dt>
-                  <span><Sparkles size={15} aria-hidden /></span> {fact.label}
-                </dt>
-                <dd>{fact.value}</dd>
+
+          {/* Crisp 1–2 sentence joyful story for children under 8 */}
+          <p className="description kid-short-story">{kidStory}</p>
+
+          {/* 2x2 Visual Icon Fact Tiles */}
+          <div className="visual-fact-grid">
+            {specimen.facts.slice(0, 4).map((fact) => (
+              <div key={fact.label} className="visual-fact-tile">
+                <span className="visual-fact-icon" aria-hidden>{getVisualFactIcon(fact.label)}</span>
+                <div>
+                  <small>{fact.label}</small>
+                  <strong>{fact.value}</strong>
+                </div>
               </div>
             ))}
-          </dl>
-          <div className="medical-note">
-            <Sparkles size={16} />
+          </div>
+
+          {/* Tap-to-spotlight 3D part chips */}
+          <div className="kid-hotspot-chips-wrap">
+            <small className="kid-section-micro">👆 {ui.tap3dParts}:</small>
+            <div className="kid-hotspot-chips">
+              {specimen.hotspots.map((h) => (
+                <button
+                  key={h.id}
+                  type="button"
+                  className={`kid-hotspot-chip ${focusedHotspotId === h.id ? "active" : ""}`}
+                  onClick={() => setFocusedHotspotId(h.id)}
+                >
+                  <span>●</span> {h.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="fun-note kid-wow-box">
+            <Sparkles size={16} aria-hidden />
             <p>
-              <b>{ui.scienceInsight}</b>
-              {specimen.deepNote}
+              <b>{ui.didYouKnow}</b> {specimen.funFact}
             </p>
           </div>
-          <div className="fun-note">
-            <Sparkles size={15} />
-            <p>
-              <b>{ui.didYouKnow}</b>
-              {specimen.funFact}
-            </p>
-          </div>
-          <button className="lesson-button" onClick={() => setModal("lesson")}>
-            {ui.viewLesson} <ArrowRight size={16} />
-          </button>
-          <div className="action-grid">
-            <button onClick={() => setQuizActive(true)}>
-              <CircleHelp size={15} /> {ui.structureQuiz}
+
+          <div className="kid-cta-row">
+            <button type="button" className="lesson-button" onClick={() => setQuizActive(true)}>
+              🎯 {ui.structureQuiz}
             </button>
-            <button onClick={() => setModal("notes")}>
+            <button type="button" className="kid-secondary-btn" onClick={() => setModal("notes")}>
               <NotebookPen size={15} /> {ui.studyNotes}
             </button>
-            <button onClick={() => setModal("library")}>
-              <LibraryBig size={15} /> {ui.allInRealm} {locRealm.title}
-            </button>
           </div>
+
+          <p className="kid-scroll-cue">⬇️ {ui.scrollForStory}</p>
         </aside>
       </div>
 
@@ -456,43 +503,56 @@ export function WorldRealmExplorer({
       />
       </div>
 
-      <section className="learning-cards" aria-label={lang === "id" ? `Ciri ${specimenDisplayName}` : `${specimenDisplayName} highlights`}>
-        <article className="curiosity-card">
-          <span>✦</span>
-          <p>{specimenDisplaySubtitle}</p>
-          <em>{specimen.scientificName}</em>
-        </article>
-        {specimen.traits.slice(0, 4).map((trait, index) => (
-          <article key={trait}>
+      {/* Below-the-fold Scrollable Visual Story & Historical Evolution */}
+      <EvolutionTimeline
+        data={evolutionData}
+        lang={lang}
+        activeVariant3d={activeVariant3d}
+        onTriggerVariant={handleTriggerVariant}
+      />
+
+      <section className="learning-cards kid-visual-details" aria-label={lang === "id" ? `Mengenal bagian ${specimenDisplayName}` : `${specimenDisplayName} parts`}>
+        {isIllustrationAvailable && (
+          <article className="kid-art-companion-card">
+            <img src={specimen.modelConfig.imageUrl} alt={specimenDisplayName} loading="lazy" decoding="async" />
+            <div>
+              <em>{lang === "id" ? "Ilustrasi Pendamping" : "Picture Companion"}</em>
+              <h3>{specimenDisplayName}</h3>
+              <p>{specimen.scientificName}</p>
+            </div>
+          </article>
+        )}
+        {specimen.hotspots.slice(0, 4).map((hotspot, index) => (
+          <article key={hotspot.id} className="kid-part-card">
             <header>
               <div>
                 <em>{ui.traitPrefix} 0{index + 1}</em>
-                <h3>{trait}</h3>
+                <h3>{hotspot.label}</h3>
               </div>
-              <RealmIcon size={17} />
+              <span className="kid-part-dot" style={{ background: hotspot.color }} aria-hidden />
             </header>
-            <p style={{ fontSize: 12.5, color: "var(--muted)", lineHeight: 1.5, marginTop: 12 }}>
-              {specimen.hotspots[index]?.detail ?? specimen.deepNote}
+            <p style={{ fontSize: 13.5, color: "var(--muted)", lineHeight: 1.55, marginTop: 10 }}>
+              {hotspot.detail}
             </p>
-            <button onClick={() => setModal("lesson")}>
-              {ui.inspectInLesson} <ArrowRight size={14} />
+            <button type="button" onClick={() => handleFocusHotspot(hotspot.id)}>
+              {lang === "id" ? "Lihat di 3D ✨" : "Spot in 3D ✨"} <ArrowRight size={14} />
             </button>
           </article>
         ))}
-        <article className="system-card">
+        <article className="system-card kid-secret-card">
           <header>
             <div>
-              <em>{ui.continueExploring}</em>
-              <h3>{ui.all11Worlds}</h3>
+              <em>💡 {ui.littleScientistSecret}</em>
+              <h3>{ui.scienceInsight}</h3>
             </div>
-            <Globe size={17} />
+            <Sparkles size={18} />
           </header>
-          <p style={{ fontSize: 12.5, color: "var(--muted)", lineHeight: 1.5, marginTop: 12 }}>
-            {ui.all11WorldsDesc}
+          <p style={{ fontSize: 13.5, color: "var(--ink)", lineHeight: 1.58, marginTop: 10 }}>
+            {specimen.deepNote}
           </p>
-          <Link href={`/${locale.code}?open=1`} className="lesson-button" style={{ marginTop: "auto" }}>
-            {ui.openWorldHub} <ArrowRight size={14} />
-          </Link>
+          <button type="button" className="lesson-button" style={{ marginTop: "auto" }} onClick={() => setModal("lesson")}>
+            {ui.viewLesson} <ArrowRight size={14} />
+          </button>
         </article>
       </section>
 

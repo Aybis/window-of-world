@@ -1,5 +1,9 @@
 import * as THREE from "three";
 
+/** Runs a smooth curve through a hand-placed profile, so skins have no corners. */
+const rounded = (profile: THREE.Vector2[]) =>
+  new THREE.SplineCurve(profile).getPoints(40).map((p) => p.setX(Math.max(0, p.x)));
+
 export interface BuiltFruit {
   group: THREE.Group;
   dispose: () => void;
@@ -319,7 +323,7 @@ function buildMango(): BuiltFruit {
     new THREE.Vector2(0.36, 0.84),
     new THREE.Vector2(0.01, 0.94),
   ];
-  const bodyGeo = new THREE.LatheGeometry(pts, 36);
+  const bodyGeo = new THREE.LatheGeometry(rounded(pts), 36);
   const pos = bodyGeo.attributes.position;
   for (let i = 0; i < pos.count; i++) {
     const y = pos.getY(i);
@@ -750,7 +754,7 @@ function buildApple(): BuiltFruit {
     new THREE.Vector2(0.1, 0.62),
     new THREE.Vector2(0.01, 0.56),
   ];
-  const apple = new THREE.Mesh(new THREE.LatheGeometry(pts, 40), skinMat);
+  const apple = new THREE.Mesh(new THREE.LatheGeometry(rounded(pts), 40), skinMat);
   apple.position.set(0.25, 0, 0);
   group.add(apple);
 
@@ -806,7 +810,7 @@ function buildAvocado(): BuiltFruit {
   const stemMat = mats.matte("#523a20", 0.85);
 
   // Pear-shaped outer half shell
-  const pts: THREE.Vector2[] = [
+  const pts = rounded([
     new THREE.Vector2(0.01, -0.95),
     new THREE.Vector2(0.45, -0.86),
     new THREE.Vector2(0.68, -0.52),
@@ -815,8 +819,8 @@ function buildAvocado(): BuiltFruit {
     new THREE.Vector2(0.42, 0.68),
     new THREE.Vector2(0.24, 0.92),
     new THREE.Vector2(0.01, 0.98),
-  ];
-  const halfBack = new THREE.Mesh(new THREE.LatheGeometry(pts, 32, Math.PI, Math.PI), skinMat);
+  ]);
+  const halfBack = new THREE.Mesh(new THREE.LatheGeometry(pts, 32, Math.PI / 2, Math.PI), skinMat);
   group.add(halfBack);
 
   // Flat cut pear face showing radial green-to-cream flesh
@@ -1002,7 +1006,7 @@ function buildStrawberry(): BuiltFruit {
     new THREE.Vector2(0.22, 0.78),
     new THREE.Vector2(0.01, 0.72),
   ];
-  const berryGeo = new THREE.LatheGeometry(pts, 36);
+  const berryGeo = new THREE.LatheGeometry(rounded(pts), 36);
   const berry = new THREE.Mesh(berryGeo, berryMat);
   group.add(berry);
 

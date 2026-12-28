@@ -1,33 +1,34 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { WorldHub } from "../components/WorldHub";
-import { getLocale, isLocale } from "../i18n/config";
-import { localizePreview } from "../i18n/specimens";
+import { getNames, langOf } from "../book/content";
+import { bookFonts } from "../book/fonts";
+import { Home } from "../book/Home";
+import { SCENE_ITEMS } from "../book/scene-items";
+import { wordsFor } from "../book/words";
+import { isLocale } from "../i18n/config";
 import { getWorldUi } from "../i18n/worlds";
-import { getRealmsOverview } from "@/db/queries";
+import "../book/book.css";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 86400;
 
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ locale: string }>;
-}): Promise<Metadata> {
+type Props = { params: Promise<{ locale: string }> };
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   if (!isLocale(locale)) return {};
   const ui = getWorldUi(locale);
-  return {
-    title: ui.metaTitle,
-    description: ui.metaDescription,
-  };
+  return { title: ui.metaTitle, description: ui.metaDescription };
 }
 
-export default async function Home({ params }: { params: Promise<{ locale: string }> }) {
+export default async function Page({ params }: Props) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
-  const { realms, source } = await getRealmsOverview();
-  const localized = locale === "id"
-    ? realms.map(r => ({ ...r, specimenPreviews: r.specimenPreviews.map(localizePreview) }))
-    : realms;
-  return <WorldHub locale={getLocale(locale)} realms={localized} dbSource={source} />;
+  const lang = langOf(locale);
+  const all = await getNames(lang);
+  const names = Object.fromEntries(SCENE_ITEMS.map((i) => [i.id, all[i.id]]).filter(([, name]) => name));
+  return (
+    <div className={`book ${bookFonts}`} lang={lang}>
+      <Home locale={locale} lang={lang} words={wordsFor(lang)} names={names} />
+    </div>
+  );
 }

@@ -15,9 +15,24 @@ create table if not exists public.admins (
   user_id uuid primary key references auth.users (id) on delete cascade
 );
 alter table public.admins enable row level security;
-grant select on public.admins to authenticated;
+-- anon needs the grant because the storage rules below read this table; RLS
+-- still shows anon no rows.
+grant select on public.admins to anon, authenticated;
 
-drop policy if exists "admins read own row" on public.admins;
+-- Permissive policies are OR'ed together, so one old "anyone can write" rule
+-- would override everything below. Drop all of them, then recreate.
+do $$
+declare
+  old record;
+begin
+  for old in
+    select tablename, policyname from pg_policies
+    where schemaname = 'public' and tablename in ('realms', 'specimens', 'admins')
+  loop
+    execute format('drop policy %I on public.%I', old.policyname, old.tablename);
+  end loop;
+end $$;
+
 create policy "admins read own row" on public.admins
   for select to authenticated
   using (user_id = auth.uid());
@@ -26,42 +41,34 @@ create policy "admins read own row" on public.admins
 alter table public.realms enable row level security;
 alter table public.specimens enable row level security;
 
-drop policy if exists "realms public read" on public.realms;
 create policy "realms public read" on public.realms
   for select using (true);
 
-drop policy if exists "realms admin insert" on public.realms;
 create policy "realms admin insert" on public.realms
   for insert to authenticated
   with check (exists (select 1 from public.admins where user_id = auth.uid()));
 
-drop policy if exists "realms admin update" on public.realms;
 create policy "realms admin update" on public.realms
   for update to authenticated
   using (exists (select 1 from public.admins where user_id = auth.uid()))
   with check (exists (select 1 from public.admins where user_id = auth.uid()));
 
-drop policy if exists "realms admin delete" on public.realms;
 create policy "realms admin delete" on public.realms
   for delete to authenticated
   using (exists (select 1 from public.admins where user_id = auth.uid()));
 
-drop policy if exists "specimens public read" on public.specimens;
 create policy "specimens public read" on public.specimens
   for select using (true);
 
-drop policy if exists "specimens admin insert" on public.specimens;
 create policy "specimens admin insert" on public.specimens
   for insert to authenticated
   with check (exists (select 1 from public.admins where user_id = auth.uid()));
 
-drop policy if exists "specimens admin update" on public.specimens;
 create policy "specimens admin update" on public.specimens
   for update to authenticated
   using (exists (select 1 from public.admins where user_id = auth.uid()))
   with check (exists (select 1 from public.admins where user_id = auth.uid()));
 
-drop policy if exists "specimens admin delete" on public.specimens;
 create policy "specimens admin delete" on public.specimens
   for delete to authenticated
   using (exists (select 1 from public.admins where user_id = auth.uid()));
@@ -93,7 +100,26 @@ create policy "media admin delete" on storage.objects
   for delete to authenticated
   using (bucket_id = 'media' and exists (select 1 from public.admins where user_id = auth.uid()));
 
+-- Other buckets may have their own policies, so those stay. Restrictive rules are
+-- AND'ed with them: no leftover rule can open "media" to anyone but an admin.
+drop policy if exists "media restrict insert" on storage.objects;
+create policy "media restrict insert" on storage.objects
+  as restrictive for insert to public
+  with check (bucket_id <> 'media' or exists (select 1 from public.admins where user_id = auth.uid()));
+
+drop policy if exists "media restrict update" on storage.objects;
+create policy "media restrict update" on storage.objects
+  as restrictive for update to public
+  using (bucket_id <> 'media' or exists (select 1 from public.admins where user_id = auth.uid()))
+  with check (bucket_id <> 'media' or exists (select 1 from public.admins where user_id = auth.uid()));
+
+drop policy if exists "media restrict delete" on storage.objects;
+create policy "media restrict delete" on storage.objects
+  as restrictive for delete to public
+  using (bucket_id <> 'media' or exists (select 1 from public.admins where user_id = auth.uid()));
+
 commit;
 
--- Review this list: any other write policy (left over from before) must be dropped by hand.
-select tablename, policyname, cmd, roles from pg_policies where schemaname in ('public','storage');
+-- Review this list. Policies on other tables and buckets are left untouched.
+select tablename, policyname, permissive, cmd, roles, qual, with_check
+from pg_policies where schemaname in ('public','storage');

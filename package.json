@@ -12,7 +12,7 @@
     "test": "npm run build && node --import tsx --test tests/*.test.mjs",
     "lint": "eslint . --ignore-pattern .next",
     "db:generate": "drizzle-kit generate",
-    "db:push": "drizzle-kit push",
+    "db:push": "node scripts/db-push-disabled.mjs",
     "db:seed": "tsx scripts/db-seed.ts",
     "i18n:audit": "tsx scripts/i18n-audit.mjs",
     "i18n:export": "tsx scripts/i18n-export.mjs"

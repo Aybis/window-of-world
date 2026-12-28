@@ -38,20 +38,20 @@ npm run dev
 - `npm run build` — Build for production
 - `npm test` — Build and run automated tests (`tests/*.test.mjs`)
 - `npm run lint` — Run ESLint
-- `npm run db:push` / `npm run db:seed` — Push Drizzle schema and seed catalog tables into Postgres (baca peringatan di bagian **Menyiapkan CMS** dulu)
+- `npm run db:seed` — Seed catalog tables into Postgres (hanya baris yang belum ada). Perubahan schema lewat file di `db/sql/`; `npm run db:push` dinonaktifkan.
 
 ## Menyiapkan CMS
 
 Lakukan semua langkah ini **sebelum** deploy. Kalau app di-deploy sebelum SQL dijalankan, situs diam-diam menampilkan data bawaan dari code, bukan isi database.
 
-1. Buka Supabase dashboard → **SQL Editor**, jalankan isi `db/sql/2026-12-28-cms.sql` (aman dijalankan ulang). Periksa daftar kebijakan di hasil akhirnya: kebijakan insert/update/delete/`ALL` di luar yang bernama `... admin ...` adalah sisa lama dan harus dihapus (`drop policy "nama" on public.tabel;`).
+1. Buka Supabase dashboard → **SQL Editor**, jalankan isi `db/sql/2026-12-28-cms.sql` (aman dijalankan ulang). File ini menghapus semua kebijakan lama pada `realms`, `specimens`, dan `admins`, lalu membuatnya lagi; untuk bucket `media` ada kebijakan pembatas (`media restrict ...`) yang mengalahkan sisa kebijakan lama. Periksa daftar di hasil akhirnya hanya untuk `realms`, `specimens`, `admins`, dan bucket `media` (kolom `qual` dan `with_check`). Kebijakan tabel atau bucket lain jangan dihapus.
 2. Buat akun admin di **Authentication → Users → Add user** (email dan password).
 3. Salin **User UID** akun itu, lalu jalankan di SQL Editor:
    ```sql
    insert into admins (user_id) values ('USER-UID');
    ```
 4. Matikan pendaftaran umum: **Authentication → Sign In / Providers → Allow new users to sign up** → off.
-5. Jalankan `node scripts/check-rls.mjs`. Hasilnya harus `AMAN`. Kalau `TEMBUS` atau `TIDAK PASTI`, jangan deploy dulu.
+5. Jalankan `node scripts/check-rls.mjs`. Script ini mencoba insert, update, dan upload tanpa login (delete hanya pada baris ujinya sendiri, kalau ada). Hasilnya harus `AMAN`. Kalau `TEMBUS` atau `TIDAK PASTI`, jangan deploy dulu.
 
 ### Seed tidak lagi menimpa
 
@@ -63,6 +63,6 @@ npm run db:seed -- --overwrite
 
 `db/sql/seed-fruits-and-vehicles.sql` **juga menimpa** baris yang sudah ada (`ON CONFLICT DO UPDATE`). Jangan jalankan lagi kalau buah atau kendaraan sudah diedit.
 
-### Peringatan: `npm run db:push`
+### `npm run db:push` dinonaktifkan
 
-Aturan akses dan tabel `admins` tidak ada di schema Drizzle. Setelah SQL di atas dijalankan, `db:push` akan menawarkan untuk **menghapus tabel `admins` dan semua kebijakannya serta mematikan RLS**. Jangan setujui. Kalau terlanjur, jalankan lagi SQL-nya, ulangi langkah 3, lalu `node scripts/check-rls.mjs`.
+Aturan akses dan tabel `admins` tidak ada di schema Drizzle, sehingga `drizzle-kit push` akan **menghapus tabel `admins` dan semua kebijakannya serta mematikan RLS**, kadang tanpa bertanya. Jangan jalankan `npx drizzle-kit push` langsung. Kalau terlanjur, jalankan lagi SQL-nya, ulangi langkah 3, lalu `node scripts/check-rls.mjs`.

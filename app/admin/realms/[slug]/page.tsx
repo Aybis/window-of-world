@@ -1,8 +1,10 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { mapSupabaseRealm, type SupabaseRealmRow } from "../../../../db/queries";
+import BundledNotice from "../../components/BundledNotice";
 import RealmForm from "../../components/RealmForm";
 import SpecimenList from "../../components/SpecimenList";
+import { shownRealm } from "../../lib/shown";
 import { getServerClient, requireAdminPage } from "../../lib/session";
 
 export const dynamic = "force-dynamic";
@@ -32,10 +34,8 @@ export default async function RealmPage({ params }: { params: Promise<{ slug: st
         ← Semua realm
       </Link>
       <h1 className="my-4 text-2xl font-bold">{row.title}</h1>
-      {slug === "seeds" && (
-        <p className="mb-4 text-amber-800">Halaman publik /seeds masih memakai data bawaan; editan di sini belum tampil.</p>
-      )}
-      <RealmForm key={row.id} realm={row} />
+      <BundledNotice realm={slug} />
+      <RealmForm key={row.id} realm={row} shown={shownRealm(row)} />
 
       <section className="mt-10">
         <div className="mb-2 flex items-center justify-between gap-4">

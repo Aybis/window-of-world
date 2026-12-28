@@ -132,9 +132,9 @@ function hotspots(v: unknown, errors: Errors): SpecimenHotspot[] {
     const position = raw.map(coordinate) as [number, number, number];
 
     const fail = (message: string) => (errors.hotspots = `Hotspot ${index + 1}: ${message}`);
-    if (Object.values(spot).some((value) => !value)) fail("id, label, keterangan, dan warna wajib diisi");
+    if (Object.values(spot).some((value) => !value)) fail("Kode, label, keterangan, dan warna wajib diisi");
     else if (position.length !== 3 || !position.every(Number.isFinite)) fail("posisi x, y, z harus angka");
-    else if (seen.has(spot.id)) fail(`id "${spot.id}" sudah dipakai`);
+    else if (seen.has(spot.id)) fail(`Kode "${spot.id}" sudah dipakai`);
     seen.add(spot.id);
 
     return { ...spot, ...(latin && { latin }), position };

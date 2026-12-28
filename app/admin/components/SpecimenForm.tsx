@@ -7,11 +7,13 @@ import { saveSpecimen } from "../lib/actions";
 import {
   countTraitMarkers,
   factsProblem,
+  shownHint,
   specimenPayload,
   type FactRow,
   type HotspotRow,
   type SpecimenFormState,
 } from "../lib/form";
+import type { ShownSpecimen } from "../lib/shown";
 import FileUpload from "./FileUpload";
 import { Field, LangTabs, SaveStatus, button, primary, useSave, type Lang } from "./fields";
 
@@ -56,7 +58,14 @@ function useTraitMarkers(slug: string, wanted: boolean): Markers | null {
   return wanted && found?.slug === slug ? found : null;
 }
 
-export default function SpecimenForm({ initial }: { initial: SpecimenFormState }) {
+export default function SpecimenForm({
+  initial,
+  shown,
+}: {
+  initial: SpecimenFormState;
+  /** Indonesian text now shown from code; absent for a new specimen. */
+  shown?: ShownSpecimen;
+}) {
   const [form, setForm] = useState(initial);
   const [lang, setLang] = useState<Lang>("en");
   const [uploads, setUploads] = useState(0);
@@ -90,6 +99,14 @@ export default function SpecimenForm({ initial }: { initial: SpecimenFormState }
     setForm((f) => ({ ...f, modelConfig: { ...f.modelConfig, [key]: url } }));
   const busy = (on: boolean) => setUploads((n) => n + (on ? 1 : -1));
 
+  // A new specimen has nothing from code, so its English is what would show.
+  const hint = (value: string, fromCode: string | undefined, english: string) =>
+    shown ? shownHint(value, fromCode) : english && `Inggris: ${english}`;
+  // One blank cell makes the public page use the whole list from code.
+  const allFacts = form.facts.every((row) => row.idLabel.trim() && row.idValue.trim());
+  const factHint = (value: string, fromCode: string | undefined, english: string) =>
+    hint(allFacts ? value : "", fromCode, english);
+
   type TextKey =
     | "name"
     | "scientificName"
@@ -113,7 +130,7 @@ export default function SpecimenForm({ initial }: { initial: SpecimenFormState }
         label={`${NAMES[key]} (Indonesia)`}
         value={form.tr[key] ?? ""}
         rows={rows}
-        hint={form[key] ? `Inggris: ${form[key]}` : undefined}
+        hint={hint(form.tr[key] ?? "", shown?.[key], form[key])}
         onChange={(value) => setForm((f) => ({ ...f, tr: { ...f.tr, [key]: value } }))}
       />
     );
@@ -189,6 +206,10 @@ export default function SpecimenForm({ initial }: { initial: SpecimenFormState }
 
       <section className="space-y-3">
         <h2 className="text-xl font-bold">Fakta</h2>
+        <p className="text-sm text-stone-600">
+          Mengubah fakta atau ciri? Isi juga daftar Indonesianya (semua baris fakta; ciri mengikuti label hotspot
+          Indonesia). Kalau tidak, halaman Indonesia tetap menampilkan daftar lama.
+        </p>
         {lang === "id" && (
           <p className="text-sm text-stone-600">
             Fakta Indonesia dipakai hanya bila semua baris terisi. Tambah atau hapus baris di tab EN.
@@ -209,13 +230,13 @@ export default function SpecimenForm({ initial }: { initial: SpecimenFormState }
                 <Field
                   label={`Label ${i + 1} (Indonesia)`}
                   value={row.idLabel}
-                  hint={row.label}
+                  hint={factHint(row.idLabel, shown?.facts[i]?.label, row.label)}
                   onChange={(v) => setRow("facts", i, { idLabel: v })}
                 />
                 <Field
                   label={`Nilai ${i + 1} (Indonesia)`}
                   value={row.idValue}
-                  hint={row.value}
+                  hint={factHint(row.idValue, shown?.facts[i]?.value, row.value)}
                   onChange={(v) => setRow("facts", i, { idValue: v })}
                 />
               </>
@@ -278,14 +299,14 @@ export default function SpecimenForm({ initial }: { initial: SpecimenFormState }
                 <Field
                   label="Label (Indonesia)"
                   value={spot.idLabel}
-                  hint={spot.label && `Inggris: ${spot.label}`}
+                  hint={hint(spot.idLabel, shown?.hotspots[spot.id]?.label, spot.label)}
                   onChange={(v) => setRow("hotspots", i, { idLabel: v })}
                 />
                 <Field
                   label="Keterangan (Indonesia)"
                   rows={2}
                   value={spot.idDetail}
-                  hint={spot.detail && `Inggris: ${spot.detail}`}
+                  hint={hint(spot.idDetail, shown?.hotspots[spot.id]?.detail, spot.detail)}
                   onChange={(v) => setRow("hotspots", i, { idDetail: v })}
                 />
               </>

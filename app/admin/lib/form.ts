@@ -160,3 +160,9 @@ export function countTraitMarkers(glb: ArrayBuffer): number | null {
     return null;
   }
 }
+
+/** The line under an Indonesian field. A filled field replaces the text from code. */
+export function shownHint(value: string | undefined, shown: string | undefined): string | undefined {
+  if (!shown) return undefined;
+  return `${value?.trim() ? "Kalau dikosongkan" : "Sekarang tampil"}: ${shown}`;
+}

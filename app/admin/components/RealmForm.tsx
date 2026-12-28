@@ -3,7 +3,8 @@
 import { useState } from "react";
 import type { RealmRow, Translation } from "../../../db/schema";
 import { saveRealm } from "../lib/actions";
-import { realmPayload, realmToForm, type RealmFormState } from "../lib/form";
+import { realmPayload, realmToForm, shownHint, type RealmFormState } from "../lib/form";
+import type { ShownRealm } from "../lib/shown";
 import { Field, LangTabs, SaveStatus, primary, useSave, type Lang } from "./fields";
 
 const NAMES = {
@@ -21,7 +22,7 @@ const NAMES = {
   translations: "Terjemahan",
 };
 
-export default function RealmForm({ realm }: { realm: RealmRow }) {
+export default function RealmForm({ realm, shown }: { realm: RealmRow; shown: ShownRealm }) {
   const [form, setForm] = useState(() => realmToForm(realm));
   const [lang, setLang] = useState<Lang>("en");
   const { state, pending, submit } = useSave(saveRealm);
@@ -35,7 +36,7 @@ export default function RealmForm({ realm }: { realm: RealmRow }) {
   const indonesian = (key: "title" | "subtitle" | "description") => ({
     label: `${NAMES[key]} (Indonesia)`,
     value: form.tr[key] ?? "",
-    hint: `Kosong = memakai terjemahan bawaan atau Inggris: ${form[key]}`,
+    hint: shownHint(form.tr[key], shown[key]),
     onChange: (value: string) => setForm((f) => ({ ...f, tr: { ...f.tr, [key]: value } as Translation })),
   });
 

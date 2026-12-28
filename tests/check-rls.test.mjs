@@ -6,7 +6,7 @@ import test from "node:test";
 const denied = { code: "42501", message: "new row violates row-level security policy" };
 
 /** A stand-in for Supabase: `open` names the writes that a leftover policy lets through. */
-async function run({ open = [], rows = ["fruits"], ownRow = false } = {}) {
+async function run({ open = [], rows = ["fruits"], ownRow = false, noGrant = [], unreadable = [] } = {}) {
   const writes = [];
   const server = createServer((req, res) => {
     let body = "";
@@ -23,14 +23,18 @@ async function run({ open = [], rows = ["fruits"], ownRow = false } = {}) {
       if (url.pathname.startsWith("/storage/")) {
         return reply(400, { statusCode: "403", error: "Unauthorized", message: denied.message });
       }
-      if (req.method === "GET") return reply(200, hit);
+      const table = url.pathname.split("/").pop();
+      const noPrivilege = { code: "42501", message: `permission denied for table ${table}` };
+      if (req.method === "GET") return unreadable.includes(table) ? reply(401, noPrivilege) : reply(200, hit);
       writes.push({ method: req.method, slug, body: body && JSON.parse(body) });
       if (req.method === "POST") {
+        if (noGrant.includes("insert")) return reply(401, noPrivilege);
         if (!open.includes("insert")) return reply(401, denied);
         ownRow = true;
         return reply(201);
       }
       const kind = req.method === "PATCH" ? "update" : "delete";
+      if (noGrant.includes(kind)) return reply(401, noPrivilege);
       // RLS answers a blocked update or delete with success and no rows.
       return reply(200, open.includes(kind) ? hit : []);
     });
@@ -82,4 +86,20 @@ test("is not satisfied when there is no row to try an update on", async () => {
   const { code, output } = await run({ rows: [] });
   assert.equal(code, 1, output);
   assert.match(output, /TIDAK PASTI.*update/);
+});
+
+test("does not count a missing table grant as proof of RLS", async () => {
+  const { code, output } = await run({ noGrant: ["insert", "update"] });
+  assert.equal(code, 0, output);
+  assert.match(output, /insert, update pada realms ditolak oleh hak akses tabel, bukan RLS/);
+  assert.match(output, /AMAN: tanpa login, upload ke bucket media ditolak oleh RLS/);
+});
+
+test("fails when a visitor cannot read the catalog", async () => {
+  for (const table of ["realms", "specimens"]) {
+    const { code, output } = await run({ unreadable: [table] });
+    assert.equal(code, 1, output);
+    assert.match(output, new RegExp(`GAGAL BACA.*${table}`));
+    assert.doesNotMatch(output, /AMAN/);
+  }
 });

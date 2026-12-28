@@ -24,6 +24,24 @@ if (!url || !key) {
 
 const supabase = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
 const problems = [];
+// Writes stopped by a missing table grant. They are blocked, but RLS never ran.
+const byGrant = [];
+
+/** True when the refusal proves nothing about RLS; records why. */
+function judge(action, error) {
+  if (/permission denied for (table|sequence)/i.test(error.message)) byGrant.push(action);
+  else if (error.code !== "42501") problems.push(`TIDAK PASTI: ${action} pada realms gagal bukan karena RLS: ${error.message}`);
+  else return false;
+  return true;
+}
+
+// The public pages read these two without a login.
+for (const table of ["realms", "specimens"]) {
+  const read = await supabase.from(table).select("slug").limit(1);
+  if (read.error) {
+    problems.push(`GAGAL BACA: pengunjung tidak bisa membaca ${table}: ${read.error.message}. Jalankan lagi file SQL CMS.`);
+  }
+}
 
 // Delete is only ever tried on the check's own row, so note whether one exists.
 const ownRow = () => supabase.from("realms").select("slug, title").eq("slug", NAME);
@@ -44,8 +62,8 @@ const insert = await supabase.from("realms").insert({
 });
 if (!insert.error) {
   problems.push(`TEMBUS: tabel realms menerima baris "${NAME}". Hapus baris itu jika masih ada, lalu jalankan lagi file SQL CMS.`);
-} else if (insert.error.code !== "42501") {
-  problems.push(`TIDAK PASTI: insert ke realms gagal bukan karena RLS: ${insert.error.message}`);
+} else {
+  judge("insert", insert.error);
 }
 
 // A blocked update or delete "succeeds" with 0 rows, so count the rows returned.
@@ -58,8 +76,8 @@ if (!target) {
   const update = await supabase.from("realms").update({ title: target.title }).eq("slug", target.slug).select("slug");
   if (update.data?.length) {
     problems.push("TEMBUS: update pada tabel realms diterima. Jalankan lagi file SQL CMS.");
-  } else if (update.error && update.error.code !== "42501") {
-    problems.push(`TIDAK PASTI: update pada realms gagal bukan karena RLS: ${update.error.message}`);
+  } else if (update.error) {
+    judge("update", update.error);
   }
 }
 
@@ -67,8 +85,8 @@ if (own.length) {
   const removal = await supabase.from("realms").delete().eq("slug", NAME).select("slug");
   if (removal.data?.length) {
     problems.push("TEMBUS: delete pada tabel realms diterima. Jalankan lagi file SQL CMS.");
-  } else if (removal.error && removal.error.code !== "42501") {
-    problems.push(`TIDAK PASTI: delete pada realms gagal bukan karena RLS: ${removal.error.message}`);
+  } else if (removal.error) {
+    judge("delete", removal.error);
   }
 }
 
@@ -83,8 +101,15 @@ if (problems.length) {
   console.error(problems.join("\n"));
   process.exit(1);
 }
-const tried = own.length ? "insert, update, delete" : "insert, update";
-console.log(`AMAN: tanpa login, ${tried} pada realms dan upload ke bucket media ditolak.`);
+const tried = (own.length ? ["insert", "update", "delete"] : ["insert", "update"]).filter((a) => !byGrant.includes(a));
+const refused = tried.length ? `${tried.join(", ")} pada realms dan upload ke bucket media` : "upload ke bucket media";
+console.log(`AMAN: tanpa login, ${refused} ditolak oleh RLS.`);
+if (byGrant.length) {
+  console.log(
+    `Catatan: ${byGrant.join(", ")} pada realms ditolak oleh hak akses tabel, bukan RLS. ` +
+      "Tulisan tanpa login tetap tertutup, tetapi RLS untuk itu belum teruji.",
+  );
+}
 if (!own.length) {
   console.log(`Catatan: delete tidak diuji, karena tidak ada baris "${NAME}" dan baris asli tidak boleh dipertaruhkan.`);
 }

@@ -38,6 +38,7 @@ import {
   SPECIMEN_ID,
   SUBGROUP_ID,
 } from "../i18n/worlds";
+import { SOLAR_SLUGS } from "../lib/solarSlugs";
 import { LessonDock } from "../learn/LessonDock";
 import { BookPageNav } from "./BookPageNav";
 import { BookPageStrip, type BookPageStripItem } from "./BookPageStrip";
@@ -103,7 +104,10 @@ export function WorldRealmExplorer({
 
   const dispatch = useAppDispatch();
   const planets = realm.slug === "planets";
-  const [systemOpen, setSystemOpen] = useState(planets);
+  // A planet page added by an admin has no place in the solar-system view.
+  const [systemOpen, setSystemOpen] = useState(
+    planets && (!initialSpecimenSlug || SOLAR_SLUGS.includes(initialSpecimenSlug)),
+  );
   const [solarZoomedSlug, setSolarZoomedSlug] = useState<string | null>(
     planets && initialSpecimenSlug ? initialSpecimenSlug : null,
   );
@@ -154,7 +158,7 @@ export function WorldRealmExplorer({
     const nextIdx = orderedSpecimens.findIndex((item) => item.slug === slug);
     setTurnDir(explicitDir ?? (nextIdx >= 0 && nextIdx < currentIndex ? "prev" : "next"));
     setActiveSlug(slug);
-    if (planets && systemOpen) {
+    if (planets && systemOpen && SOLAR_SLUGS.includes(slug)) {
       setSolarZoomedSlug(slug);
     } else {
       setSystemOpen(false);
@@ -162,7 +166,10 @@ export function WorldRealmExplorer({
     setQuizActive(false);
   };
 
-  const selection = systemOpen || !specimen ? "" : `?specimen=${specimen.slug}`;
+  const solarView = planets && systemOpen && Boolean(specimen) && SOLAR_SLUGS.includes(specimen.slug);
+  const solarSpecimen = specimens.find((item) => SOLAR_SLUGS.includes(item.slug));
+
+  const selection = solarView || !specimen ? "" : `?specimen=${specimen.slug}`;
   const RealmIcon = REALM_ICONS[realm.iconName] ?? Sparkles;
 
   const specimenDisplayName = specimen
@@ -346,7 +353,7 @@ export function WorldRealmExplorer({
         />
 
         <div className="book-spread-2col">
-          {planets && systemOpen && !quizActive ? (
+          {solarView && !quizActive ? (
             <SolarSystem
               id={lang === "id"}
               translations={Object.fromEntries(specimens.map((s) => [s.slug, s.translations]))}
@@ -361,8 +368,9 @@ export function WorldRealmExplorer({
           ) : (
             <RealmThreeViewer
               onShowSystem={
-                planets
+                planets && solarSpecimen
                   ? () => {
+                      if (!SOLAR_SLUGS.includes(specimen.slug)) setActiveSlug(solarSpecimen.slug);
                       setSolarZoomedSlug(null);
                       setSystemOpen(true);
                     }

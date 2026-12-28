@@ -46,6 +46,7 @@ import {
   unlockAudioContext,
 } from "@/utils/soundEffects";
 import "./hub.css";
+import { hubRealmTitle } from "./realmTitle";
 import { type LocaleConfig } from "../i18n/config";
 import {
   getWorldUi,
@@ -831,12 +832,6 @@ export function WorldHub({
         query.trim().toLowerCase(),
       ));
 
-  const formatRealmTitle = (realm: RealmOverview, locTitle: string) => {
-    if (realm.slug === "seeds" && lang === "en") return "Seeds & Vegetables";
-    if (realm.slug === "planets" && lang === "en") return "Astronomy & Planets";
-    return locTitle;
-  };
-
   const isCoverView = viewState !== "world";
   const showVideo = !prefersReducedMotion && !videoFailed;
   const ambientParticles = prefersReducedMotion
@@ -1174,7 +1169,7 @@ export function WorldHub({
             {filteredRealms.map((realm, index) => {
               const Icon = REALM_ICONS[realm.iconName] ?? Sparkles;
               const loc = localizeRealm(realm, lang);
-              const displayTitle = formatRealmTitle(realm, loc.title);
+              const displayTitle = hubRealmTitle(realm, loc.title, lang);
               const collage = REALM_COLLAGE[realm.slug];
               const kidTheme = REALM_KID_THEME[realm.slug] ?? {
                 accent: realm.accentColor,
@@ -1531,7 +1526,7 @@ export function WorldHub({
                         <span className="directory-kicker">
                           {ui.libraryHeading} · {directoryRealm.specimenCount} {ui.specimensUnit}
                         </span>
-                        <h2>{formatRealmTitle(directoryRealm, loc.title)}</h2>
+                        <h2>{hubRealmTitle(directoryRealm, loc.title, lang)}</h2>
                       </div>
                     </div>
 

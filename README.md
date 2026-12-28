@@ -44,14 +44,17 @@ npm run dev
 
 Lakukan semua langkah ini **sebelum** deploy. Kalau app di-deploy sebelum SQL dijalankan, situs diam-diam menampilkan data bawaan dari code, bukan isi database.
 
+0. **Hanya untuk database kosong** (project Supabase baru): di **SQL Editor** jalankan `db/sql/2026-12-28-baseline.sql` untuk membuat tabel, lalu isi `DATABASE_URL` di `.env.local` dan jalankan `npm run db:seed`. File ini hanya membuat tabel yang belum ada; tabel, RLS, dan kebijakan yang sudah ada tidak diubah, jadi project lama boleh melewati langkah ini.
 1. Buka Supabase dashboard → **SQL Editor**, jalankan isi `db/sql/2026-12-28-cms.sql` (aman dijalankan ulang). File ini menghapus semua kebijakan lama pada `realms`, `specimens`, dan `admins`, lalu membuatnya lagi; untuk bucket `media` ada kebijakan pembatas (`media restrict ...`) yang mengalahkan sisa kebijakan lama. Periksa daftar di hasil akhirnya hanya untuk `realms`, `specimens`, `admins`, dan bucket `media` (kolom `qual` dan `with_check`). Kebijakan tabel atau bucket lain jangan dihapus.
-2. Buat akun admin di **Authentication → Users → Add user** (email dan password).
+2. Buat akun admin di **Authentication → Users → Add user** (email dan password). Centang **Auto Confirm User**, kalau tidak akun itu belum bisa dipakai masuk.
 3. Salin **User UID** akun itu, lalu jalankan di SQL Editor:
    ```sql
    insert into admins (user_id) values ('USER-UID');
    ```
 4. Matikan pendaftaran umum: **Authentication → Sign In / Providers → Allow new users to sign up** → off.
-5. Jalankan `node scripts/check-rls.mjs`. Script ini mencoba insert, update, dan upload tanpa login (delete hanya pada baris ujinya sendiri, kalau ada). Hasilnya harus `AMAN`. Kalau `TEMBUS` atau `TIDAK PASTI`, jangan deploy dulu.
+5. Jalankan `node scripts/check-rls.mjs`. Script ini mencoba insert, update, dan upload tanpa login (delete hanya pada baris ujinya sendiri, kalau ada). Hasilnya harus `AMAN`. Kalau `TEMBUS`, `TIDAK PASTI`, atau `GAGAL BACA`, jangan deploy dulu. Catatan "ditolak oleh hak akses tabel" berarti tulisan itu memang tertutup, tetapi oleh hak akses, bukan RLS.
+6. Buka `/admin/login`, masuk dengan akun admin, simpan satu editan kecil, lalu muat ulang halaman publiknya dan pastikan perubahannya tampil. `check-rls` hanya menguji pengunjung tanpa login, jadi langkah ini yang membuktikan admin bisa menyimpan. Halaman `/anatomy` dan `/seeds` masih memakai data bawaan, jadi coba di dunia lain.
+
 
 ### Seed tidak lagi menimpa
 

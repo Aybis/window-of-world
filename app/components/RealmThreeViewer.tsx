@@ -6,6 +6,7 @@ import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { Check, Layers3, RotateCcw, Search, Sparkles, X } from "lucide-react";
 import { globe, surfaceMap } from "../lib/three/planets";
+import { SOLAR_SLUGS } from "../lib/solarSlugs";
 import type { SpecimenHotspot, SpecimenRow } from "@/db/schema";
 import { AnimalBook } from "./AnimalBook";
 import { animalModel, isAnimal } from "../lib/three/animalModels";
@@ -551,9 +552,13 @@ export function RealmThreeViewer({ specimen, onShowSystem, autoRotate, onAutoRot
   const [wireframe, setWireframe] = useState(false);
 
   const id = localeCode === "id";
-  const sky = specimen.archetype === "planet" || specimen.archetype === "constellation";
-  const animal = isAnimal(specimen);
   const uploaded = Boolean(specimen.modelConfig.modelUrl);
+  // A planet page added by an admin has no globe of its own: show its picture,
+  // the way a plant page does.
+  const newPlanet = specimen.realmSlug === "planets" && !SOLAR_SLUGS.includes(specimen.slug);
+  const sky =
+    !(newPlanet && !uploaded) && (specimen.archetype === "planet" || specimen.archetype === "constellation");
+  const animal = isAnimal(specimen);
   // Animal lighting, camera limits and marker fading are tuned for the bundled
   // animal models, not for an uploaded file.
   const bundledAnimal = animal && !uploaded;

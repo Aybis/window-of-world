@@ -73,6 +73,13 @@ create policy "specimens admin delete" on public.specimens
   for delete to authenticated
   using (exists (select 1 from public.admins where user_id = auth.uid()));
 
+-- Table privileges. New Supabase projects no longer grant these automatically;
+-- without them every save fails with "permission denied". The policies above
+-- still decide which rows each visitor may touch.
+grant select on public.realms, public.specimens to anon, authenticated;
+grant insert, update, delete on public.realms, public.specimens to authenticated;
+grant usage, select on sequence public.realms_id_seq, public.specimens_id_seq to authenticated;
+
 -- 4) Uploads: public read through the bucket's public URL, 20 MB, admin writes
 insert into storage.buckets (id, name, public, file_size_limit)
 values ('media', 'media', true, 20971520)

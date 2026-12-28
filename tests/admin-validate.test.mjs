@@ -159,3 +159,9 @@ test("every seed realm and every seed specimen with an image passes", () => {
     assert.equal(result.ok, true, `${s.realmSlug}/${s.slug} ${JSON.stringify(result.errors)}`);
   }
 });
+
+test("hotspot messages use the field's on-screen name, Kode", () => {
+  const messageFor = (hotspots) => errorsOf(parseSpecimen(specimen({ hotspots }))).hotspots;
+  assert.equal(messageFor([spot({ id: "" })]), "Hotspot 1: Kode, label, keterangan, dan warna wajib diisi");
+  assert.equal(messageFor([spot(), spot()]), 'Hotspot 2: Kode "a" sudah dipakai');
+});

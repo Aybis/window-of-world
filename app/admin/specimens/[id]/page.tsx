@@ -1,8 +1,10 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { mapSupabaseSpecimen, withArtwork, type SupabaseSpecimenRow } from "../../../../db/queries";
+import BundledNotice from "../../components/BundledNotice";
 import SpecimenForm from "../../components/SpecimenForm";
 import { newSpecimenForm, specimenToForm, type SpecimenFormState } from "../../lib/form";
+import { shownSpecimen, type ShownSpecimen } from "../../lib/shown";
 import { getServerClient, requireAdminPage } from "../../lib/session";
 
 export const dynamic = "force-dynamic";
@@ -19,6 +21,7 @@ export default async function SpecimenPage({
   const [{ id }, { realm }] = await Promise.all([params, searchParams]);
   const client = await getServerClient();
   let form: SpecimenFormState;
+  let shown: ShownSpecimen | undefined;
 
   if (id === "new") {
     if (typeof realm !== "string") notFound();
@@ -41,7 +44,9 @@ export default async function SpecimenPage({
     if (error) throw new Error(error.message);
     if (!data) notFound();
     // Bundled rows have no stored picture; the public page fills it in the same way.
-    form = specimenToForm(withArtwork(mapSupabaseSpecimen(data as SupabaseSpecimenRow)));
+    const row = withArtwork(mapSupabaseSpecimen(data as SupabaseSpecimenRow));
+    form = specimenToForm(row);
+    shown = shownSpecimen(row);
   }
 
   return (
@@ -50,7 +55,8 @@ export default async function SpecimenPage({
         ← Kembali ke realm
       </Link>
       <h1 className="my-4 text-2xl font-bold">{id === "new" ? "Specimen baru" : form.name}</h1>
-      <SpecimenForm key={id} initial={form} />
+      <BundledNotice realm={form.realmSlug} />
+      <SpecimenForm key={id} initial={form} shown={shown} />
     </main>
   );
 }

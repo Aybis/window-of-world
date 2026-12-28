@@ -4,7 +4,7 @@ const BUNDLED = ["anatomy", "seeds"];
 export default function BundledNotice({ realm }: { realm: string }) {
   if (!BUNDLED.includes(realm)) return null;
   return (
-    <p className="mb-4 text-amber-800">
+    <p className="adm-note">
       Halaman publik /{realm} masih memakai data bawaan; editan di sini belum tampil, termasuk file .glb yang diupload.
     </p>
   );

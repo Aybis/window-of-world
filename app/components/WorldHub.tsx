@@ -1151,7 +1151,8 @@ export function WorldHub({
 
             {/* Chapter Category Filter Pills */}
             <nav className="hub-filters" aria-label="Book chapters">
-              {GROUPS.map((item) => (
+              {/* A group typed in the CMS gets its own pill. */}
+              {[...new Set<string>([...GROUPS, ...realms.map((realm) => realm.groupName)])].map((item) => (
                 <button
                   key={item}
                   type="button"

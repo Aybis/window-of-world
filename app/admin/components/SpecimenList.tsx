@@ -8,7 +8,7 @@ import { deleteSpecimen, moveSpecimen } from "../lib/actions";
 import type { ActionState } from "../lib/guard";
 import { button } from "./fields";
 
-export default function SpecimenList({ specimens }: { specimens: Array<{ id: number; name: string; slug: string }> }) {
+export default function SpecimenList({ specimens }: { specimens: Array<{ id: number; name: string; slug: string; imageUrl?: string }> }) {
   const [state, setState] = useState<ActionState>({});
   const [confirming, setConfirming] = useState<number | null>(null);
   const [pending, start] = useTransition();
@@ -26,23 +26,32 @@ export default function SpecimenList({ specimens }: { specimens: Array<{ id: num
   return (
     <>
       {state.message && (
-        <p role="status" className="my-2 font-bold">
+        <p role="status" className="adm-ok">
           {state.message}
         </p>
       )}
       {!specimens.length && <p>Belum ada specimen.</p>}
-      <ul className="divide-y divide-stone-300">
+      <ul className="adm-rows">
         {specimens.map((specimen, index) => (
-          <li key={specimen.id} className="flex flex-wrap items-center gap-2 py-2">
-            <Link href={`/admin/specimens/${specimen.id}`} className="mr-auto underline">
-              {specimen.name} <span className="text-stone-500">({specimen.slug})</span>
+          <li key={specimen.id}>
+            <Link href={`/admin/specimens/${specimen.id}`} >
+              {specimen.imageUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element -- any https URL, admin only
+                <img src={specimen.imageUrl} alt="" className="adm-thumb" loading="lazy" />
+              ) : (
+                <span className="adm-thumb" />
+              )}
+              <span>
+                <strong>{specimen.name}</strong>
+                <small>{specimen.slug}</small>
+              </span>
             </Link>
             {confirming === specimen.id ? (
               <>
                 <span>Hapus permanen “{specimen.name}”?</span>
                 <button
                   type="button"
-                  className={`${button} !border-red-700 !text-red-700`}
+                  className={`${button} is-danger`}
                   disabled={pending}
                   onClick={() => run(() => deleteSpecimen(specimen.id))}
                 >

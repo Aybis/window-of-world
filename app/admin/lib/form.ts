@@ -166,3 +166,32 @@ export function shownHint(value: string | undefined, shown: string | undefined):
   if (!shown) return undefined;
   return `${value?.trim() ? "Kalau dikosongkan" : "Sekarang tampil"}: ${shown}`;
 }
+
+export type NewRealmInput = Record<"title" | "subtitle" | "description" | "groupName" | "accentColor", string>;
+
+/** A very light shade of the accent, for the card background. */
+const tint = (hex: string) =>
+  `#${[1, 3, 5]
+    .map((at) => Math.round(255 - (255 - parseInt(hex.slice(at, at + 2), 16)) * 0.08) || 255)
+    .map((n) => n.toString(16).padStart(2, "0"))
+    .join("")}`;
+
+/** A new category asks only for what a person knows; the rest follows from it. */
+export function newRealmPayload(input: NewRealmInput, sortOrder: number) {
+  const slug = input.title
+    .toLowerCase()
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+  return {
+    ...input,
+    slug,
+    routePath: `/world/${slug}`,
+    iconName: "Sparkles",
+    bgTint: tint(input.accentColor),
+    renderMode: "procedural",
+    sortOrder,
+    translations: null,
+  };
+}

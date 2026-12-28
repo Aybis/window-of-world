@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { mapSupabaseSpecimen, withArtwork, type SupabaseSpecimenRow } from "../../../../db/queries";
 import BundledNotice from "../../components/BundledNotice";
+import Shell from "../../components/Shell";
 import SpecimenForm from "../../components/SpecimenForm";
 import { newSpecimenForm, specimenToForm, type SpecimenFormState } from "../../lib/form";
 import { shownSpecimen, type ShownSpecimen } from "../../lib/shown";
@@ -35,7 +36,7 @@ export default async function SpecimenPage({
     const last = siblings.data?.at(-1);
     form = newSpecimenForm(realm, {
       sortOrder: last ? last.sort_order + 1 : 0,
-      archetype: last?.archetype ?? "",
+      archetype: last?.archetype ?? "custom", // a new category has none to copy
       accentColor: owner.data.accent_color,
     });
   } else {
@@ -50,13 +51,17 @@ export default async function SpecimenPage({
   }
 
   return (
-    <main className="mx-auto max-w-3xl px-4 py-10">
-      <Link href={`/admin/realms/${form.realmSlug}`} className="underline">
-        ← Kembali ke realm
+    <Shell active={form.realmSlug}>
+      <Link href={`/admin/realms/${form.realmSlug}`} className="adm-back">
+        ← Kembali ke daftar
       </Link>
-      <h1 className="my-4 text-2xl font-bold">{id === "new" ? "Specimen baru" : form.name}</h1>
-      <BundledNotice realm={form.realmSlug} />
-      <SpecimenForm key={id} initial={form} shown={shown} />
-    </main>
+      <div className="adm-head">
+        <h1>{id === "new" ? "Specimen baru" : form.name}</h1>
+      </div>
+      <div className="adm-stack" style={{ paddingBottom: 0 }}>
+        <BundledNotice realm={form.realmSlug} />
+        <SpecimenForm key={id} initial={form} shown={shown} />
+      </div>
+    </Shell>
   );
 }

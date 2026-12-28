@@ -12,7 +12,7 @@ const NAMES = {
   title: "Judul",
   subtitle: "Subjudul",
   description: "Deskripsi",
-  groupName: "Grup",
+  groupName: "Kelompok",
   iconName: "Ikon",
   accentColor: "Warna aksen",
   bgTint: "Warna latar",
@@ -42,13 +42,14 @@ export default function RealmForm({ realm, shown }: { realm: RealmRow; shown: Sh
 
   return (
     <form
-      className="space-y-4"
+      className="adm-stack"
       noValidate
       onSubmit={(event) => {
         event.preventDefault();
         submit(realmPayload(form));
       }}
     >
+      <section className="adm-panel">
       <LangTabs lang={lang} onChange={setLang} />
       {lang === "en" ? (
         <>
@@ -63,7 +64,9 @@ export default function RealmForm({ realm, shown }: { realm: RealmRow; shown: Sh
           <Field {...indonesian("description")} rows={3} />
         </>
       )}
-      <div className="grid gap-4 sm:grid-cols-2">
+      </section>
+      <section className="adm-panel">
+      <div className="adm-grid">
         <Field {...field("slug")} readOnly hint="Tidak bisa diubah: dipakai oleh alamat halaman dan specimen." />
         <Field {...field("groupName")} />
         <Field {...field("iconName")} />
@@ -73,10 +76,15 @@ export default function RealmForm({ realm, shown }: { realm: RealmRow; shown: Sh
         <Field {...field("renderMode")} options={["glb", "procedural"]} />
         <Field {...field("sortOrder")} type="number" />
       </div>
-      <SaveStatus state={state} names={NAMES} />
-      <button className={primary} disabled={pending}>
-        {pending ? "Menyimpan…" : "Simpan realm"}
-      </button>
+      </section>
+      <div className="adm-bar">
+        <SaveStatus state={state} names={NAMES} />
+        <div className="adm-bar-row">
+          <button className={primary} disabled={pending}>
+            {pending ? "Menyimpan…" : "Simpan kategori"}
+          </button>
+        </div>
+      </div>
     </form>
   );
 }

@@ -156,7 +156,7 @@ export default function SpecimenForm({
 
   return (
     <form
-      className="space-y-4"
+      className="adm-stack" style={{ paddingBottom: 0 }}
       noValidate
       onSubmit={(event) => {
         event.preventDefault();
@@ -165,11 +165,17 @@ export default function SpecimenForm({
         if (!problem) submit(specimenPayload(form));
       }}
     >
+      <section className="adm-panel">
+      <h2>Dasar</h2>
       {shared("slug", "Huruf kecil, angka, tanda hubung. Mengubahnya memutus terjemahan dan model bawaan.")}
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="adm-grid">
         {shared("accentColor")}
         {shared("archetype")}
       </div>
+      </section>
+      <section className="adm-panel">
+      <h2>Gambar dan model 3D</h2>
+      <div className="adm-grid">
       <FileUpload
         kind="image"
         label="Gambar"
@@ -190,33 +196,39 @@ export default function SpecimenForm({
         onChange={(url) => setModel("modelUrl", url)}
         onBusy={busy}
       />
+      </div>
       {markers && limit === null && (
-        <p className="text-amber-800">Belum ada model 3D bawaan untuk slug hewan ini. Upload file .glb.</p>
+        <p className="adm-note">Belum ada model 3D bawaan untuk slug hewan ini. Upload file .glb.</p>
       )}
+      </section>
 
-      <LangTabs lang={lang} onChange={setLang} />
+      <section className="adm-panel">
+      <h2>Teks</h2>
+      <div className="adm-grid">
       {text("name")}
       {text("scientificName")}
       {text("subtitle")}
       {text("systemCategory")}
       {text("subGroup")}
+      </div>
       {text("description", 4)}
       {text("deepNote", 3)}
       {text("funFact", 2)}
+      </section>
 
-      <section className="space-y-3">
-        <h2 className="text-xl font-bold">Fakta</h2>
-        <p className="text-sm text-stone-600">
+      <section className="adm-panel">
+        <h2>Fakta</h2>
+        <p className="adm-hint">
           Mengubah fakta atau ciri? Isi juga daftar Indonesianya (semua baris fakta; ciri mengikuti label hotspot
           Indonesia). Kalau tidak, halaman Indonesia tetap menampilkan daftar lama.
         </p>
         {lang === "id" && (
-          <p className="text-sm text-stone-600">
+          <p className="adm-hint">
             Fakta Indonesia dipakai hanya bila semua baris terisi. Tambah atau hapus baris di tab EN.
           </p>
         )}
         {form.facts.map((row, i) => (
-          <div key={i} className="grid items-end gap-2 sm:grid-cols-[1fr_1fr_auto]">
+          <div key={i} className="adm-grid">
             {lang === "en" ? (
               <>
                 <Field label={`Label ${i + 1}`} value={row.label} onChange={(v) => setRow("facts", i, { label: v })} />
@@ -243,7 +255,7 @@ export default function SpecimenForm({
             )}
           </div>
         ))}
-        {state.errors?.facts && <p className="text-red-700">{state.errors.facts}</p>}
+        {state.errors?.facts && <p className="adm-problem">{state.errors.facts}</p>}
         {lang === "en" && (
           <button
             type="button"
@@ -255,20 +267,20 @@ export default function SpecimenForm({
         )}
       </section>
 
-      <section className="space-y-3">
-        <h2 className="text-xl font-bold">Hotspot</h2>
+      <section className="adm-panel">
+        <h2>Hotspot</h2>
         {animal && !form.modelConfig.modelUrl && (
-          <p className="text-sm text-stone-600">
+          <p className="adm-hint">
             Untuk hewan, posisi penanda diambil dari model (x, y, z tidak dipakai)
             {limit !== null && `, maksimal ${limit} hotspot`}.
           </p>
         )}
         {form.hotspots.map((spot, i) => (
-          <fieldset key={i} className="space-y-2 rounded-md border border-stone-300 p-3">
-            <legend className="px-1 font-bold">Hotspot {i + 1}</legend>
+          <fieldset key={i} className="adm-sub">
+            <legend>Hotspot {i + 1}</legend>
             {lang === "en" ? (
               <>
-                <div className="grid gap-2 sm:grid-cols-2">
+                <div className="adm-grid">
                   <Field label="Kode" value={spot.id} onChange={(v) => setRow("hotspots", i, { id: v })} />
                   <Field label="Warna" value={spot.color} onChange={(v) => setRow("hotspots", i, { color: v })} />
                   <Field label="Label" value={spot.label} onChange={(v) => setRow("hotspots", i, { label: v })} />
@@ -313,9 +325,9 @@ export default function SpecimenForm({
             )}
           </fieldset>
         ))}
-        {state.errors?.hotspots && <p className="text-red-700">{state.errors.hotspots}</p>}
+        {state.errors?.hotspots && <p className="adm-problem">{state.errors.hotspots}</p>}
         {tooMany && (
-          <p role="alert" className="text-red-700">
+          <p role="alert" className="adm-problem">
             {tooMany}
           </p>
         )}
@@ -332,10 +344,10 @@ export default function SpecimenForm({
       </section>
 
       {lang === "en" && (
-        <section className="space-y-3">
-          <h2 className="text-xl font-bold">Ciri</h2>
+        <section className="adm-panel">
+          <h2>Ciri</h2>
           {form.traits.map((trait, i) => (
-            <div key={i} className="grid grid-cols-[1fr_auto] items-end gap-2">
+            <div key={i} className="adm-grid">
               <Field
                 label={`Ciri ${i + 1}`}
                 value={trait}
@@ -352,15 +364,20 @@ export default function SpecimenForm({
         </section>
       )}
 
-      {blocked && (
-        <p role="alert" className="font-bold text-red-700">
-          {blocked}
-        </p>
-      )}
-      <SaveStatus state={state} names={NAMES} />
-      <button className={primary} disabled={pending || uploads > 0 || created}>
-        {pending ? "Menyimpan…" : uploads > 0 ? "Menunggu upload…" : "Simpan specimen"}
-      </button>
+      <div className="adm-bar">
+        {blocked && (
+          <p role="alert" className="adm-problem">
+            <strong>{blocked}</strong>
+          </p>
+        )}
+        <SaveStatus state={state} names={NAMES} />
+        <div className="adm-bar-row">
+          <LangTabs lang={lang} onChange={setLang} />
+          <button className={primary} disabled={pending || uploads > 0 || created}>
+            {pending ? "Menyimpan…" : uploads > 0 ? "Menunggu upload…" : "Simpan specimen"}
+          </button>
+        </div>
+      </div>
     </form>
   );
 }

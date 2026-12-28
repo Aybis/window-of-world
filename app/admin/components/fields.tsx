@@ -4,9 +4,8 @@
 import { startTransition, useActionState } from "react";
 import type { ActionState } from "../lib/guard";
 
-export const input = "mt-1 w-full rounded-md border border-stone-400 bg-white px-3 py-2";
-export const button = "rounded-md border border-stone-400 bg-white px-3 py-1.5 disabled:opacity-40";
-export const primary = "rounded-md bg-stone-800 px-4 py-2 !text-white disabled:opacity-60";
+export const button = "adm-btn";
+export const primary = "adm-btn is-primary";
 
 export function Field({
   label,
@@ -32,14 +31,14 @@ export function Field({
   readOnly?: boolean;
 }) {
   const props = {
-    className: `${input} ${readOnly ? "!bg-stone-200" : ""}`,
+    className: "adm-input",
     value,
     readOnly,
     "aria-invalid": error ? true : undefined,
     onChange: (event: { target: { value: string } }) => onChange?.(event.target.value),
   };
   return (
-    <label className="block">
+    <label className="adm-label">
       {label}
       {options ? (
         <select {...props}>
@@ -50,11 +49,16 @@ export function Field({
         </select>
       ) : rows ? (
         <textarea {...props} rows={rows} />
+      ) : /warna/i.test(label) ? (
+        <span className="adm-color">
+          <i style={{ background: value }} aria-hidden="true" />
+          <input {...props} type={type} />
+        </span>
       ) : (
         <input {...props} type={type} />
       )}
-      {hint && <span className="mt-1 block text-sm text-stone-600">{hint}</span>}
-      {error && <span className="mt-1 block text-sm text-red-700">{error}</span>}
+      {hint && <span className="adm-hint">{hint}</span>}
+      {error && <span className="adm-error">{error}</span>}
     </label>
   );
 }
@@ -63,12 +67,11 @@ export type Lang = "en" | "id";
 
 export function LangTabs({ lang, onChange }: { lang: Lang; onChange: (lang: Lang) => void }) {
   return (
-    <div className="flex gap-2" role="group" aria-label="Bahasa">
+    <div className="adm-tabs" role="group" aria-label="Bahasa">
       {(["en", "id"] as const).map((code) => (
         <button
           key={code}
           type="button"
-          className={`${button} ${lang === code ? "!bg-stone-800 !text-white" : ""}`}
           aria-pressed={lang === code}
           onClick={() => onChange(code)}
         >
@@ -105,10 +108,10 @@ export function SaveStatus({ state, names }: { state: ActionState; names: Record
   if (!state.message) return null;
   const ok = state.message === "Tersimpan";
   return (
-    <div role={ok ? "status" : "alert"} className={ok ? "text-green-800" : "text-red-700"}>
-      <p className="font-bold">{state.message}</p>
+    <div role={ok ? "status" : "alert"} className={ok ? "adm-ok" : "adm-problem"}>
+      <p><strong>{state.message}</strong></p>
       {state.errors && (
-        <ul className="list-disc pl-5">
+        <ul>
           {Object.entries(state.errors).map(([key, message]) => (
             <li key={key}>
               {names[key] ?? key}: {message}

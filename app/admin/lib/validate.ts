@@ -176,6 +176,7 @@ export function parseRealm(input: unknown): Result<Omit<RealmRow, "id" | "create
     errors,
   );
   checkSlug("slug", fields.slug, errors);
+  if (fields.slug === "new") errors.slug = "Nama ini dipakai sistem, pilih yang lain";
   if (fields.routePath && !/^\/(?!\/)[a-z0-9\-/]*$/.test(fields.routePath)) {
     errors.routePath = "Harus diawali /, hanya huruf kecil, angka, tanda hubung, dan /";
   }

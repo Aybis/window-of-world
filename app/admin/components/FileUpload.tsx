@@ -53,11 +53,11 @@ export default function FileUpload({
   }
 
   return (
-    <fieldset className="space-y-2 rounded-md border border-stone-300 p-3">
-      <legend className="px-1 font-bold">{label}</legend>
+    <fieldset className="adm-sub">
+      <legend>{label}</legend>
       {kind === "image" && value && (
         // eslint-disable-next-line @next/next/no-img-element -- any https URL, admin only
-        <img src={value} alt="" className="h-32 rounded-md object-contain" />
+        <img src={value} alt="" className="adm-preview" />
       )}
       <Field label="Alamat file" value={value} onChange={onChange} error={error} />
       <input
@@ -69,7 +69,7 @@ export default function FileUpload({
       />
       {busy && <p role="status">Mengunggah…</p>}
       {problem && (
-        <p role="alert" className="text-red-700">
+        <p role="alert" className="adm-problem">
           {problem}
         </p>
       )}

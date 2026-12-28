@@ -88,7 +88,26 @@ export type ModelConfig = {
   darkStage?: boolean;
   detailRoute?: string;
   imageUrl?: string;
+  /** Uploaded .glb file; takes the place of the model built in code. */
+  modelUrl?: string;
 };
+
+export type Translation = {
+  title?: string;
+  subtitle?: string;
+  description?: string;
+  name?: string;
+  scientificName?: string;
+  systemCategory?: string;
+  subGroup?: string;
+  deepNote?: string;
+  funFact?: string;
+  facts?: SpecimenFact[];
+  hotspots?: Record<string, { label?: string; detail?: string }>;
+};
+
+/** Database text per language; English lives in the row's own columns. */
+export type Translations = { id?: Translation };
 
 export const realms = pgTable("realms", {
   id: serial("id").primaryKey(),
@@ -104,6 +123,7 @@ export const realms = pgTable("realms", {
   renderMode: text("render_mode").notNull(),
   sortOrder: integer("sort_order").notNull().default(0),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  translations: jsonb("translations").$type<Translations>(),
 });
 
 export const specimens = pgTable(
@@ -129,6 +149,7 @@ export const specimens = pgTable(
     deepNote: text("deep_note").notNull(),
     funFact: text("fun_fact").notNull(),
     sortOrder: integer("sort_order").notNull().default(0),
+    translations: jsonb("translations").$type<Translations>(),
   },
   (table) => [uniqueIndex("specimens_realm_slug_idx").on(table.realmSlug, table.slug)],
 );

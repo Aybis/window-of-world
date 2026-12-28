@@ -38,4 +38,31 @@ npm run dev
 - `npm run build` — Build for production
 - `npm test` — Build and run automated tests (`tests/*.test.mjs`)
 - `npm run lint` — Run ESLint
-- `npm run db:push` / `npm run db:seed` — Push Drizzle schema and seed catalog tables into Postgres
+- `npm run db:push` / `npm run db:seed` — Push Drizzle schema and seed catalog tables into Postgres (baca peringatan di bagian **Menyiapkan CMS** dulu)
+
+## Menyiapkan CMS
+
+Lakukan semua langkah ini **sebelum** deploy. Kalau app di-deploy sebelum SQL dijalankan, situs diam-diam menampilkan data bawaan dari code, bukan isi database.
+
+1. Buka Supabase dashboard → **SQL Editor**, jalankan isi `db/sql/2026-12-28-cms.sql` (aman dijalankan ulang). Periksa daftar kebijakan di hasil akhirnya: kebijakan insert/update/delete/`ALL` di luar yang bernama `... admin ...` adalah sisa lama dan harus dihapus (`drop policy "nama" on public.tabel;`).
+2. Buat akun admin di **Authentication → Users → Add user** (email dan password).
+3. Salin **User UID** akun itu, lalu jalankan di SQL Editor:
+   ```sql
+   insert into admins (user_id) values ('USER-UID');
+   ```
+4. Matikan pendaftaran umum: **Authentication → Sign In / Providers → Allow new users to sign up** → off.
+5. Jalankan `node scripts/check-rls.mjs`. Hasilnya harus `AMAN`. Kalau `TEMBUS` atau `TIDAK PASTI`, jangan deploy dulu.
+
+### Seed tidak lagi menimpa
+
+`npm run db:seed` hanya mengisi baris yang belum ada, jadi editan admin tetap aman. Untuk mengganti isi database dengan data dari code (editan hilang):
+
+```bash
+npm run db:seed -- --overwrite
+```
+
+`db/sql/seed-fruits-and-vehicles.sql` **juga menimpa** baris yang sudah ada (`ON CONFLICT DO UPDATE`). Jangan jalankan lagi kalau buah atau kendaraan sudah diedit.
+
+### Peringatan: `npm run db:push`
+
+Aturan akses dan tabel `admins` tidak ada di schema Drizzle. Setelah SQL di atas dijalankan, `db:push` akan menawarkan untuk **menghapus tabel `admins` dan semua kebijakannya serta mematikan RLS**. Jangan setujui. Kalau terlanjur, jalankan lagi SQL-nya, ulangi langkah 3, lalu `node scripts/check-rls.mjs`.

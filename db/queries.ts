@@ -1,7 +1,7 @@
 import { asc, eq } from "drizzle-orm";
 import { getDb } from "./index";
 import { getSupabaseClient } from "./supabase";
-import { realms, specimens, type ModelConfig, type RealmRow, type SpecimenFact, type SpecimenHotspot, type SpecimenRow } from "./schema";
+import { realms, specimens, type ModelConfig, type RealmRow, type SpecimenFact, type SpecimenHotspot, type SpecimenRow, type Translations } from "./schema";
 import { SEED_REALMS, SEED_SPECIMENS } from "./seed-data";
 
 import { animalSlug } from "./animals";
@@ -20,6 +20,7 @@ type SupabaseRealmRow = {
   render_mode: string;
   sort_order: number;
   created_at: string;
+  translations?: Translations | null;
 };
 
 type SupabaseSpecimenRow = {
@@ -41,6 +42,7 @@ type SupabaseSpecimenRow = {
   deep_note: string;
   fun_fact: string;
   sort_order: number;
+  translations?: Translations | null;
 };
 
 function mapSupabaseRealm(r: SupabaseRealmRow): RealmRow {
@@ -58,6 +60,7 @@ function mapSupabaseRealm(r: SupabaseRealmRow): RealmRow {
     renderMode: r.render_mode,
     sortOrder: r.sort_order,
     createdAt: new Date(r.created_at),
+    translations: r.translations ?? null,
   };
 }
 
@@ -81,6 +84,7 @@ function mapSupabaseSpecimen(s: SupabaseSpecimenRow): SpecimenRow {
     deepNote: s.deep_note,
     funFact: s.fun_fact,
     sortOrder: s.sort_order,
+    translations: s.translations ?? null,
   };
 }
 
@@ -152,6 +156,7 @@ function fallbackOverview(): RealmOverview[] {
       id: index + 1,
       ...r,
       createdAt: new Date(),
+      translations: null,
       specimenCount: items.length,
       specimenPreviews: items.map((s) => ({
         slug: s.slug,
@@ -172,8 +177,8 @@ function fallbackRealm(slug: string): RealmWithSpecimens | null {
     (a, b) => a.sortOrder - b.sortOrder,
   );
   return {
-    realm: { id: idx + 1, ...r, createdAt: new Date() },
-    specimens: items.map((s, i) => withArtwork({ id: i + 1, ...s })),
+    realm: { id: idx + 1, ...r, createdAt: new Date(), translations: null },
+    specimens: items.map((s, i) => withArtwork({ id: i + 1, ...s, translations: null })),
     source: "fallback",
   };
 }

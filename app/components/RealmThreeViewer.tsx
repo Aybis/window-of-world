@@ -10,6 +10,7 @@ import type { SpecimenHotspot, SpecimenRow } from "@/db/schema";
 import { AnimalBook } from "./AnimalBook";
 import { animalModel, isAnimal } from "../lib/three/animalModels";
 import { buildInteractive3DModel, isInteractive3DSpecimen } from "../lib/three/interactiveModels";
+import { loadUploadedModel } from "../lib/three/uploadedModel";
 import { getWorldUi } from "../i18n/worlds";
 import { stageJet } from "../transport/three/realism";
 
@@ -552,10 +553,14 @@ export function RealmThreeViewer({ specimen, onShowSystem, autoRotate, onAutoRot
   const id = localeCode === "id";
   const sky = specimen.archetype === "planet" || specimen.archetype === "constellation";
   const animal = isAnimal(specimen);
+  const uploaded = Boolean(specimen.modelConfig.modelUrl);
+  // Animal lighting, camera limits and marker fading are tuned for the bundled
+  // animal models, not for an uploaded file.
+  const bundledAnimal = animal && !uploaded;
   const interactive3d = isInteractive3DSpecimen(specimen);
-  const [art, setArt] = useState(animal || specimen.archetype === "constellation");
+  const [art, setArt] = useState(!uploaded && (animal || specimen.archetype === "constellation"));
   const [fallback, setFallback] = useState(false);
-  const [loading, setLoading] = useState(animal);
+  const [loading, setLoading] = useState(animal || uploaded);
   const imageUrl =
     fallback || (!interactive3d && ((art && !quizActive) || (!sky && !animal)))
       ? specimen.modelConfig.imageUrl
@@ -660,12 +665,12 @@ export function RealmThreeViewer({ specimen, onShowSystem, autoRotate, onAutoRot
     controls.minDistance = 3.2;
     controls.maxDistance = 11;
     controls.autoRotate = autoRotateRef.current && !quizActiveRef.current;
-    controls.autoRotateSpeed = animal ? 0.26 : 0.85;
-    if (animal) controls.maxPolarAngle = Math.PI * .83;
+    controls.autoRotateSpeed = bundledAnimal ? 0.26 : 0.85;
+    if (bundledAnimal) controls.maxPolarAngle = Math.PI * .83;
     controlsRef.current = controls;
 
-    scene.add(new THREE.AmbientLight(0xffffff, animal ? 1.33 : sky ? .22 : .65));
-    scene.add(new THREE.HemisphereLight(0xfff8ee, animal ? 0xb4bdcb : 0x262936, animal ? 1.38 : sky ? .32 : .8));
+    scene.add(new THREE.AmbientLight(0xffffff, bundledAnimal ? 1.33 : sky ? .22 : .65));
+    scene.add(new THREE.HemisphereLight(0xfff8ee, bundledAnimal ? 0xb4bdcb : 0x262936, bundledAnimal ? 1.38 : sky ? .32 : .8));
     const key = new THREE.DirectionalLight(0xfff6eb, 2.8);
     key.position.set(sky ? -8 : 4.5, 6, 6);
     scene.add(key);
@@ -681,7 +686,7 @@ export function RealmThreeViewer({ specimen, onShowSystem, autoRotate, onAutoRot
     plinthRef.current = plinth;
     scene.add(plinth);
 
-    const starPos = new Float32Array(animal ? 0 : 120 * 3);
+    const starPos = new Float32Array(bundledAnimal ? 0 : 120 * 3);
     for (let i = 0; i < starPos.length; i += 3) {
       starPos[i] = (Math.random() - 0.5) * 14;
       starPos[i + 1] = (Math.random() - 0.5) * 9;
@@ -689,7 +694,7 @@ export function RealmThreeViewer({ specimen, onShowSystem, autoRotate, onAutoRot
     }
     const starGeo = new THREE.BufferGeometry();
     starGeo.setAttribute("position", new THREE.BufferAttribute(starPos, 3));
-    if (!animal) scene.add(new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xd4dcff, size: 0.035, transparent: true, opacity: 0.45 })));
+    if (!bundledAnimal) scene.add(new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xd4dcff, size: 0.035, transparent: true, opacity: 0.45 })));
 
     const resize = () => {
       const w = Math.max(1, container.clientWidth);
@@ -761,7 +766,7 @@ export function RealmThreeViewer({ specimen, onShowSystem, autoRotate, onAutoRot
       controls.update();
       // All four animal anchors were picked from the source camera (+Z).
       // Fade them out in profile so front features never float over the back.
-      if (animal) {
+      if (bundledAnimal) {
         const facing = camera.position.z / camera.position.length();
         const opacity = THREE.MathUtils.smoothstep(facing, 0.12, 0.45);
         for (const { sprite } of markersRef.current) {
@@ -819,7 +824,7 @@ export function RealmThreeViewer({ specimen, onShowSystem, autoRotate, onAutoRot
       specimenGroupRef.current = null;
       plinthRef.current = null;
     };
-  }, [imageUrl, animal, sky, interactive3d]);
+  }, [imageUrl, bundledAnimal, sky, interactive3d]);
 
   // Swap procedural specimen whenever specimen changes
   useEffect(() => {
@@ -846,7 +851,9 @@ export function RealmThreeViewer({ specimen, onShowSystem, autoRotate, onAutoRot
       spots: Array<[number, number, number] | undefined>;
       update?: (t: number, dt: number, moving: boolean) => void;
       dispose?: () => void;
-    }> = animal
+    }> = uploaded
+      ? loadUploadedModel(specimen)
+      : animal
       ? animalModel(specimen)
       : interactive3d
         ? Promise.resolve(
@@ -886,19 +893,21 @@ export function RealmThreeViewer({ specimen, onShowSystem, autoRotate, onAutoRot
             }),
           );
           sprite.position.set(...(spots[index] ?? hotspot.position));
-          sprite.scale.setScalar(animal ? 0.041 : 0.051);
+          sprite.scale.setScalar(bundledAnimal ? 0.041 : 0.051);
           sprite.renderOrder = 20;
           group.add(sprite);
           markersRef.current.push({ hotspot, sprite });
         });
       })
       .catch(() => {
-        if (!cancelled) setFallback(true);
+        if (cancelled) return;
+        setLoading(false);
+        setFallback(true);
       });
     return () => {
       cancelled = true;
     };
-  }, [specimen, imageUrl, animal, sky, interactive3d]);
+  }, [specimen, imageUrl, uploaded, animal, bundledAnimal, sky, interactive3d]);
 
   useEffect(() => {
     specimenGroupRef.current?.traverse((child) => {
@@ -1073,16 +1082,20 @@ export function RealmThreeViewer({ specimen, onShowSystem, autoRotate, onAutoRot
       )}
 
       {animal && !quizActive && <AnimalBook specimen={specimen} id={id} />}
-      {animal && loading && !imageUrl && <div className="model-loading" role="status">{id ? "Menyiapkan model 3D…" : "Preparing 3D model…"}</div>}
-      {(animal || sky) && !quizActive && !fallback && (
+      {(animal || uploaded) && loading && !imageUrl && <div className="model-loading" role="status">{id ? "Menyiapkan model 3D…" : "Preparing 3D model…"}</div>}
+      {(animal || sky) && !quizActive && !fallback && (!uploaded || onShowSystem) && (
         <div className="view-mode">
           {onShowSystem && <button type="button" onClick={onShowSystem}>{id ? "Tata Surya" : "Solar System"}</button>}
-          <button type="button" aria-pressed={art} onClick={() => { setArt(true); resetView(); }}>
-            {id ? "Ilustrasi" : "Illustration"}
-          </button>
-          <button type="button" aria-pressed={!art} onClick={() => { setArt(false); resetView(); }}>
-            {specimen.archetype === "constellation" ? (id ? "Peta bintang" : "Star map") : (id ? "Model 3D" : "3D model")}
-          </button>
+          {!uploaded && (
+            <>
+              <button type="button" aria-pressed={art} onClick={() => { setArt(true); resetView(); }}>
+                {id ? "Ilustrasi" : "Illustration"}
+              </button>
+              <button type="button" aria-pressed={!art} onClick={() => { setArt(false); resetView(); }}>
+                {specimen.archetype === "constellation" ? (id ? "Peta bintang" : "Star map") : (id ? "Model 3D" : "3D model")}
+              </button>
+            </>
+          )}
         </div>
       )}
       <div className="viewer-tools" aria-label={id ? "Alat tampilan" : "Viewer tools"}>

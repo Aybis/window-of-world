@@ -11,6 +11,7 @@ import { AnimalBook } from "./AnimalBook";
 import { animalModel, isAnimal } from "../lib/three/animalModels";
 import { buildInteractive3DModel, isInteractive3DSpecimen } from "../lib/three/interactiveModels";
 import { getWorldUi } from "../i18n/worlds";
+import { stageJet } from "../transport/three/realism";
 
 type Props = {
   specimen: SpecimenRow;
@@ -535,6 +536,8 @@ export function RealmThreeViewer({ specimen, onShowSystem, autoRotate, onAutoRot
   const controlsRef = useRef<OrbitControls | null>(null);
   const specimenGroupRef = useRef<THREE.Group | null>(null);
   const plinthRef = useRef<THREE.Mesh | null>(null);
+  const rendererRef = useRef<THREE.WebGLRenderer | null>(null);
+  const unstageRef = useRef<(() => void) | null>(null);
   const markersRef = useRef<Array<{ hotspot: SpecimenHotspot; sprite: THREE.Sprite }>>([]);
   const updateModelRef = useRef<((t: number, dt: number, moving: boolean) => void) | null>(null);
   const disposeModelRef = useRef<(() => void) | null>(null);
@@ -633,6 +636,7 @@ export function RealmThreeViewer({ specimen, onShowSystem, autoRotate, onAutoRot
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.05;
     container.appendChild(renderer.domElement);
+    rendererRef.current = renderer;
 
     const scene = new THREE.Scene();
     sceneRef.current = scene;
@@ -799,6 +803,9 @@ export function RealmThreeViewer({ specimen, onShowSystem, autoRotate, onAutoRot
       renderer.domElement.removeEventListener("pointerdown", onPointerDown);
       renderer.domElement.removeEventListener("pointerup", onPointerUp);
       controls.dispose();
+      unstageRef.current?.();
+      unstageRef.current = null;
+      rendererRef.current = null;
       updateModelRef.current = null;
       disposeModelRef.current?.();
       disposeModelRef.current = null;
@@ -820,6 +827,8 @@ export function RealmThreeViewer({ specimen, onShowSystem, autoRotate, onAutoRot
     const scene = sceneRef.current;
     if (!scene) return;
 
+    unstageRef.current?.();
+    unstageRef.current = null;
     if (specimenGroupRef.current) {
       scene.remove(specimenGroupRef.current);
       disposeGroup(specimenGroupRef.current);
@@ -862,6 +871,10 @@ export function RealmThreeViewer({ specimen, onShowSystem, autoRotate, onAutoRot
         disposeModelRef.current = dispose ?? null;
         scene.add(group);
         if (plinthRef.current) plinthRef.current.visible = !sky && !specimen.modelConfig.darkStage;
+        if (specimen.slug === "jet-airliner" && rendererRef.current) {
+          unstageRef.current = stageJet(rendererRef.current, scene, group);
+          if (plinthRef.current) plinthRef.current.visible = false;
+        }
         specimen.hotspots.forEach((hotspot, index) => {
           const sprite = new THREE.Sprite(
             new THREE.SpriteMaterial({

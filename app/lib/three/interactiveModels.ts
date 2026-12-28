@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import type { SpecimenRow } from "@/db/schema";
 import { BUILDERS as VEHICLE_BUILDERS } from "../../transport/three/models";
+import { dressJet } from "../../transport/three/realism";
 import { FRUIT_BUILDERS } from "./fruitModels";
 
 export interface NormalizedInteractiveModel {
@@ -40,7 +41,11 @@ export function buildInteractive3DModel(specimen: SpecimenRow): NormalizedIntera
     const built = builder();
     rawGroup = built.group;
     updateFn = built.update;
-    disposeMaterials = () => built.materials.dispose();
+    const undress = specimen.slug === "jet-airliner" ? dressJet(rawGroup) : undefined;
+    disposeMaterials = () => {
+      undress?.();
+      built.materials.dispose();
+    };
   } else {
     return null;
   }

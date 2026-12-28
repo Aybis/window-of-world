@@ -1,7 +1,8 @@
 import type { VehicleBuilder } from "./helpers";
 import { buildBicycle, buildCityBus, buildElectricCar, buildHighSpeedTrain } from "./land";
 import { buildContainerShip, buildFerry, buildPinisi, buildSubmarine } from "./sea";
-import { buildHelicopter, buildHotAirBalloon, buildJetAirliner, buildPropellerPlane } from "./air";
+import { buildHelicopter, buildHotAirBalloon, buildPropellerPlane } from "./air";
+import { buildJetAirliner } from "./garuda";
 import { buildMarsRover, buildRocket, buildSpaceShuttle, buildSpaceStation } from "./space";
 
 export type { BuiltVehicle, VehicleBuilder } from "./helpers";

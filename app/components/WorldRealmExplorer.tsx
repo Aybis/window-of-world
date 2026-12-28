@@ -162,7 +162,7 @@ export function WorldRealmExplorer({
     setQuizActive(false);
   };
 
-  const selection = systemOpen ? "" : `?specimen=${specimen?.slug}`;
+  const selection = systemOpen || !specimen ? "" : `?specimen=${specimen.slug}`;
   const RealmIcon = REALM_ICONS[realm.iconName] ?? Sparkles;
 
   const specimenDisplayName = specimen
@@ -274,41 +274,54 @@ export function WorldRealmExplorer({
     ];
   }, [allSubGroups, specimens.length, ui.allSubGroups, lang]);
 
-  if (!specimen) return null;
+  const topbar = (
+    <header className="topbar">
+      <div className="topbar-left">
+        <Link href={`/${locale.code}?open=1`} className="hub-back-pill" aria-label={ui.allWorlds} title={ui.allWorlds}>
+          <ArrowLeft size={14} aria-hidden />
+          <span>{ui.allWorlds}</span>
+        </Link>
+        <span className="brand" style={{ cursor: "default" }}>
+          <strong style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
+            <RealmIcon size={20} style={{ color: realm.accentColor }} aria-hidden />
+            {locRealm.title}
+          </strong>
+        </span>
+      </div>
+
+      <div style={{ marginInlineStart: "auto", display: "flex", alignItems: "center", gap: 8 }}>
+        {extraLink && (
+          <Link href={extraLink.href} className="hub-back-pill">
+            <span>{extraLink.label}</span>
+            <ArrowRight size={13} aria-hidden />
+          </Link>
+        )}
+        <div className="lang-toggle" role="group" aria-label={lang === "id" ? "Bahasa" : "Language"}>
+          <Link href={`/en/world/${realm.slug}${selection}`} className={lang === "en" ? "active" : ""}>
+            EN
+          </Link>
+          <Link href={`/id/world/${realm.slug}${selection}`} className={lang === "id" ? "active" : ""}>
+            ID
+          </Link>
+        </div>
+      </div>
+    </header>
+  );
+
+  if (!specimen) {
+    return (
+      <main className="app-shell world-explorer">
+        {topbar}
+        <p className="description" style={{ textAlign: "center" }}>
+          {lang === "id" ? "Belum ada halaman di dunia ini." : "No pages in this world yet."}
+        </p>
+      </main>
+    );
+  }
 
   return (
     <main className="app-shell world-explorer">
-      <header className="topbar">
-        <div className="topbar-left">
-          <Link href={`/${locale.code}?open=1`} className="hub-back-pill" aria-label={ui.allWorlds} title={ui.allWorlds}>
-            <ArrowLeft size={14} aria-hidden />
-            <span>{ui.allWorlds}</span>
-          </Link>
-          <span className="brand" style={{ cursor: "default" }}>
-            <strong style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
-              <RealmIcon size={20} style={{ color: realm.accentColor }} aria-hidden />
-              {locRealm.title}
-            </strong>
-          </span>
-        </div>
-
-        <div style={{ marginInlineStart: "auto", display: "flex", alignItems: "center", gap: 8 }}>
-          {extraLink && (
-            <Link href={extraLink.href} className="hub-back-pill">
-              <span>{extraLink.label}</span>
-              <ArrowRight size={13} aria-hidden />
-            </Link>
-          )}
-          <div className="lang-toggle" role="group" aria-label={lang === "id" ? "Bahasa" : "Language"}>
-            <Link href={`/en/world/${realm.slug}${selection}`} className={lang === "en" ? "active" : ""}>
-              EN
-            </Link>
-            <Link href={`/id/world/${realm.slug}${selection}`} className={lang === "id" ? "active" : ""}>
-              ID
-            </Link>
-          </div>
-        </div>
-      </header>
+      {topbar}
 
       <div
         className="book-workspace-frame"

@@ -55,6 +55,12 @@ function sortOrder(v: unknown, errors: Errors): number {
   return n;
 }
 
+const fact = (row: unknown): SpecimenFact => ({ label: text(object(row).label), value: text(object(row).value) });
+const isBlankFact = (row: SpecimenFact) => isBlank(row.label, row.value);
+
+/** A path on this site. "//host" and "/\\host" leave the site, so they are refused. */
+const isSitePath = (v: string) => /^\/(?![\/\\])/.test(v);
+
 function translations(v: unknown, errors: Errors): Translations | null {
   if (v === null || v === undefined) return null;
   if (!isObject(v) || (v.id !== undefined && v.id !== null && !isObject(v.id))) {
@@ -67,11 +73,9 @@ function translations(v: unknown, errors: Errors): Translations | null {
     if (text(source[key])) id[key] = text(source[key]);
   }
 
-  // Half-filled facts are kept: the public page falls back until all are complete.
-  const facts = (Array.isArray(source.facts) ? source.facts : [])
-    .map((row) => ({ label: text(object(row).label), value: text(object(row).value) }))
-    .filter((row) => !isBlank(row.label, row.value));
-  if (facts.length) id.facts = facts;
+  // Blank rows are kept: the public page falls back until every fact is translated.
+  const facts = (Array.isArray(source.facts) ? source.facts : []).map(fact);
+  if (!facts.every(isBlankFact)) id.facts = facts;
 
   const hotspots = Object.entries(object(source.hotspots)).flatMap(([spot, row]) => {
     const label = text(object(row).label);
@@ -91,8 +95,8 @@ function facts(v: unknown, errors: Errors): SpecimenFact[] {
     return [];
   }
   const rows = v
-    .map((row) => ({ label: text(object(row).label), value: text(object(row).value) }))
-    .filter((row) => !isBlank(row.label, row.value));
+    .map(fact)
+    .filter((row) => !isBlankFact(row));
   if (rows.some((row) => !row.label || !row.value)) errors.facts = "Setiap fakta perlu label dan nilai";
   return rows;
 }
@@ -139,9 +143,18 @@ function hotspots(v: unknown, errors: Errors): SpecimenHotspot[] {
 
 /** Keeps keys the form does not show, so saving never loses them. */
 function modelConfig(input: Input, realmSlug: string, accentColor: string, errors: Errors): ModelConfig {
-  const config: Input = { ...object(input.modelConfig) };
+  if (!isObject(input.modelConfig)) {
+    errors.modelConfig = "Pengaturan model tidak valid";
+    return {} as ModelConfig;
+  }
+  const config: Input = { ...input.modelConfig };
   for (const key of ["imageUrl", "modelUrl"]) {
     const value = text(config[key]);
+    const dataImage = key === "imageUrl" && value.startsWith("data:image/");
+    const wrongType = config[key] !== undefined && config[key] !== null && typeof config[key] !== "string";
+    if (wrongType || (value && !isSitePath(value) && !value.startsWith("https://") && !dataImage)) {
+      errors[key] = "Alamat harus diawali / atau https://";
+    }
     if (value) config[key] = value;
     else delete config[key];
   }
@@ -163,6 +176,9 @@ export function parseRealm(input: unknown): Result<Omit<RealmRow, "id" | "create
     errors,
   );
   checkSlug("slug", fields.slug, errors);
+  if (fields.routePath && !/^\/(?!\/)[a-z0-9\-/]*$/.test(fields.routePath)) {
+    errors.routePath = "Harus diawali /, hanya huruf kecil, angka, tanda hubung, dan /";
+  }
   if (fields.renderMode && !["glb", "procedural"].includes(fields.renderMode)) {
     errors.renderMode = "Pilih glb atau procedural";
   }

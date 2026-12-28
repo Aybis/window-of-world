@@ -94,7 +94,7 @@ test("modelConfig keys the form does not show are preserved", () => {
   });
 });
 
-test("translations.id keeps its shape and drops unknown keys and blanks", () => {
+test("translations.id keeps its shape and drops unknown keys and blank text", () => {
   const translations = {
     en: { name: "no" },
     id: {
@@ -106,7 +106,7 @@ test("translations.id keeps its shape and drops unknown keys and blanks", () => 
     },
   };
   assert.deepEqual(valueOf(parseSpecimen(specimen({ translations }))).translations, {
-    id: { name: "Daun", facts: [{ label: "Berat", value: "" }], hotspots: { a: { label: "Kulit" } } },
+    id: { name: "Daun", facts: [{ label: "Berat", value: "" }, { label: "", value: "" }], hotspots: { a: { label: "Kulit" } } },
   });
   assert.deepEqual(valueOf(parseRealm(realm({ translations: { id: { title: "Tumbuhan" } } }))).translations, {
     id: { title: "Tumbuhan" },
@@ -115,10 +115,43 @@ test("translations.id keeps its shape and drops unknown keys and blanks", () => 
   assert.ok(errorsOf(parseSpecimen(specimen({ translations: { id: "x" } }))).translations);
 });
 
-test("every seed realm and every seed specimen with a non-data image passes", () => {
+test("a partly translated fact list keeps every row, so the page falls back", () => {
+  const facts = [{ label: "Berat", value: "1 kg" }, { label: "", value: "" }];
+  const id = (rows) => valueOf(parseSpecimen(specimen({ translations: { id: { facts: rows } } }))).translations;
+  assert.deepEqual(id(facts), { id: { facts } });
+  assert.equal(id([{ label: " ", value: "" }, {}]), null);
+});
+
+test("routePath must be a site path", () => {
+  for (const routePath of ["https://x.com", "//x.com", "javascript:alert(1)", "world", "/World", "/a b"]) {
+    assert.ok(errorsOf(parseRealm(realm({ routePath }))).routePath, routePath);
+  }
+  valueOf(parseRealm(realm({ routePath: "/world/night-life" })));
+});
+
+test("image and model URLs are limited to safe forms", () => {
+  const config = (over) => specimen({ modelConfig: { primaryColor: "#fff", imageUrl: "/a.jpg", ...over } });
+  for (const url of ["//x.com/a", "/\\x.com/a", "http://x.com/a", "javascript:alert(1)", "a.jpg", "data:text/html,x", 5]) {
+    assert.ok(errorsOf(parseSpecimen(config({ imageUrl: url }))).imageUrl, String(url));
+    assert.ok(errorsOf(parseSpecimen(config({ modelUrl: url }))).modelUrl, String(url));
+  }
+  for (const url of ["/a.jpg", "https://x.com/a.jpg", "data:image/png;base64,AA=="]) {
+    valueOf(parseSpecimen(config({ imageUrl: url })));
+  }
+  valueOf(parseSpecimen(config({ modelUrl: "https://x.com/a.glb" })));
+  assert.ok(errorsOf(parseSpecimen(config({ modelUrl: "data:image/png;base64,AA==" }))).modelUrl);
+});
+
+test("a missing or non-object modelConfig is an error", () => {
+  for (const modelConfig of [undefined, null, "x", []]) {
+    assert.ok(errorsOf(parseSpecimen(specimen({ modelConfig }))).modelConfig, String(modelConfig));
+  }
+});
+
+test("every seed realm and every seed specimen with an image passes", () => {
   for (const r of SEED_REALMS) valueOf(parseRealm(r));
   const checked = SEED_SPECIMENS.filter(
-    (s) => ["anatomy", "seeds"].includes(s.realmSlug) || (s.modelConfig.imageUrl && !s.modelConfig.imageUrl.startsWith("data:")),
+    (s) => ["anatomy", "seeds"].includes(s.realmSlug) || s.modelConfig.imageUrl,
   );
   assert.ok(checked.length > 17);
   for (const s of checked) {

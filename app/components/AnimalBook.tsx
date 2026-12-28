@@ -39,7 +39,7 @@ const listening: Record<string, { url: string; kind: string; by: string; id: str
 };
 
 export function AnimalBook({ specimen: s, id }: { specimen: SpecimenRow; id: boolean }) {
-  const name = localizeSpecimenName(s.slug, s.name, id ? "id" : "en");
+  const name = localizeSpecimenName(s.slug, s.name, id ? "id" : "en", s.translations);
   const book = useRef<HTMLDialogElement>(null);
   const cancel = useRef<(() => void) | null>(null);
   const [playing, setPlaying] = useState(false);

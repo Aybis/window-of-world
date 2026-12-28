@@ -5,6 +5,7 @@ import * as T from "three";
 import { ArrowLeft, Pause, Play, RotateCcw, Sparkles } from "lucide-react";
 import { globe } from "../lib/three/planets";
 import { localizeSpecimenName } from "../i18n/worlds";
+import type { Translations } from "@/db/schema";
 
 // The orbital radii, body sizes and initial angles are composed for a single view.
 const layout: [string, number, number, number][] = [
@@ -103,6 +104,7 @@ type CameraFlight = {
 
 type Props = {
   id: boolean;
+  translations?: Record<string, Translations | null | undefined>;
   zoomedSlug?: string | null;
   onSelect: (slug: string) => void;
   onZoomOut?: () => void;
@@ -118,6 +120,7 @@ function easeInOutCubic(t: number): number {
 
 export default function SolarSystem({
   id,
+  translations,
   zoomedSlug = null,
   onSelect,
   onZoomOut,
@@ -376,7 +379,7 @@ export default function SolarSystem({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const name = (i: number) => localizeSpecimenName(layout[i][0], names[i], id ? "id" : "en");
+  const name = (i: number) => localizeSpecimenName(layout[i][0], names[i], id ? "id" : "en", translations?.[layout[i][0]]);
 
   const handleClickPlanet = (slug: string, index: number) => {
     flyToIndexRef.current(index);

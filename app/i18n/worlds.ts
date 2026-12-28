@@ -1,3 +1,4 @@
+import type { Translations } from "@/db/schema";
 import { ANIMAL_NAMES_ID, PLACE_ID } from "@/db/animals/specimens";
 import { FRUIT_NAMES_ID } from "@/db/fruits-data";
 import { VEHICLE_NAMES_ID } from "@/db/vehicles-data";
@@ -518,12 +519,26 @@ export function localizeGroup(groupName: string, localeCode: string): string {
   return GROUP_LABELS[groupName]?.[lang] ?? groupName;
 }
 
+/** Keeps only the text an admin actually filled in, so blanks fall back. */
+export function filled<T extends object>(source: T | null | undefined): Partial<T> {
+  return Object.fromEntries(
+    Object.entries(source ?? {}).filter(([, v]) => (typeof v === "string" ? v.trim() !== "" : v != null)),
+  ) as Partial<T>;
+}
+
 export function localizeRealm(
-  realm: { slug: string; title: string; subtitle: string; description: string; groupName: string },
+  realm: {
+    slug: string;
+    title: string;
+    subtitle: string;
+    description: string;
+    groupName: string;
+    translations?: Translations | null;
+  },
   localeCode: string,
 ) {
   const lang = resolveWorldLang(localeCode);
-  const tr = lang === "id" ? REALM_ID[realm.slug] : undefined;
+  const tr = lang === "id" ? { ...REALM_ID[realm.slug], ...filled(realm.translations?.id) } : undefined;
   return {
     title: tr?.title ?? realm.title,
     subtitle: tr?.subtitle ?? realm.subtitle,
@@ -538,14 +553,22 @@ export function localizeSubGroup(subGroup: string, localeCode: string): string {
   return subGroup;
 }
 
-export function localizeSpecimenName(slug: string, fallbackName: string, localeCode: string): string {
-  const lang = resolveWorldLang(localeCode);
-  if (lang === "id") return SPECIMEN_ID[slug]?.name ?? fallbackName;
-  return fallbackName;
+export function localizeSpecimenName(
+  slug: string,
+  fallbackName: string,
+  localeCode: string,
+  translations?: Translations | null,
+): string {
+  if (resolveWorldLang(localeCode) !== "id") return fallbackName;
+  return filled(translations?.id).name ?? SPECIMEN_ID[slug]?.name ?? fallbackName;
 }
 
-export function localizeSpecimenSubtitle(slug: string, fallbackSubtitle: string, localeCode: string): string {
-  const lang = resolveWorldLang(localeCode);
-  if (lang === "id") return SPECIMEN_ID[slug]?.subtitle ?? fallbackSubtitle;
-  return fallbackSubtitle;
+export function localizeSpecimenSubtitle(
+  slug: string,
+  fallbackSubtitle: string,
+  localeCode: string,
+  translations?: Translations | null,
+): string {
+  if (resolveWorldLang(localeCode) !== "id") return fallbackSubtitle;
+  return filled(translations?.id).subtitle ?? SPECIMEN_ID[slug]?.subtitle ?? fallbackSubtitle;
 }

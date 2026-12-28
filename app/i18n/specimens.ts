@@ -9,7 +9,7 @@ import { OCEAN } from "@/db/lessons/ocean";
 import { NIGHT } from "@/db/lessons/night";
 import type { Row } from "@/db/lessons/types";
 import catalogue from "./specimens-id.json";
-import { SPECIMEN_ID } from "./worlds";
+import { filled, SPECIMEN_ID } from "./worlds";
 
 type Entry = {
   systemCategory: string;
@@ -38,23 +38,38 @@ const lessons: Record<string, Row> = {
 };
 
 // Apply translations after the query so Postgres and the bundled catalogue
-// share one dictionary. Preserve scientific names and all interaction IDs.
-export function localizePreview<T extends Pick<SpecimenRow, "slug" | "systemCategory" | "scientificName">>(
-  s: T,
-): T {
+// share one dictionary. Database text wins over the bundled one, field by field.
+// Preserve scientific names and all interaction IDs.
+type Preview = Pick<SpecimenRow, "slug" | "systemCategory" | "scientificName"> &
+  Partial<Pick<SpecimenRow, "name" | "subGroup" | "translations">>;
+
+export function localizePreview<T extends Preview>(s: T): T {
   const entry = entries[s.slug];
-  return entry
-    ? { ...s, systemCategory: entry.systemCategory, scientificName: entry.scientificName ?? s.scientificName }
-    : s;
+  const t = filled(s.translations?.id);
+  return {
+    ...s,
+    ...(entry && {
+      systemCategory: entry.systemCategory,
+      scientificName: entry.scientificName ?? s.scientificName,
+    }),
+    ...filled({
+      name: t.name,
+      scientificName: t.scientificName,
+      systemCategory: t.systemCategory,
+      subGroup: t.subGroup,
+    }),
+  };
 }
 
-export function indonesianSpecimen(s: SpecimenRow): SpecimenRow {
+function bundledSpecimen(s: SpecimenRow): SpecimenRow {
   const entry = entries[s.slug],
     lesson = lessons[s.slug];
   if (!entry || !lesson) return s;
   const hotspots = s.hotspots.map((h) => ({ ...h, ...entry.hotspots[h.id] }));
   return {
-    ...localizePreview(s),
+    ...s,
+    systemCategory: entry.systemCategory,
+    scientificName: entry.scientificName ?? s.scientificName,
     ...SPECIMEN_ID[s.slug],
     description: entry.description ?? lesson.s ?? lesson.e[1],
     deepNote: entry.deepNote,
@@ -62,5 +77,21 @@ export function indonesianSpecimen(s: SpecimenRow): SpecimenRow {
     facts: entry.facts,
     hotspots,
     traits: hotspots.map((h) => h.label),
+  };
+}
+
+export function indonesianSpecimen(s: SpecimenRow): SpecimenRow {
+  const base = bundledSpecimen(s);
+  if (!s.translations?.id) return base;
+  const { facts, hotspots: spots, ...text } = filled(s.translations.id);
+  const hotspots = base.hotspots.map((h) => ({ ...h, ...filled(spots?.[h.id]) }));
+  const relabelled = base.hotspots.some((h, i) => h.label !== hotspots[i].label);
+  return {
+    ...base,
+    ...text,
+    // A half-filled fact would render as a blank cell, so the list is all or nothing.
+    facts: facts?.length && facts.every((f) => f.label?.trim() && f.value?.trim()) ? facts : base.facts,
+    hotspots,
+    traits: relabelled ? hotspots.map((h) => h.label) : base.traits,
   };
 }

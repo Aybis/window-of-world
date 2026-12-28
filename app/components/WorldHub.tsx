@@ -382,7 +382,7 @@ function specimenHref(realm: RealmOverview, localeCode: string, specSlug: string
 function specimenSearchText(spec: RealmOverview["specimenPreviews"][number]): string {
   const idName = SPECIMEN_ID[spec.slug]?.name ?? "";
   const idSub = SUBGROUP_ID[spec.subGroup] ?? "";
-  return `${spec.name} ${idName} ${spec.scientificName} ${spec.systemCategory} ${spec.subGroup} ${idSub}`.toLowerCase();
+  return `${spec.slug.replaceAll("-", " ")} ${spec.name} ${idName} ${spec.scientificName} ${spec.systemCategory} ${spec.subGroup} ${idSub}`.toLowerCase();
 }
 
 function PopupCollage({ images }: { images: string[] }) {
@@ -1242,7 +1242,7 @@ export function WorldHub({
                           className="hub-chip"
                           onClick={() => playButtonPopSound(1)}
                         >
-                          {localizeSpecimenName(spec.slug, spec.name, lang)}
+                          {localizeSpecimenName(spec.slug, spec.name, lang, spec.translations)}
                         </Link>
                       ))}
                       {extraCount > 0 && (
@@ -1610,7 +1610,7 @@ export function WorldHub({
                           <span className="directory-page-num">
                             {ui.pageLabel} {idx + 1}
                           </span>
-                          <strong>{localizeSpecimenName(spec.slug, spec.name, lang)}</strong>
+                          <strong>{localizeSpecimenName(spec.slug, spec.name, lang, spec.translations)}</strong>
                           <small>{spec.scientificName}</small>
                           {directorySubGroups.length > 1 && (
                             <span className="directory-item-tag">

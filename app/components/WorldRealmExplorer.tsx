@@ -162,14 +162,14 @@ export function WorldRealmExplorer({
     setQuizActive(false);
   };
 
-  const selection = systemOpen ? "" : `?specimen=${specimen.slug}`;
+  const selection = systemOpen ? "" : `?specimen=${specimen?.slug}`;
   const RealmIcon = REALM_ICONS[realm.iconName] ?? Sparkles;
 
   const specimenDisplayName = specimen
-    ? localizeSpecimenName(specimen.slug, specimen.name, lang)
+    ? localizeSpecimenName(specimen.slug, specimen.name, lang, specimen.translations)
     : "";
   const specimenDisplaySubtitle = specimen
-    ? localizeSpecimenSubtitle(specimen.slug, specimen.subtitle, lang)
+    ? localizeSpecimenSubtitle(specimen.slug, specimen.subtitle, lang, specimen.translations)
     : "";
 
   // Hydrate bookmarks, notes, and sidebar state via Redux studySlice
@@ -254,7 +254,7 @@ export function WorldRealmExplorer({
     const list = groupedFiltered.flatMap(([, items]) => items);
     return list.map((item) => ({
       id: item.slug,
-      label: localizeSpecimenName(item.slug, item.name, lang),
+      label: localizeSpecimenName(item.slug, item.name, lang, item.translations),
       sublabel: item.scientificName,
       imageUrl: item.modelConfig.imageUrl,
       accent: item.accentColor,
@@ -336,6 +336,7 @@ export function WorldRealmExplorer({
           {planets && systemOpen && !quizActive ? (
             <SolarSystem
               id={lang === "id"}
+              translations={Object.fromEntries(specimens.map((s) => [s.slug, s.translations]))}
               zoomedSlug={solarZoomedSlug}
               onSelect={(slug) => goToSpecimen(slug)}
               onZoomOut={() => setSolarZoomedSlug(null)}
@@ -445,8 +446,8 @@ export function WorldRealmExplorer({
       <BookPageNav
         currentIndex={currentIndex}
         total={orderedSpecimens.length}
-        prevName={prevSpecimen ? localizeSpecimenName(prevSpecimen.slug, prevSpecimen.name, lang) : undefined}
-        nextName={nextSpecimen ? localizeSpecimenName(nextSpecimen.slug, nextSpecimen.name, lang) : undefined}
+        prevName={prevSpecimen ? localizeSpecimenName(prevSpecimen.slug, prevSpecimen.name, lang, prevSpecimen.translations) : undefined}
+        nextName={nextSpecimen ? localizeSpecimenName(nextSpecimen.slug, nextSpecimen.name, lang, nextSpecimen.translations) : undefined}
         pageLabel={ui.pageLabel}
         ofLabel={ui.pageOf}
         prevLabel={ui.prevPage}
@@ -570,7 +571,7 @@ export function WorldRealmExplorer({
                                   <img src={item.modelConfig.imageUrl} alt="" width={46} height={46} loading="lazy" decoding="async" />
                                 </span>
                               )}
-                              <strong>{localizeSpecimenName(item.slug, item.name, lang)}</strong>
+                              <strong>{localizeSpecimenName(item.slug, item.name, lang, item.translations)}</strong>
                               <small>{item.scientificName}</small>
                             </button>
                           </div>

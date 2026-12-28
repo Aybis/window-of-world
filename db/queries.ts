@@ -138,6 +138,7 @@ export type RealmOverview = RealmRow & {
     scientificName: string;
     systemCategory: string;
     subGroup: string;
+    translations?: Translations | null;
   }>;
 };
 
@@ -164,6 +165,7 @@ function fallbackOverview(): RealmOverview[] {
         scientificName: s.scientificName,
         systemCategory: s.systemCategory,
         subGroup: s.subGroup,
+        translations: null,
       })),
     };
   });
@@ -198,6 +200,7 @@ export async function getRealmsOverview(): Promise<{ realms: RealmOverview[]; so
             systemCategory: specimens.systemCategory,
             subGroup: specimens.subGroup,
             sortOrder: specimens.sortOrder,
+            translations: specimens.translations,
           })
           .from(specimens)
           .orderBy(asc(specimens.sortOrder)),
@@ -213,6 +216,7 @@ export async function getRealmsOverview(): Promise<{ realms: RealmOverview[]; so
             scientificName: s.scientificName,
             systemCategory: s.systemCategory,
             subGroup: s.subGroup,
+            translations: s.translations,
           });
           byRealm.set(s.realmSlug, list);
         }
@@ -237,7 +241,7 @@ export async function getRealmsOverview(): Promise<{ realms: RealmOverview[]; so
         supabase.from("realms").select("*").order("sort_order", { ascending: true }),
         supabase
           .from("specimens")
-          .select("realm_slug, slug, name, scientific_name, system_category, sub_group, sort_order")
+          .select("realm_slug, slug, name, scientific_name, system_category, sub_group, sort_order, translations")
           .order("sort_order", { ascending: true }),
       ]);
 
@@ -250,6 +254,7 @@ export async function getRealmsOverview(): Promise<{ realms: RealmOverview[]; so
           scientific_name: string;
           system_category: string;
           sub_group: string;
+          translations?: Translations | null;
         }>) {
           const list = byRealm.get(s.realm_slug) ?? [];
           list.push({
@@ -258,6 +263,7 @@ export async function getRealmsOverview(): Promise<{ realms: RealmOverview[]; so
             scientificName: s.scientific_name,
             systemCategory: s.system_category,
             subGroup: s.sub_group,
+            translations: s.translations ?? null,
           });
           byRealm.set(s.realm_slug, list);
         }
@@ -295,9 +301,7 @@ export async function getRealmWithSpecimens(slug: string): Promise<RealmWithSpec
           .where(eq(specimens.realmSlug, slug))
           .orderBy(asc(specimens.sortOrder));
 
-        if (specimenRows.length) {
-          return { realm: realmRow, specimens: specimenRows.map(withArtwork), source: "postgres" };
-        }
+        return { realm: realmRow, specimens: specimenRows.map(withArtwork), source: "postgres" };
       }
     }
 
@@ -308,10 +312,10 @@ export async function getRealmWithSpecimens(slug: string): Promise<RealmWithSpec
         supabase.from("specimens").select("*").eq("realm_slug", slug).order("sort_order", { ascending: true }),
       ]);
 
-      if (!realmRes.error && !specimenRes.error && realmRes.data && specimenRes.data?.length) {
+      if (!realmRes.error && !specimenRes.error && realmRes.data) {
         return {
           realm: mapSupabaseRealm(realmRes.data as SupabaseRealmRow),
-          specimens: (specimenRes.data as SupabaseSpecimenRow[]).map((row) => withArtwork(mapSupabaseSpecimen(row))),
+          specimens: ((specimenRes.data ?? []) as SupabaseSpecimenRow[]).map((row) => withArtwork(mapSupabaseSpecimen(row))),
           source: "postgres",
         };
       }

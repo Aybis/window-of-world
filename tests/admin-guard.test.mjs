@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { requireAdmin, asAdmin } from "../app/admin/lib/guard.ts";
+import { requireAdmin, asAdmin, markActionRequest, shouldRedirect } from "../app/admin/lib/guard.ts";
 
 // getUser() plus the one query on admins.
 const client = ({ user = null, userError = null, admins = [], adminError = null } = {}) => ({
@@ -63,4 +63,20 @@ test("asAdmin runs the action for an admin and reports thrown errors", async () 
     throw new Error("fetch failed");
   });
   assert.deepEqual(failed, { message: "fetch failed" });
+});
+
+test("an anonymous page request is redirected, whatever headers it sends", () => {
+  assert.equal(shouldRedirect(null, new Headers()), true);
+  assert.equal(shouldRedirect(null, new Headers({ "next-action": "x" })), true);
+});
+
+test("the re-render after a server action keeps the form", () => {
+  const request = new Headers();
+  markActionRequest(request);
+  assert.equal(shouldRedirect(null, request), false);
+  assert.equal(shouldRedirect(null, new Headers()), true, "other requests are unaffected");
+});
+
+test("the admin is never redirected", () => {
+  assert.equal(shouldRedirect({ userId: "u1" }, new Headers()), false);
 });

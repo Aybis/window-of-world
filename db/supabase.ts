@@ -13,6 +13,9 @@ export function getSupabaseConfig() {
   return { url, key };
 }
 
+/** For the clients that keep the admin session in cookies. */
+export const cookieOptions = { secure: process.env.NODE_ENV === "production" };
+
 export function getSupabaseClient(): SupabaseClient | null {
   const config = getSupabaseConfig();
   if (!config) return null;

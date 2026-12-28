@@ -3,12 +3,14 @@
 // Server actions can be called by anyone with a POST, so each write goes through
 // asAdmin, which calls requireAdmin before touching the database.
 import { revalidatePath } from "next/cache";
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { asAdmin, requireAdmin, type ActionState } from "./guard";
+import { asAdmin, markActionRequest, requireAdmin, type ActionState } from "./guard";
 import { deleteSpecimenRow, moveSpecimenRow, saveRealmRow, saveSpecimenRow } from "./mutations";
 import { getServerClient } from "./session";
 
 async function write(run: Parameters<typeof asAdmin>[1]): Promise<ActionState> {
+  markActionRequest(await headers()); // see requireAdminPage
   const state = await asAdmin(getServerClient, run);
   // Public pages are rendered on each request; only the admin screens need this.
   // A call that reports errors must not refresh the page the form is on.

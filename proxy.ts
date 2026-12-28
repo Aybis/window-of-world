@@ -2,7 +2,7 @@
 // tokens are stored here. No access checks; every action does its own.
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
-import { getSupabaseConfig } from "./db/supabase";
+import { cookieOptions, getSupabaseConfig } from "./db/supabase";
 
 export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });
@@ -10,6 +10,7 @@ export async function proxy(request: NextRequest) {
   if (!config) return response;
 
   const client = createServerClient(config.url, config.key, {
+    cookieOptions,
     cookies: {
       getAll: () => request.cookies.getAll(),
       setAll(list, headers) {

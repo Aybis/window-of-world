@@ -49,7 +49,7 @@ function fake({ error = null, user = { id: "1" } } = {}) {
     auth: { getUser: async () => ({ data: { user }, error: null }) },
     storage: {
       from: (bucket) => ({
-        upload: async (path, file, options) => (calls.push({ bucket, path, options }), { error }),
+        upload: async (path, file, options) => (calls.push({ bucket, path, options, type: file.type }), { error }),
         getPublicUrl: (path) => ({ data: { publicUrl: `https://x.test/${bucket}/${path}` } }),
       }),
     },
@@ -61,10 +61,11 @@ test("upload names a new file from realm, slug and time, by its real type", asyn
   const first = await uploadFile(client, blob(JPEG, 32), "image", "plants", "oak", 111);
   assert.deepEqual(first, { url: "https://x.test/media/plants/oak-111.jpg" });
   assert.equal(client.calls[0].bucket, "media");
-  assert.equal(client.calls[0].options.contentType, "image/jpeg");
+  // storage-js sends a Blob as multipart, so its own type is what gets stored.
+  assert.equal(client.calls[0].type, "image/jpeg");
   const model = await uploadFile(client, glb(), "model", "plants", "oak", 222);
   assert.equal(model.url, "https://x.test/media/plants/oak-222.glb");
-  assert.equal(client.calls[1].options.contentType, "model/gltf-binary");
+  assert.equal(client.calls[1].type, "model/gltf-binary");
 });
 
 test("upload sends nothing for a bad file or slug, and explains a refusal", async () => {

@@ -53,7 +53,10 @@ export async function uploadFile(
 
   const bucket = client.storage.from("media");
   const path = `${realm}/${slug}-${now}.${found.ext}`;
-  const { error } = await bucket.upload(path, file, { contentType: found.type, cacheControl: "31536000" });
+  // storage-js sends a Blob as multipart and ignores the contentType option, so the
+  // type must be on the Blob itself (a picked .glb usually has none).
+  const typed = file.slice(0, file.size, found.type);
+  const { error } = await bucket.upload(path, typed, { cacheControl: "31536000" });
   if (error) {
     const { data } = await client.auth.getUser();
     return { error: data.user ? `Upload gagal: ${error.message}` : "Silakan masuk lagi" };

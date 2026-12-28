@@ -248,7 +248,7 @@ export default function SpecimenForm({ initial }: { initial: SpecimenFormState }
             {lang === "en" ? (
               <>
                 <div className="grid gap-2 sm:grid-cols-2">
-                  <Field label="ID" value={spot.id} onChange={(v) => setRow("hotspots", i, { id: v })} />
+                  <Field label="Kode" value={spot.id} onChange={(v) => setRow("hotspots", i, { id: v })} />
                   <Field label="Warna" value={spot.color} onChange={(v) => setRow("hotspots", i, { color: v })} />
                   <Field label="Label" value={spot.label} onChange={(v) => setRow("hotspots", i, { label: v })} />
                   <Field label="Nama Latin" value={spot.latin} onChange={(v) => setRow("hotspots", i, { latin: v })} />

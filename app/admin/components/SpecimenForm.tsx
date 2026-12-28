@@ -1,0 +1,345 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+import { isAnimal } from "../../lib/three/animalModels";
+import { saveSpecimen } from "../lib/actions";
+import {
+  countTraitMarkers,
+  factsProblem,
+  specimenPayload,
+  type FactRow,
+  type HotspotRow,
+  type SpecimenFormState,
+} from "../lib/form";
+import FileUpload from "./FileUpload";
+import { Field, LangTabs, SaveStatus, button, primary, useSave, type Lang } from "./fields";
+
+const NAMES = {
+  realmSlug: "Realm",
+  slug: "Slug",
+  name: "Nama",
+  scientificName: "Nama ilmiah",
+  subtitle: "Subjudul",
+  systemCategory: "Kategori",
+  subGroup: "Sub-grup",
+  description: "Deskripsi",
+  deepNote: "Catatan mendalam",
+  funFact: "Fakta seru",
+  accentColor: "Warna aksen",
+  archetype: "Arketipe",
+  sortOrder: "Urutan",
+  modelConfig: "Pengaturan model",
+  imageUrl: "Gambar",
+  modelUrl: "Model .glb",
+  facts: "Fakta",
+  hotspots: "Hotspot",
+  traits: "Ciri",
+  translations: "Terjemahan",
+};
+
+/** `count` is null when there is no model to place hotspots on. */
+type Markers = { slug: string; count: number | null };
+
+/** The viewer takes an animal's marker positions from its model, so it cannot show more. */
+function useTraitMarkers(slug: string, wanted: boolean): Markers | null {
+  const [found, setFound] = useState<Markers | null>(null);
+  useEffect(() => {
+    if (!wanted) return;
+    const abort = new AbortController();
+    fetch(`/models/animals/${slug}.glb?v=3`, { signal: abort.signal })
+      .then(async (response) => (response.ok ? countTraitMarkers(await response.arrayBuffer()) : null))
+      .then((count) => setFound({ slug, count }))
+      .catch(() => {}); // offline: no warning rather than a wrong one
+    return () => abort.abort();
+  }, [slug, wanted]);
+  return wanted && found?.slug === slug ? found : null;
+}
+
+export default function SpecimenForm({ initial }: { initial: SpecimenFormState }) {
+  const [form, setForm] = useState(initial);
+  const [lang, setLang] = useState<Lang>("en");
+  const [uploads, setUploads] = useState(0);
+  const [blocked, setBlocked] = useState("");
+  const { state, pending, submit } = useSave(saveSpecimen);
+  const router = useRouter();
+
+  const isNew = form.id === undefined;
+  const created = isNew && state.message === "Tersimpan";
+  // A create does not return the new id, so go back to the list that has it.
+  useEffect(() => {
+    if (created) router.push(`/admin/realms/${form.realmSlug}`);
+  }, [created, router, form.realmSlug]);
+
+  const slug = form.slug.trim();
+  const animal = isAnimal({ realmSlug: form.realmSlug, slug });
+  const markers = useTraitMarkers(slug, animal && !form.modelConfig.modelUrl && /^[a-z0-9-]+$/.test(slug));
+  const limit = markers?.count ?? null;
+  const tooMany =
+    limit !== null && form.hotspots.length > limit
+      ? `Model hewan ini hanya punya ${limit} penanda. Hapus ${form.hotspots.length - limit} hotspot, atau halaman 3D gagal dimuat.`
+      : "";
+
+  const set = <K extends keyof SpecimenFormState>(key: K, value: SpecimenFormState[K]) =>
+    setForm((f) => ({ ...f, [key]: value }));
+  const setRow = <K extends "facts" | "hotspots">(key: K, at: number, patch: Partial<FactRow & HotspotRow>) =>
+    setForm((f) => ({ ...f, [key]: f[key].map((row, i) => (i === at ? { ...row, ...patch } : row)) }));
+  const removeRow = (key: "facts" | "hotspots" | "traits", at: number) =>
+    setForm((f) => ({ ...f, [key]: f[key].filter((_, i) => i !== at) }));
+  const setModel = (key: "imageUrl" | "modelUrl", url: string) =>
+    setForm((f) => ({ ...f, modelConfig: { ...f.modelConfig, [key]: url } }));
+  const busy = (on: boolean) => setUploads((n) => n + (on ? 1 : -1));
+
+  type TextKey =
+    | "name"
+    | "scientificName"
+    | "subtitle"
+    | "systemCategory"
+    | "subGroup"
+    | "description"
+    | "deepNote"
+    | "funFact";
+  const text = (key: TextKey, rows?: number) =>
+    lang === "en" ? (
+      <Field
+        label={NAMES[key]}
+        value={form[key]}
+        rows={rows}
+        error={state.errors?.[key]}
+        onChange={(value) => set(key, value)}
+      />
+    ) : (
+      <Field
+        label={`${NAMES[key]} (Indonesia)`}
+        value={form.tr[key] ?? ""}
+        rows={rows}
+        hint={form[key] ? `Inggris: ${form[key]}` : undefined}
+        onChange={(value) => setForm((f) => ({ ...f, tr: { ...f.tr, [key]: value } }))}
+      />
+    );
+  const shared = (key: "slug" | "accentColor" | "archetype", hint?: string) => (
+    <Field label={NAMES[key]} value={form[key]} hint={hint} error={state.errors?.[key]} onChange={(v) => set(key, v)} />
+  );
+  const newHotspot = (): HotspotRow => {
+    let n = 1;
+    while (form.hotspots.some((spot) => spot.id === `titik-${n}`)) n++;
+    return {
+      id: `titik-${n}`,
+      label: "",
+      latin: "",
+      detail: "",
+      color: form.accentColor,
+      x: "0",
+      y: "0",
+      z: "0",
+      idLabel: "",
+      idDetail: "",
+    };
+  };
+
+  return (
+    <form
+      className="space-y-4"
+      noValidate
+      onSubmit={(event) => {
+        event.preventDefault();
+        const problem = tooMany || factsProblem(form) || "";
+        setBlocked(problem);
+        if (!problem) submit(specimenPayload(form));
+      }}
+    >
+      {shared("slug", "Huruf kecil, angka, tanda hubung. Mengubahnya memutus terjemahan dan model bawaan.")}
+      <div className="grid gap-4 sm:grid-cols-2">
+        {shared("accentColor")}
+        {shared("archetype")}
+      </div>
+      <FileUpload
+        kind="image"
+        label="Gambar"
+        value={form.modelConfig.imageUrl ?? ""}
+        realm={form.realmSlug}
+        slug={slug}
+        error={state.errors?.imageUrl}
+        onChange={(url) => setModel("imageUrl", url)}
+        onBusy={busy}
+      />
+      <FileUpload
+        kind="model"
+        label="Model .glb"
+        value={form.modelConfig.modelUrl ?? ""}
+        realm={form.realmSlug}
+        slug={slug}
+        error={state.errors?.modelUrl}
+        onChange={(url) => setModel("modelUrl", url)}
+        onBusy={busy}
+      />
+      {markers && limit === null && (
+        <p className="text-amber-800">Belum ada model 3D bawaan untuk slug hewan ini. Upload file .glb.</p>
+      )}
+
+      <LangTabs lang={lang} onChange={setLang} />
+      {text("name")}
+      {text("scientificName")}
+      {text("subtitle")}
+      {text("systemCategory")}
+      {text("subGroup")}
+      {text("description", 4)}
+      {text("deepNote", 3)}
+      {text("funFact", 2)}
+
+      <section className="space-y-3">
+        <h2 className="text-xl font-bold">Fakta</h2>
+        {lang === "id" && (
+          <p className="text-sm text-stone-600">
+            Fakta Indonesia dipakai hanya bila semua baris terisi. Tambah atau hapus baris di tab EN.
+          </p>
+        )}
+        {form.facts.map((row, i) => (
+          <div key={i} className="grid items-end gap-2 sm:grid-cols-[1fr_1fr_auto]">
+            {lang === "en" ? (
+              <>
+                <Field label={`Label ${i + 1}`} value={row.label} onChange={(v) => setRow("facts", i, { label: v })} />
+                <Field label={`Nilai ${i + 1}`} value={row.value} onChange={(v) => setRow("facts", i, { value: v })} />
+                <button type="button" className={button} onClick={() => removeRow("facts", i)}>
+                  Hapus fakta {i + 1}
+                </button>
+              </>
+            ) : (
+              <>
+                <Field
+                  label={`Label ${i + 1} (Indonesia)`}
+                  value={row.idLabel}
+                  hint={row.label}
+                  onChange={(v) => setRow("facts", i, { idLabel: v })}
+                />
+                <Field
+                  label={`Nilai ${i + 1} (Indonesia)`}
+                  value={row.idValue}
+                  hint={row.value}
+                  onChange={(v) => setRow("facts", i, { idValue: v })}
+                />
+              </>
+            )}
+          </div>
+        ))}
+        {state.errors?.facts && <p className="text-red-700">{state.errors.facts}</p>}
+        {lang === "en" && (
+          <button
+            type="button"
+            className={button}
+            onClick={() => set("facts", [...form.facts, { label: "", value: "", idLabel: "", idValue: "" }])}
+          >
+            Tambah fakta
+          </button>
+        )}
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="text-xl font-bold">Hotspot</h2>
+        {animal && !form.modelConfig.modelUrl && (
+          <p className="text-sm text-stone-600">
+            Untuk hewan, posisi penanda diambil dari model (x, y, z tidak dipakai)
+            {limit !== null && `, maksimal ${limit} hotspot`}.
+          </p>
+        )}
+        {form.hotspots.map((spot, i) => (
+          <fieldset key={i} className="space-y-2 rounded-md border border-stone-300 p-3">
+            <legend className="px-1 font-bold">Hotspot {i + 1}</legend>
+            {lang === "en" ? (
+              <>
+                <div className="grid gap-2 sm:grid-cols-2">
+                  <Field label="ID" value={spot.id} onChange={(v) => setRow("hotspots", i, { id: v })} />
+                  <Field label="Warna" value={spot.color} onChange={(v) => setRow("hotspots", i, { color: v })} />
+                  <Field label="Label" value={spot.label} onChange={(v) => setRow("hotspots", i, { label: v })} />
+                  <Field label="Nama Latin" value={spot.latin} onChange={(v) => setRow("hotspots", i, { latin: v })} />
+                </div>
+                <Field
+                  label="Keterangan"
+                  rows={2}
+                  value={spot.detail}
+                  onChange={(v) => setRow("hotspots", i, { detail: v })}
+                />
+                <div className="grid grid-cols-3 gap-2">
+                  {(["x", "y", "z"] as const).map((axis) => (
+                    <Field
+                      key={axis}
+                      label={axis}
+                      value={spot[axis]}
+                      onChange={(v) => setRow("hotspots", i, { [axis]: v })}
+                    />
+                  ))}
+                </div>
+                <button type="button" className={button} onClick={() => removeRow("hotspots", i)}>
+                  Hapus hotspot {i + 1}
+                </button>
+              </>
+            ) : (
+              <>
+                <Field
+                  label="Label (Indonesia)"
+                  value={spot.idLabel}
+                  hint={spot.label && `Inggris: ${spot.label}`}
+                  onChange={(v) => setRow("hotspots", i, { idLabel: v })}
+                />
+                <Field
+                  label="Keterangan (Indonesia)"
+                  rows={2}
+                  value={spot.idDetail}
+                  hint={spot.detail && `Inggris: ${spot.detail}`}
+                  onChange={(v) => setRow("hotspots", i, { idDetail: v })}
+                />
+              </>
+            )}
+          </fieldset>
+        ))}
+        {state.errors?.hotspots && <p className="text-red-700">{state.errors.hotspots}</p>}
+        {tooMany && (
+          <p role="alert" className="text-red-700">
+            {tooMany}
+          </p>
+        )}
+        {lang === "en" && (
+          <button
+            type="button"
+            className={button}
+            disabled={limit !== null && form.hotspots.length >= limit}
+            onClick={() => set("hotspots", [...form.hotspots, newHotspot()])}
+          >
+            Tambah hotspot
+          </button>
+        )}
+      </section>
+
+      {lang === "en" && (
+        <section className="space-y-3">
+          <h2 className="text-xl font-bold">Ciri</h2>
+          {form.traits.map((trait, i) => (
+            <div key={i} className="grid grid-cols-[1fr_auto] items-end gap-2">
+              <Field
+                label={`Ciri ${i + 1}`}
+                value={trait}
+                onChange={(v) => set("traits", form.traits.map((t, at) => (at === i ? v : t)))}
+              />
+              <button type="button" className={button} onClick={() => removeRow("traits", i)}>
+                Hapus ciri {i + 1}
+              </button>
+            </div>
+          ))}
+          <button type="button" className={button} onClick={() => set("traits", [...form.traits, ""])}>
+            Tambah ciri
+          </button>
+        </section>
+      )}
+
+      {blocked && (
+        <p role="alert" className="font-bold text-red-700">
+          {blocked}
+        </p>
+      )}
+      <SaveStatus state={state} names={NAMES} />
+      <button className={primary} disabled={pending || uploads > 0 || created}>
+        {pending ? "Menyimpan…" : uploads > 0 ? "Menunggu upload…" : "Simpan specimen"}
+      </button>
+    </form>
+  );
+}

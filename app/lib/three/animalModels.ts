@@ -3,7 +3,7 @@ import type { SpecimenRow } from "@/db/schema";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 
-export function isAnimal(s: SpecimenRow) {
+export function isAnimal(s: Pick<SpecimenRow, "realmSlug" | "slug">) {
   return (
     s.realmSlug.includes("animals") ||
     ["chambered-nautilus", "sea-anemone", "moon-jellyfish", "glass-sponge", "coral-reef"].includes(s.slug)

@@ -6,7 +6,7 @@ import { SEED_REALMS, SEED_SPECIMENS } from "./seed-data";
 
 import { animalSlug } from "./animals";
 
-type SupabaseRealmRow = {
+export type SupabaseRealmRow = {
   id: number;
   slug: string;
   title: string;
@@ -23,7 +23,7 @@ type SupabaseRealmRow = {
   translations?: Translations | null;
 };
 
-type SupabaseSpecimenRow = {
+export type SupabaseSpecimenRow = {
   id: number;
   realm_slug: string;
   slug: string;
@@ -45,7 +45,7 @@ type SupabaseSpecimenRow = {
   translations?: Translations | null;
 };
 
-function mapSupabaseRealm(r: SupabaseRealmRow): RealmRow {
+export function mapSupabaseRealm(r: SupabaseRealmRow): RealmRow {
   return {
     id: r.id,
     slug: r.slug,
@@ -64,7 +64,7 @@ function mapSupabaseRealm(r: SupabaseRealmRow): RealmRow {
   };
 }
 
-function mapSupabaseSpecimen(s: SupabaseSpecimenRow): SpecimenRow {
+export function mapSupabaseSpecimen(s: SupabaseSpecimenRow): SpecimenRow {
   return {
     id: s.id,
     realmSlug: s.realm_slug,
@@ -117,7 +117,7 @@ const studioScenes = new Set([
   "sunda-pangolin",
 ]);
 
-function withArtwork(row: SpecimenRow): SpecimenRow {
+export function withArtwork(row: SpecimenRow): SpecimenRow {
   const { realmSlug, slug, modelConfig } = row;
   if (realmSlug === "anatomy" || realmSlug === "seeds") return row;
   if (modelConfig.imageUrl && !modelConfig.imageUrl.startsWith("data:")) return row;
